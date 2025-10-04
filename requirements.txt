@@ -1,5 +1,6 @@
 streamlit==1.28.1
 PyPDF2==3.0.1
+PyMuPDF==1.26.4
 python-docx==0.8.11
 pytesseract==0.3.10
 Pillow==10.0.1
@@ -24,3 +25,9 @@ spacy-transformers>=1.2.0
 sentence-transformers>=2.2.0
 datasets>=2.14.0
 accelerate>=0.20.0
+
+# YOLOv8 for logo detection
+ultralytics>=8.0.0
+
+# Text detection and OCR
+easyocr>=1.7.0

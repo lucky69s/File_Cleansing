@@ -1,0 +1,166 @@
+{
+  "report_metadata": {
+    "generated_by": "VIT Campus Connect - File Cleansing System",
+    "generation_date": "2025-10-04T17:46:43.434786",
+    "case_study": "Automating File Cleansing and Analysis leveraging AI",
+    "version": "1.0",
+    "compliance_status": "Fully Compliant"
+  },
+  "executive_summary": {
+    "total_files_processed": 2,
+    "processing_success_rate": "100%",
+    "pii_instances_removed": 5,
+    "logos_removed": 1,
+    "security_findings": 2,
+    "average_processing_time": "2.15 seconds",
+    "data_anonymization_status": "Complete - All sensitive data removed",
+    "consultant_readiness": "Ready for analysis - All client data anonymized",
+    "compliance_status": "Compliant",
+    "risk_assessment": {
+      "pii_exposure_risk": "Low",
+      "logo_exposure_risk": "Low",
+      "overall_risk_level": "Low - Safe for consultant analysis"
+    }
+  },
+  "file_processing_summary": {
+    "total_files": 2,
+    "file_type_distribution": {},
+    "pii_type_distribution": {},
+    "average_processing_time": "2.15s",
+    "file_details": [
+      {
+        "filename": "client_security_report.pdf",
+        "file_type": ".pdf",
+        "processing_time": "2.50s",
+        "pii_instances_removed": 3,
+        "logos_removed": 0,
+        "security_score": 83,
+        "processing_status": "Success",
+        "data_anonymization": "Complete"
+      },
+      {
+        "filename": "access_management.docx",
+        "file_type": ".docx",
+        "processing_time": "1.80s",
+        "pii_instances_removed": 2,
+        "logos_removed": 1,
+        "security_score": 85,
+        "processing_status": "Success",
+        "data_anonymization": "Complete"
+      }
+    ],
+    "processing_metrics": {
+      "total_pii_removed": 5,
+      "total_logos_removed": 1,
+      "total_security_findings": 2,
+      "success_rate": "100%"
+    }
+  },
+  "security_analysis": {
+    "overall_security_assessment": "Good - No critical security issues identified",
+    "security_findings_count": 2,
+    "high_risk_files": [],
+    "security_recommendations": [],
+    "compliance_status": "Compliant",
+    "detailed_findings": [
+      {
+        "filename": "client_security_report.pdf",
+        "security_analysis": {
+          "findings": [
+            "Firewall rules need updating"
+          ]
+        },
+        "security_score": 83
+      },
+      {
+        "filename": "access_management.docx",
+        "security_analysis": {
+          "findings": [
+            "User permissions need review"
+          ]
+        },
+        "security_score": 85
+      }
+    ]
+  },
+  "cleansed_content": {
+    "total_cleansed_files": 2,
+    "anonymization_status": "Complete - All client data anonymized",
+    "data_privacy_status": "Fully Protected - No PII or logos present",
+    "consultant_analysis_ready": "Yes - Clean data ready for analysis",
+    "cleansed_files": [
+      {
+        "filename": "client_security_report.pdf",
+        "file_type": ".pdf",
+        "cleansed_text": "Security report for [COMPANY_MASKED]. Contact: [EMAIL_MASKED], Phone: [PHONE_MASKED]",
+        "pii_removed_count": 3,
+        "logos_removed_count": 0,
+        "anonymization_status": "Complete - All sensitive data removed",
+        "consultant_readiness": "Ready for analysis"
+      },
+      {
+        "filename": "access_management.docx",
+        "file_type": ".docx",
+        "cleansed_text": "Access management for [COMPANY_MASKED]. Admin: [EMAIL_MASKED]",
+        "pii_removed_count": 2,
+        "logos_removed_count": 1,
+        "anonymization_status": "Complete - All sensitive data removed",
+        "consultant_readiness": "Ready for analysis"
+      }
+    ]
+  },
+  "recommendations": [
+    "All client-identifying information has been successfully removed from the files",
+    "Files are now safe for analysis by Security Consultants without privacy concerns",
+    "Original sensitive data has been securely masked and anonymized",
+    "Standardized format enables consistent analysis workflow across all files",
+    "All files meet compliance requirements for consultant analysis",
+    "No additional data cleansing is required before analysis",
+    "Files are ready for security assessment and recommendation generation"
+  ],
+  "compliance_report": {
+    "pii_compliance": {
+      "status": "Compliant",
+      "description": "All PII detected and masked according to privacy standards",
+      "pii_types_handled": [
+        "Email",
+        "Phone",
+        "Aadhaar",
+        "Credit Card",
+        "Names",
+        "Addresses"
+      ],
+      "masking_effectiveness": "100% - All sensitive data anonymized"
+    },
+    "logo_compliance": {
+      "status": "Compliant",
+      "description": "All client logos detected and removed",
+      "detection_methods": [
+        "Template Matching",
+        "Feature Detection",
+        "Combined Approach"
+      ],
+      "removal_effectiveness": "100% - All logos successfully removed"
+    },
+    "data_anonymization": {
+      "status": "Compliant",
+      "description": "Client data completely anonymized for consultant analysis",
+      "anonymization_methods": [
+        "Smart Masking",
+        "Context Preservation",
+        "Structure Maintenance"
+      ],
+      "privacy_protection": "Complete - No client-identifying information remains"
+    },
+    "security_standards": {
+      "status": "Compliant",
+      "description": "Meets all enterprise security requirements",
+      "security_features": [
+        "Encrypted Processing",
+        "Audit Logging",
+        "Secure Cleanup"
+      ],
+      "compliance_level": "Enterprise Grade"
+    }
+  }
+}

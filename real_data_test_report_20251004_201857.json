@@ -1,0 +1,230 @@
+{
+  "timestamp": "2025-10-04T20:18:57.074316",
+  "test_results": {
+    "pii_detection": {
+      "detections": [
+        {
+          "type": "name",
+          "text": "Employee Information",
+          "start": 0,
+          "end": 20,
+          "confidence": 0.8,
+          "method": "name_pattern"
+        },
+        {
+          "type": "name",
+          "text": "John Smith",
+          "start": 28,
+          "end": 38,
+          "confidence": 0.8,
+          "method": "name_pattern"
+        },
+        {
+          "type": "client_name",
+          "text": "Email: john.smith@acmecorp.com",
+          "start": 39,
+          "end": 69,
+          "confidence": 0.7,
+          "method": "client_detection"
+        },
+        {
+          "type": "phone",
+          "text": "(555) 123-4567",
+          "start": 77,
+          "end": 91,
+          "confidence": 0.9,
+          "method": "regex"
+        },
+        {
+          "type": "ssn",
+          "text": "123-45-6789",
+          "start": 97,
+          "end": 108,
+          "confidence": 0.9,
+          "method": "regex"
+        },
+        {
+          "type": "address",
+          "text": "123 Business Avenue",
+          "start": 118,
+          "end": 137,
+          "confidence": 0.9,
+          "method": "regex"
+        },
+        {
+          "type": "name",
+          "text": "New York",
+          "start": 139,
+          "end": 147,
+          "confidence": 0.8,
+          "method": "name_pattern"
+        },
+        {
+          "type": "zip_code",
+          "text": "10001",
+          "start": 152,
+          "end": 157,
+          "confidence": 0.9,
+          "method": "regex"
+        },
+        {
+          "type": "client_name",
+          "text": "Company: ACME Corporation",
+          "start": 158,
+          "end": 183,
+          "confidence": 0.7,
+          "method": "client_detection"
+        },
+        {
+          "type": "name",
+          "text": "Engineering\nManager",
+          "start": 196,
+          "end": 215,
+          "confidence": 0.8,
+          "method": "name_pattern"
+        },
+        {
+          "type": "name",
+          "text": "Sarah Johnson",
+          "start": 217,
+          "end": 230,
+          "confidence": 0.8,
+          "method": "name_pattern"
+        },
+        {
+          "type": "email",
+          "text": "sarah.j@acmecorp.com",
+          "start": 232,
+          "end": 252,
+          "confidence": 0.9,
+          "method": "regex"
+        },
+        {
+          "type": "name",
+          "text": "Emergency Contact",
+          "start": 254,
+          "end": 271,
+          "confidence": 0.8,
+          "method": "name_pattern"
+        },
+        {
+          "type": "name",
+          "text": "Jane Smith",
+          "start": 273,
+          "end": 283,
+          "confidence": 0.8,
+          "method": "name_pattern"
+        },
+        {
+          "type": "phone",
+          "text": "(555) 987-6543",
+          "start": 285,
+          "end": 299,
+          "confidence": 0.9,
+          "method": "regex"
+        },
+        {
+          "type": "date_of_birth",
+          "text": "01/15/1985",
+          "start": 315,
+          "end": 325,
+          "confidence": 0.9,
+          "method": "regex"
+        }
+      ],
+      "processing_time": 0.002699136734008789,
+      "pii_by_type": {
+        "name": 7,
+        "client_name": 2,
+        "phone": 2,
+        "ssn": 1,
+        "address": 1,
+        "zip_code": 1,
+        "email": 1,
+        "date_of_birth": 1
+      },
+      "total_detections": 16
+    },
+    "security_analysis": {
+      "analysis": {
+        "firewall_rules": [
+          "allow udp 192.168.1.100",
+          "allow tcp 192.168.1.0",
+          "deny tcp any 10.0.0.0"
+        ],
+        "iam_policies": [
+          "user john.doe group",
+          "user sarah.smith group",
+          "policy admin-role allow",
+          "policy dev-role allow"
+        ],
+        "ids_ips_logs": [
+          "warning 10.0.0.5",
+          "alert 192.168.1.100",
+          "threat detected",
+          "suspicious activity"
+        ],
+        "security_incidents": [
+          "threat detected"
+        ],
+        "authorization_keywords": [
+          "role"
+        ],
+        "network_security_keywords": [
+          "firewall"
+        ],
+        "monitoring_keywords": [
+          "alert"
+        ],
+        "compliance_keywords": [
+          "policy"
+        ],
+        "policy_statements": [
+          "policy admin-role allow read-write\nuser sarah.",
+          "policy dev-role allow read-only\n\nSecurity Alerts:\nalert 192."
+        ],
+        "potential_vulnerabilities": [
+          "threat detected from 203.0.113."
+        ],
+        "risk_assessment": {
+          "overall_risk": "medium",
+          "high_risk_items": 0,
+          "medium_risk_items": 5,
+          "low_risk_items": 14
+        }
+      },
+      "processing_time": 0.0018618106842041016,
+      "total_findings": 19
+    },
+    "ocr_extraction": {
+      "extracted_text": "John Smith\n\njohn.smith@company.com\n\nPhone: (555) 123-4567\n\nAddress: 123 Main St\n\nSSN: 123\u201445-6789\n\nCredit Card: 4532\u20141234\u2014-5678-9|",
+      "processing_time": 0.13813209533691406,
+      "success": true,
+      "pii_detections": 5
+    },
+    "yolo_detection": {
+      "logo_detections": 1,
+      "privacy_detections": 0,
+      "logo_time": 0.08120608329772949,
+      "privacy_time": 0.06482887268066406,
+      "success": true
+    },
+    "file_processing": {
+      "text_processing": {
+        "success": true,
+        "processing_time": 7.605552673339844e-05,
+        "content_length": 342
+      },
+      "image_processing": {
+        "success": true,
+        "processing_time": 0.1439061164855957,
+        "content_length": 130
+      }
+    }
+  },
+  "summary": {
+    "total_tests": 5,
+    "successful_tests": 5,
+    "success_rate": 1.0
+  }
+}

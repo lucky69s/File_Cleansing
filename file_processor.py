@@ -6,7 +6,7 @@ Handles multiple file formats with OCR and text extraction
 import os
 import PyPDF2
 import pytesseract
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 import pandas as pd
 from docx import Document
 from pptx import Presentation
@@ -14,6 +14,15 @@ import openpyxl
 import io
 import tempfile
 from enhanced_image_processor import EnhancedImageProcessor
+from yolo_logo_detector import YOLOLogoDetector
+
+# Try to import PyMuPDF, fallback if not available
+try:
+    import fitz  # PyMuPDF for advanced PDF manipulation
+    PYMUPDF_AVAILABLE = True
+except ImportError:
+    PYMUPDF_AVAILABLE = False
+    print("Warning: PyMuPDF not available. PDF masking will be limited to text-only.")
 
 class FileProcessor:
     def __init__(self):
@@ -23,6 +32,9 @@ class FileProcessor:
         
         # Initialize enhanced image processor
         self.image_processor = EnhancedImageProcessor()
+        
+        # Initialize YOLOv8 logo detector
+        self.logo_detector = YOLOLogoDetector()
     
     def process_file(self, file_path):
         """Process different file types and extract text"""
@@ -61,6 +73,147 @@ class FileProcessor:
             return self._process_image(file_path)
         return text.strip()
     
+    def create_masked_pdf(self, file_path, pii_detections, output_path=None, masking_method='black_rectangle'):
+        """
+        Create a masked PDF with sensitive information visually masked
+        
+        Args:
+            file_path: Path to the original PDF
+            pii_detections: List of PII detections with positions
+            output_path: Path to save the masked PDF
+            masking_method: Method to use for masking ('black_rectangle', 'white_rectangle', 'blur')
+            
+        Returns:
+            Dictionary with success status and output path
+        """
+        try:
+            if not PYMUPDF_AVAILABLE:
+                return {'success': False, 'message': 'PyMuPDF not available. Cannot create visual PDF masks.'}
+            
+            if not pii_detections:
+                return {'success': True, 'message': 'No PII detected to mask', 'output_path': file_path}
+            
+            # Open the PDF with PyMuPDF
+            doc = fitz.open(file_path)
+            
+            for page_num in range(len(doc)):
+                page = doc[page_num]
+                
+                # Get page dimensions
+                page_rect = page.rect
+                
+                # Create rectangles to mask PII
+                for detection in pii_detections:
+                    if 'position' in detection:
+                        # Use provided position
+                        x, y, width, height = detection['position']
+                        rect = fitz.Rect(x, y, x + width, y + height)
+                    else:
+                        # Search for text and mask it
+                        text_to_mask = detection.get('text', '')
+                        if text_to_mask:
+                            # Find text instances on the page
+                            text_instances = page.search_for(text_to_mask)
+                            for inst in text_instances:
+                                rect = inst
+                                break
+                        else:
+                            continue
+                    
+                    # Apply masking based on method
+                    if masking_method == 'black_rectangle':
+                        page.draw_rect(rect, color=(0, 0, 0), fill=(0, 0, 0))
+                    elif masking_method == 'white_rectangle':
+                        page.draw_rect(rect, color=(1, 1, 1), fill=(1, 1, 1))
+                    elif masking_method == 'blur':
+                        # For blur, we'll use a semi-transparent rectangle
+                        page.draw_rect(rect, color=(0.5, 0.5, 0.5), fill=(0.5, 0.5, 0.5))
+                    else:
+                        # Default to black rectangle
+                        page.draw_rect(rect, color=(0, 0, 0), fill=(0, 0, 0))
+            
+            # Save the masked PDF
+            if output_path is None:
+                output_path = file_path.replace('.pdf', '_masked.pdf')
+            
+            doc.save(output_path)
+            doc.close()
+            
+            return {
+                'success': True,
+                'message': f'Successfully created masked PDF with {len(pii_detections)} masked items',
+                'output_path': output_path,
+                'masked_items': len(pii_detections)
+            }
+            
+        except Exception as e:
+            return {'success': False, 'message': f'PDF masking failed: {str(e)}'}
+    
+    def process_pdf_with_masking(self, file_path, pii_detector, masking_method='black_rectangle'):
+        """
+        Process PDF file and create a masked version
+        
+        Args:
+            file_path: Path to the PDF file
+            pii_detector: PII detector instance
+            masking_method: Method to use for masking
+            
+        Returns:
+            Dictionary containing processing results
+        """
+        try:
+            # Extract text from PDF
+            extracted_text = self._process_pdf(file_path)
+            
+            if not extracted_text:
+                return {'error': 'Could not extract text from PDF'}
+            
+            # Detect PII in the text
+            cleaned_text, pii_detections = pii_detector.detect_and_mask_pii_enhanced(extracted_text)
+            
+            if not pii_detections:
+                return {
+                    'success': True,
+                    'message': 'No PII detected in PDF',
+                    'original_text': extracted_text,
+                    'cleaned_text': cleaned_text,
+                    'pii_detections': [],
+                    'masked_pdf_path': None
+                }
+            
+            # Create masked PDF if PyMuPDF is available
+            if PYMUPDF_AVAILABLE:
+                masked_pdf_result = self.create_masked_pdf(
+                    file_path, 
+                    pii_detections, 
+                    masking_method=masking_method
+                )
+                
+                return {
+                    'success': True,
+                    'message': f'PDF processed with {len(pii_detections)} PII items detected',
+                    'original_text': extracted_text,
+                    'cleaned_text': cleaned_text,
+                    'pii_detections': pii_detections,
+                    'masked_pdf_path': masked_pdf_result.get('output_path'),
+                    'masked_items_count': len(pii_detections)
+                }
+            else:
+                # Fallback: return text-only results
+                return {
+                    'success': True,
+                    'message': f'PDF processed with {len(pii_detections)} PII items detected (text-only masking)',
+                    'original_text': extracted_text,
+                    'cleaned_text': cleaned_text,
+                    'pii_detections': pii_detections,
+                    'masked_pdf_path': None,
+                    'masked_items_count': len(pii_detections),
+                    'note': 'Visual PDF masking not available. Install PyMuPDF for full PDF masking.'
+                }
+            
+        except Exception as e:
+            return {'error': f'PDF processing with masking failed: {str(e)}'}
+    
     def _process_docx(self, file_path):
         """Extract text from DOCX files"""
         doc = Document(file_path)
@@ -96,6 +249,226 @@ class FileProcessor:
                 
         except Exception as e:
             return f"Image processing failed: {str(e)}"
+    
+    def detect_logos_in_image(self, file_path, confidence_threshold=0.5, logo_classes=None):
+        """
+        Detect logos in image files using YOLOv8
+        
+        Args:
+            file_path: Path to the image file
+            confidence_threshold: Minimum confidence for detections (0.0 to 1.0)
+            logo_classes: List of specific class names to detect (None for all)
+            
+        Returns:
+            Dictionary containing detection results
+        """
+        try:
+            # Validate file
+            is_valid, message = self.validate_file(file_path)
+            if not is_valid:
+                return {'error': message}
+            
+            # Check if it's an image file
+            file_extension = os.path.splitext(file_path)[1].lower()
+            if file_extension not in ['.png', '.jpg', '.jpeg', '.bmp', '.tiff']:
+                return {'error': 'File is not a supported image format'}
+            
+            # Update confidence threshold
+            self.logo_detector.confidence_threshold = confidence_threshold
+            
+            # Perform logo detection using YOLOv8
+            if logo_classes:
+                detections = self.logo_detector.detect_specific_logos(file_path, logo_classes)
+            else:
+                detections = self.logo_detector.detect_logos(file_path)
+            
+            # Get detection summary
+            summary = self.logo_detector.get_detection_summary(detections)
+            
+            return {
+                'success': True,
+                'file_path': file_path,
+                'detection_method': 'yolov8',
+                'summary': summary,
+                'detections': detections
+            }
+            
+        except Exception as e:
+            return {'error': f'YOLOv8 logo detection failed: {str(e)}'}
+    
+    def process_file_with_logo_detection(self, file_path, include_logo_detection=True):
+        """
+        Process file with optional logo detection for images
+        
+        Args:
+            file_path: Path to the file to process
+            include_logo_detection: Whether to perform logo detection on images
+            
+        Returns:
+            Dictionary containing text content and logo detection results
+        """
+        try:
+            # Get basic file info
+            file_info = self.get_file_info(file_path)
+            
+            # Process file for text content
+            text_content = self.process_file(file_path)
+            
+            result = {
+                'file_info': file_info,
+                'text_content': text_content,
+                'logo_detection': None
+            }
+            
+            # Add logo detection for image files
+            if include_logo_detection:
+                file_extension = os.path.splitext(file_path)[1].lower()
+                if file_extension in ['.png', '.jpg', '.jpeg', '.bmp', '.tiff']:
+                    logo_results = self.detect_logos_in_image(file_path)
+                    result['logo_detection'] = logo_results
+            
+            return result
+            
+        except Exception as e:
+            return {'error': f'File processing with logo detection failed: {str(e)}'}
+    
+    def add_logo_template(self, template_path, template_name):
+        """
+        Add a new logo template for detection
+        
+        Args:
+            template_path: Path to the template image
+            template_name: Name to identify the template
+            
+        Returns:
+            Success status and message
+        """
+        try:
+            success = self.logo_detector.add_template(template_path, template_name)
+            if success:
+                return {'success': True, 'message': f'Template {template_name} added successfully'}
+            else:
+                return {'success': False, 'message': f'Failed to add template {template_name}'}
+        except Exception as e:
+            return {'success': False, 'message': f'Error adding template: {str(e)}'}
+    
+    def visualize_logo_detections(self, file_path, output_path=None):
+        """
+        Create visualization of logo detections
+        
+        Args:
+            file_path: Path to the image file
+            output_path: Optional path to save the visualization
+            
+        Returns:
+            Success status and visualization path
+        """
+        try:
+            # Detect logos first
+            detection_results = self.detect_logos_in_image(file_path)
+            
+            if 'error' in detection_results:
+                return detection_results
+            
+            detections = detection_results.get('detections', [])
+            
+            if not detections:
+                return {'success': True, 'message': 'No logos detected', 'detections': 0}
+            
+            # Create visualization
+            visualization = self.logo_detector.visualize_detections(
+                file_path, detections, output_path
+            )
+            
+            if visualization is not None:
+                return {
+                    'success': True,
+                    'message': f'Visualization created with {len(detections)} detections',
+                    'detections': len(detections),
+                    'output_path': output_path
+                }
+            else:
+                return {'success': False, 'message': 'Failed to create visualization'}
+                
+        except Exception as e:
+            return {'success': False, 'message': f'Visualization failed: {str(e)}'}
+    
+    def remove_logos_from_image(self, file_path, output_path=None, method='black_mask', mask_color=(0, 0, 0)):
+        """
+        Remove/mask detected logos from an image
+        
+        Args:
+            file_path: Path to the image file
+            output_path: Optional path to save the processed image
+            method: Removal method ('black_mask', 'white_mask', 'blur', 'inpaint')
+            mask_color: Color for masking (BGR format, default: black)
+            
+        Returns:
+            Success status and processed image path
+        """
+        try:
+            # Detect logos first
+            detection_results = self.detect_logos_in_image(file_path)
+            
+            if 'error' in detection_results:
+                return detection_results
+            
+            detections = detection_results.get('detections', [])
+            
+            if not detections:
+                return {'success': True, 'message': 'No logos detected to remove', 'detections': 0}
+            
+            # Remove logos using YOLOv8 detector
+            processed_image = self.logo_detector.remove_logos(
+                file_path, detections, output_path, method
+            )
+            
+            if processed_image is not None:
+                return {
+                    'success': True,
+                    'message': f'Successfully removed {len(detections)} logos using {method} method',
+                    'detections': len(detections),
+                    'output_path': output_path,
+                    'method': method
+                }
+            else:
+                return {'success': False, 'message': 'Failed to remove logos'}
+                
+        except Exception as e:
+            return {'success': False, 'message': f'Logo removal failed: {str(e)}'}
+    
+    def process_image_with_logo_removal(self, file_path, output_path=None, method='black_mask'):
+        """
+        Process an image by detecting and removing logos
+        
+        Args:
+            file_path: Path to the image file
+            output_path: Optional path to save the processed image
+            method: Removal method ('black_mask', 'white_mask', 'blur', 'inpaint')
+            
+        Returns:
+            Dictionary containing processing results
+        """
+        try:
+            # Get file info
+            file_info = self.get_file_info(file_path)
+            
+            # Detect and remove logos
+            removal_results = self.remove_logos_from_image(file_path, output_path, method)
+            
+            # Extract text content (OCR)
+            text_content = self._process_image(file_path)
+            
+            result = {
+                'file_info': file_info,
+                'text_content': text_content,
+                'logo_removal': removal_results
+            }
+            
+            return result
+            
+        except Exception as e:
+            return {'error': f'Image processing with logo removal failed: {str(e)}'}
     
     def _process_excel(self, file_path):
         """Extract text from Excel files"""

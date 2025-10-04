@@ -1,0 +1,199 @@
+{
+  "timestamp": "2025-10-04T20:18:53.369222",
+  "test_results": {
+    "pii_detection": [
+      {
+        "sample": "John Smith, email: john.smith@acmecorp.com, phone: (555) 123-4567",
+        "masked_text": "[NAME_MASKED], email: [EMAIL_MASKED], phone: [PHONE_MASKED]",
+        "detections": [
+          {
+            "type": "name",
+            "text": "John Smith",
+            "start": 0,
+            "end": 10,
+            "confidence": 0.8,
+            "method": "name_pattern"
+          },
+          {
+            "type": "email",
+            "text": "john.smith@acmecorp.com",
+            "start": 19,
+            "end": 42,
+            "confidence": 0.9,
+            "method": "regex"
+          },
+          {
+            "type": "phone",
+            "text": "(555) 123-4567",
+            "start": 51,
+            "end": 65,
+            "confidence": 0.9,
+            "method": "regex"
+          }
+        ],
+        "processing_time": 0.0024292469024658203,
+        "detection_count": 3
+      },
+      {
+        "sample": "Contact Sarah at sarah.j@techcorp.com or call +91-9876543210",
+        "masked_text": "[NAME_MASKED] at [EMAIL_MASKED] or call [PHONE_MASKED]",
+        "detections": [
+          {
+            "type": "name",
+            "text": "Contact Sarah",
+            "start": 0,
+            "end": 13,
+            "confidence": 0.8,
+            "method": "name_pattern"
+          },
+          {
+            "type": "email",
+            "text": "sarah.j@techcorp.com",
+            "start": 17,
+            "end": 37,
+            "confidence": 0.9,
+            "method": "regex"
+          },
+          {
+            "type": "phone",
+            "text": "+91-9876543210",
+            "start": 46,
+            "end": 60,
+            "confidence": 0.9,
+            "method": "regex"
+          }
+        ],
+        "processing_time": 4.6253204345703125e-05,
+        "detection_count": 3
+      },
+      {
+        "sample": "Employee: Michael Brown, Address: 123 Business Ave, New York, NY 10001",
+        "masked_text": "Employee: [NAME_MASKED], Address: [ADDRESS_MASKED], [NAME_MASKED], NY [ZIP_CODE_MASKED]",
+        "detections": [
+          {
+            "type": "name",
+            "text": "Michael Brown",
+            "start": 10,
+            "end": 23,
+            "confidence": 0.8,
+            "method": "name_pattern"
+          },
+          {
+            "type": "address",
+            "text": "123 Business Ave",
+            "start": 34,
+            "end": 50,
+            "confidence": 0.9,
+            "method": "regex"
+          },
+          {
+            "type": "name",
+            "text": "New York",
+            "start": 52,
+            "end": 60,
+            "confidence": 0.8,
+            "method": "name_pattern"
+          },
+          {
+            "type": "zip_code",
+            "text": "10001",
+            "start": 65,
+            "end": 70,
+            "confidence": 0.9,
+            "method": "regex"
+          }
+        ],
+        "processing_time": 4.506111145019531e-05,
+        "detection_count": 4
+      }
+    ],
+    "yolo_detection": {
+      "logo_detections": 1,
+      "privacy_detections": 0,
+      "processing_time": 0.0653986930847168,
+      "success": true
+    },
+    "security_analysis": [
+      {
+        "sample": "Firewall Rules: allow tcp 192.168.1.0/24 any, deny tcp any 10.0.0.0/8",
+        "analysis": {
+          "firewall_rules": [
+            "allow tcp 192.168.1.0/24 any, deny tcp any 10.0.0.0",
+            "Firewall Rules: allow",
+            "Firewall Rules: allow tcp 192.168.1.0/24 any, deny",
+            "deny tcp any 10.0.0.0"
+          ],
+          "network_security_keywords": [
+            "firewall"
+          ],
+          "risk_assessment": {
+            "overall_risk": "low",
+            "high_risk_items": 0,
+            "medium_risk_items": 0,
+            "low_risk_items": 5
+          }
+        },
+        "total_findings": 5,
+        "processing_time": 0.0016791820526123047
+      },
+      {
+        "sample": "IAM Policy: user john.doe group administrators, policy admin-role allow read-write",
+        "analysis": {
+          "iam_policies": [
+            "user john.doe group",
+            "IAM Policy: user john.doe group administrators, policy admin-role allow",
+            "policy admin-role allow"
+          ],
+          "authorization_keywords": [
+            "role"
+          ],
+          "compliance_keywords": [
+            "policy"
+          ],
+          "risk_assessment": {
+            "overall_risk": "low",
+            "high_risk_items": 0,
+            "medium_risk_items": 0,
+            "low_risk_items": 5
+          }
+        },
+        "total_findings": 5,
+        "processing_time": 0.00010013580322265625
+      },
+      {
+        "sample": "Security Alert: alert 192.168.1.100 attempted intrusion, threat detected",
+        "analysis": {
+          "ids_ips_logs": [
+            "intrusion, threat detected",
+            "Alert: alert 192.168.1.100",
+            "threat detected"
+          ],
+          "security_incidents": [
+            "threat detected"
+          ],
+          "monitoring_keywords": [
+            "alert"
+          ],
+          "risk_assessment": {
+            "overall_risk": "low",
+            "high_risk_items": 0,
+            "medium_risk_items": 2,
+            "low_risk_items": 3
+          }
+        },
+        "total_findings": 5,
+        "processing_time": 8.606910705566406e-05
+      }
+    ],
+    "ocr_extraction": {
+      "extracted_text": "John Smith\n\njohn.smith@company.com\nPhone: (555) 123-4567",
+      "processing_time": 0.14519119262695312,
+      "success": true
+    }
+  },
+  "summary": {
+    "total_tests": 4,
+    "successful_tests": 4,
+    "success_rate": 1.0
+  }
+}
