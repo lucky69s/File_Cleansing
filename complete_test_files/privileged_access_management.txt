@@ -1,0 +1,31 @@
+
+    MANAGEMENT OF PRIVILEGED ACCESS RIGHTS
+    
+    Privileged Access Rights:
+    - Root or domain administrator access
+    - Supervisory access within applications
+    - Database administrative access
+    - Higher level system access than typical users
+    
+    Approval Criteria:
+    - Alternative methods evaluation
+    - User training and expertise assessment
+    - Duration of access requirements
+    - Security risk evaluation
+    - Business justification required
+    
+    Account Creation Requirements:
+    - Separate user account creation
+    - Example: "John Smith Admin"
+    - Default admin account password protection
+    - Expiry date setting for temporary access
+    - Usage restrictions emphasis
+    - Normal account usage requirement
+    
+    Review Process:
+    - Standard review process application
+    - More frequent reviews for sensitive systems
+    - Regular access right removal
+    - Continuous monitoring
+    - Security compliance verification
+    
