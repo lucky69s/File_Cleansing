@@ -20,9 +20,13 @@ class PIIDetector:
         # Enhanced regex patterns for PII detection
         self.patterns = {
             'email': r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b',
-            'phone': r'(\+?1[-.\s]?)?\(?([0-9]{3})\)?[-.\s]?([0-9]{3})[-.\s]?([0-9]{4})',
+            'phone': r'(\+?91[-.\s]?)?\(?([0-9]{3})\)?[-.\s]?([0-9]{3})[-.\s]?([0-9]{4})',  # Indian phone numbers
             'ssn': r'\b\d{3}-?\d{2}-?\d{4}\b',
             'credit_card': r'\b\d{4}[-\s]?\d{4}[-\s]?\d{4}[-\s]?\d{4}\b',
+            'aadhaar': r'\b\d{4}[-\s]?\d{4}[-\s]?\d{4}\b',  # 12-digit Aadhaar number
+            'aadhaar_with_spaces': r'\b\d{4}\s\d{4}\s\d{4}\b',  # Aadhaar with spaces
+            'aadhaar_with_dashes': r'\b\d{4}-\d{4}-\d{4}\b',  # Aadhaar with dashes
+            'aadhaar_continuous': r'\b\d{12}\b',  # 12-digit continuous Aadhaar
             'ip_address': r'\b(?:[0-9]{1,3}\.){3}[0-9]{1,3}\b',
             'address': r'\b\d+\s+[A-Za-z\s]+(?:Street|St|Avenue|Ave|Road|Rd|Drive|Dr|Lane|Ln|Boulevard|Blvd)\b',
             'zip_code': r'\b\d{5}(?:-\d{4})?\b',
@@ -111,17 +115,34 @@ class PIIDetector:
         """Detect PII using regex patterns"""
         detections = []
         
-        for pii_type, pattern in self.patterns.items():
-            matches = re.finditer(pattern, text, re.IGNORECASE)
-            for match in matches:
-                detections.append({
-                    'type': pii_type,
-                    'text': match.group(),
-                    'start': match.start(),
-                    'end': match.end(),
-                    'confidence': 0.9,
-                    'method': 'regex'
-                })
+        # Process patterns in order of specificity (most specific first)
+        pattern_order = [
+            'aadhaar_continuous', 'aadhaar_with_spaces', 'aadhaar_with_dashes', 'aadhaar',
+            'email', 'phone', 'ssn', 'credit_card', 'ip_address', 'address', 'zip_code',
+            'date_of_birth', 'passport', 'license'
+        ]
+        
+        for pii_type in pattern_order:
+            if pii_type in self.patterns:
+                pattern = self.patterns[pii_type]
+                matches = re.finditer(pattern, text, re.IGNORECASE)
+                for match in matches:
+                    # Check if this match overlaps with existing detections
+                    overlaps = False
+                    for existing in detections:
+                        if (match.start() < existing['end'] and match.end() > existing['start']):
+                            overlaps = True
+                            break
+                    
+                    if not overlaps:
+                        detections.append({
+                            'type': pii_type,
+                            'text': match.group(),
+                            'start': match.start(),
+                            'end': match.end(),
+                            'confidence': 0.9,
+                            'method': 'regex'
+                        })
         
         return detections
     
@@ -230,6 +251,8 @@ class PIIDetector:
                 masked = '[EMAIL_MASKED]'
             elif pii_type == 'phone':
                 masked = '[PHONE_MASKED]'
+            elif pii_type in ['aadhaar', 'aadhaar_with_spaces', 'aadhaar_with_dashes', 'aadhaar_continuous']:
+                masked = '[AADHAAR_MASKED]'
             elif pii_type in ['person', 'contextual_pii']:
                 masked = '[NAME_MASKED]'
             elif pii_type == 'organization' or pii_type == 'org':

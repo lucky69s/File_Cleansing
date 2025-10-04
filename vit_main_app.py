@@ -320,9 +320,16 @@ def display_enhanced_results(results, show_original, show_metrics):
                 if result['security_analysis']:
                     for category, findings in result['security_analysis'].items():
                         if findings:
-                            st.write(f"**{category}**: {len(findings)} found")
-                            for finding in findings[:3]:
-                                st.write(f"- {finding}")
+                            # Ensure findings is a list before slicing
+                            if isinstance(findings, list):
+                                st.write(f"**{category}**: {len(findings)} found")
+                                for finding in findings[:3]:
+                                    st.write(f"- {finding}")
+                            elif isinstance(findings, (str, dict)):
+                                st.write(f"**{category}**: 1 found")
+                                st.write(f"- {findings}")
+                            else:
+                                st.write(f"**{category}**: {findings}")
                 else:
                     st.info("No security content identified")
             
