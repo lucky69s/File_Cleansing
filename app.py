@@ -235,10 +235,18 @@ def main():
     </div>
     """, unsafe_allow_html=True)
     
-    # Initialize components
-    file_processor = FileProcessor()
-    pii_detector = PIIDetector()
-    content_analyzer = ContentAnalyzer()
+    # Initialize components in session state
+    if 'file_processor' not in st.session_state:
+        st.session_state.file_processor = FileProcessor()
+    if 'pii_detector' not in st.session_state:
+        st.session_state.pii_detector = PIIDetector()
+    if 'content_analyzer' not in st.session_state:
+        st.session_state.content_analyzer = ContentAnalyzer()
+    
+    # Get components from session state
+    file_processor = st.session_state.file_processor
+    pii_detector = st.session_state.pii_detector
+    content_analyzer = st.session_state.content_analyzer
     
     # Clean sidebar
     with st.sidebar:
