@@ -7,6 +7,7 @@ from file_processor import FileProcessor
 from pii_detector import PIIDetector
 from content_analyzer import ContentAnalyzer
 from yolo_logo_detector import YOLOLogoDetector
+from enhanced_logo_detector import EnhancedLogoDetector
 from enhanced_text_detector import EnhancedTextDetector
 
 def main():
@@ -242,33 +243,36 @@ def main():
         st.session_state.pii_detector = PIIDetector()
     if 'content_analyzer' not in st.session_state:
         st.session_state.content_analyzer = ContentAnalyzer()
+    if 'enhanced_logo_detector' not in st.session_state:
+        st.session_state.enhanced_logo_detector = EnhancedLogoDetector(confidence_threshold=0.5)
     
     # Get components from session state
     file_processor = st.session_state.file_processor
     pii_detector = st.session_state.pii_detector
     content_analyzer = st.session_state.content_analyzer
+    enhanced_logo_detector = st.session_state.enhanced_logo_detector
     
     # Clean sidebar
     with st.sidebar:
         st.markdown("### File Upload")
         uploaded_files = st.file_uploader(
-            "Choose files to process",
-            accept_multiple_files=True,
-            type=['pdf', 'docx', 'txt', 'png', 'jpg', 'jpeg', 'xlsx', 'pptx']
-        )
-        
+        "Choose files to process",
+        accept_multiple_files=True,
+        type=['pdf', 'docx', 'txt', 'png', 'jpg', 'jpeg', 'xlsx', 'pptx']
+    )
+    
         st.markdown("### Processing Options")
         masking_method = st.selectbox(
             "Masking Method",
-            options=['black_mask', 'white_mask', 'blur', 'inpaint'],
+        options=['black_mask', 'white_mask', 'blur', 'inpaint'],
             index=0
-        )
-        
+    )
+    
         confidence_threshold = st.slider(
             "Detection Sensitivity",
-            min_value=0.1,
-            max_value=1.0,
-            value=0.5,
+        min_value=0.1,
+        max_value=1.0,
+        value=0.5,
             step=0.1
         )
         
@@ -282,12 +286,12 @@ def main():
     if uploaded_files:
         st.markdown(f"**{len(uploaded_files)} file(s) uploaded**")
         
-        # Initialize YOLOv8 detector
+        # Initialize Enhanced Logo Detector
         if 'yolo_detector' not in st.session_state:
             try:
-                with st.spinner("Loading detection models..."):
-                    st.session_state.yolo_detector = YOLOLogoDetector()
-                st.success("Models loaded")
+                with st.spinner("Loading enhanced detection models..."):
+                    st.session_state.yolo_detector = enhanced_logo_detector
+                    st.success("Enhanced models loaded")
             except Exception as e:
                 st.error(f"Failed to initialize detection: {str(e)}")
                 st.info("Please install ultralytics: `pip install ultralytics`")
@@ -363,14 +367,71 @@ def main():
                                         result['masked_items_count'] = pdf_result.get('masked_items_count', 0)
                                         st.success(f"✅ PDF masked: {result['masked_items_count']} sensitive items protected")
                         
+                        # Enhanced logo processing for PDFs - detect company logos
+                        if file_extension == '.pdf':
+                            with st.spinner("Detecting company logos in PDF..."):
+                                # For PDFs, we'll extract images and process them
+                                try:
+                                    import fitz  # PyMuPDF
+                                    doc = fitz.open(tmp_path)
+                                    pdf_detections = []
+                                    
+                                    for page_num in range(len(doc)):
+                                        page = doc.load_page(page_num)
+                                        pix = page.get_pixmap()
+                                        img_data = pix.tobytes("png")
+                                        
+                                        # Save temporary image
+                                        temp_img_path = f"temp_pdf_page_{page_num}.png"
+                                        with open(temp_img_path, "wb") as f:
+                                            f.write(img_data)
+                                        
+                                        # Detect logos in this page
+                                        page_detections = st.session_state.yolo_detector.detect_company_logos(temp_img_path)
+                                        for detection in page_detections:
+                                            detection['page'] = page_num + 1
+                                            pdf_detections.append(detection)
+                                        
+                                        # Clean up temp file
+                                        os.remove(temp_img_path)
+                                    
+                                    yolo_pdf_result = {
+                                        'success': True,
+                                        'total_detections': len(pdf_detections),
+                                        'all_detections': pdf_detections
+                                    }
+                                    doc.close()
+                                except Exception as e:
+                                    st.warning(f"PDF logo detection failed: {str(e)}")
+                                    yolo_pdf_result = {'success': False, 'total_detections': 0, 'all_detections': []}
+                                
+                                if yolo_pdf_result.get('success') and yolo_pdf_result.get('total_detections', 0) > 0:
+                                    result['yolo_pdf_detections'] = yolo_pdf_result['all_detections']
+                                    result['yolo_pdf_pages'] = yolo_pdf_result['total_pages']
+                                    result['yolo_pdf_total_detections'] = yolo_pdf_result['total_detections']
+                                    
+                                    # Create YOLO-masked PDF
+                                    yolo_masked_result = st.session_state.yolo_detector.create_masked_pdf_with_detections(
+                                        tmp_path,
+                                        yolo_pdf_result['all_detections'],
+                                        masking_method=masking_method
+                                    )
+                                    
+                                    if yolo_masked_result.get('success'):
+                                        result['yolo_masked_pdf_path'] = yolo_masked_result['output_path']
+                                        result['yolo_masked_objects'] = yolo_masked_result['masked_objects']
+                                        st.success(f"✅ YOLO PDF processing: {result['yolo_masked_objects']} objects detected and masked")
+                                else:
+                                    st.info("ℹ️ YOLO PDF processing: No objects detected")
+                        
                         # Process images for privacy-sensitive content detection
                         if file_extension in ['.png', '.jpg', '.jpeg', '.bmp', '.tiff']:
                             with st.spinner(f"Detecting faces, logos, and personal data in {uploaded_file.name}..."):
                                 # Update confidence threshold
                                 st.session_state.yolo_detector.confidence_threshold = confidence_threshold
                                 
-                                # Detect privacy-sensitive content using YOLOv8
-                                logo_detections = st.session_state.yolo_detector.detect_privacy_sensitive_content(tmp_path)
+                                # Detect company logos using enhanced detector
+                                logo_detections = st.session_state.yolo_detector.detect_company_logos(tmp_path)
                                 result['logo_detections'] = logo_detections
                                 
                                 # Extract text from image using OCR
@@ -415,23 +476,45 @@ def main():
                                 # Sequential Processing: YOLOv8 first, then Text Detection
                                 current_image_path = tmp_path  # Start with original image
                                 
-                                # Step 1: YOLOv8 Object Detection and Masking
+                                # Step 1: Enhanced Logo Detection and Masking
                                 if logo_detections:
-                                    with st.spinner("Step 1: Masking objects with YOLOv8..."):
-                                        yolo_processed_image = st.session_state.yolo_detector.remove_logos(
-                                            current_image_path, 
-                                            logo_detections, 
-                                            method=masking_method
-                                        )
+                                    with st.spinner("Step 1: Masking company logos..."):
+                                        # Apply masking to detected logos
+                                        import cv2
+                                        import numpy as np
                                         
-                                        if yolo_processed_image is not None:
-                                            # Save YOLOv8 processed image
-                                            yolo_processed_path = f"yolo_processed_{uploaded_file.name}"
-                                            import cv2
-                                            cv2.imwrite(yolo_processed_path, yolo_processed_image)
-                                            result['yolo_processed_image_path'] = yolo_processed_path
-                                            current_image_path = yolo_processed_path  # Use YOLOv8 output as input for text detection
-                                            st.success(f"✅ YOLOv8 processed: {len(logo_detections)} objects masked")
+                                        # Load the image
+                                        image = cv2.imread(current_image_path)
+                                        
+                                        # Apply masking to each detected logo
+                                        for detection in logo_detections:
+                                            loc = detection['location']
+                                            x, y, w, h = loc['x'], loc['y'], loc['width'], loc['height']
+                                            
+                                            # Apply masking based on method
+                                            if masking_method == 'blur':
+                                                # Blur the logo area
+                                                roi = image[y:y+h, x:x+w]
+                                                blurred_roi = cv2.GaussianBlur(roi, (15, 15), 0)
+                                                image[y:y+h, x:x+w] = blurred_roi
+                                            elif masking_method == 'black':
+                                                # Black out the logo area
+                                                image[y:y+h, x:x+w] = (0, 0, 0)
+                                            elif masking_method == 'white':
+                                                # White out the logo area
+                                                image[y:y+h, x:x+w] = (255, 255, 255)
+                                            else:  # inpaint
+                                                # Use inpainting to remove the logo
+                                                mask = np.zeros((image.shape[0], image.shape[1]), dtype=np.uint8)
+                                                mask[y:y+h, x:x+w] = 255
+                                                image = cv2.inpaint(image, mask, 3, cv2.INPAINT_TELEA)
+                                        
+                                        # Save processed image
+                                        yolo_processed_path = f"logo_processed_{uploaded_file.name}"
+                                        cv2.imwrite(yolo_processed_path, image)
+                                        result['yolo_processed_image_path'] = yolo_processed_path
+                                        current_image_path = yolo_processed_path
+                                        st.success(f"✅ Enhanced logo processing: {len(logo_detections)} company logos masked")
                                 
                                 # Step 2: Text Detection on YOLOv8 output (or original if no objects detected)
                                 if st.session_state.text_detector:
@@ -476,8 +559,8 @@ def main():
     # Simple instructions
     if not uploaded_files:
         st.markdown("### Instructions")
-        st.markdown("""
-        1. **Upload Files**: Use the sidebar to upload files (PDF, DOCX, TXT, images, XLSX, PPTX)
+    st.markdown("""
+    1. **Upload Files**: Use the sidebar to upload files (PDF, DOCX, TXT, images, XLSX, PPTX)
         2. **Configure**: Choose masking method and detection sensitivity
         3. **Process**: Click 'Process Files' to start automated cleansing
         4. **Download**: Export cleaned data and reports
@@ -489,7 +572,7 @@ def main():
         - **Object Detection**: Detect faces, logos, and sensitive content in images
         - **Multi-Format Support**: Process various document and image formats
         - **Privacy Protection**: Multiple masking methods available
-        """)
+    """)
 
 def display_results(results):
     st.markdown("### Processing Results")
@@ -588,11 +671,11 @@ def display_results(results):
                         st.write(f"Confidence: {region['confidence']:.2f}")
                         st.write(f"Location: ({region['location']['x']}, {region['location']['y']})")
                         st.write(f"Size: {region['location']['width']} x {region['location']['height']}")
-                        
-                        if region.get('pii_detections'):
-                            st.write("**PII Detected:**")
-                            for pii in region['pii_detections']:
-                                st.write(f"- {pii['type']}: {pii['text']}")
+                            
+                            if region.get('pii_detections'):
+                                st.write("**PII Detected:**")
+                                for pii in region['pii_detections']:
+                                    st.write(f"- {pii['type']}: {pii['text']}")
                         st.markdown("---")
             
             # Show image PII detection results
@@ -623,8 +706,8 @@ def display_results(results):
             
             # Show masked PDF if available
             if result.get('masked_pdf_path') and os.path.exists(result['masked_pdf_path']):
-                st.markdown("**Masked PDF Document**")
-                st.info(f"PDF has been masked with {result.get('masked_items_count', 0)} sensitive items protected")
+                st.markdown("**Text-Masked PDF Document**")
+                st.info(f"PDF has been masked with {result.get('masked_items_count', 0)} sensitive text items protected")
                 
                 # Show PDF preview (first page)
                 try:
@@ -634,7 +717,43 @@ def display_results(results):
                         page = doc[0]
                         pix = page.get_pixmap(matrix=fitz.Matrix(2, 2))  # 2x zoom
                         img_data = pix.tobytes("png")
-                        st.image(img_data, caption="Preview of masked PDF (first page)", use_column_width=True)
+                        st.image(img_data, caption="Preview of text-masked PDF (first page)", use_column_width=True)
+                    doc.close()
+                except ImportError:
+                    st.info("PDF preview not available. Please install PyMuPDF for visual previews.")
+                except Exception as e:
+                    st.warning(f"Could not preview PDF: {str(e)}")
+            
+            # Show YOLO-masked PDF if available
+            if result.get('yolo_masked_pdf_path') and os.path.exists(result['yolo_masked_pdf_path']):
+                st.markdown("**Object-Masked PDF Document**")
+                st.info(f"PDF has been masked with {result.get('yolo_masked_objects', 0)} objects detected by YOLO")
+                
+                # Show YOLO detection summary
+                if result.get('yolo_pdf_detections'):
+                    st.markdown("**YOLO Detection Summary**")
+                    yolo_detections = result['yolo_pdf_detections']
+                    
+                    # Group by object type
+                    object_types = {}
+                    for detection in yolo_detections:
+                        obj_type = detection.get('class_name', 'unknown')
+                        if obj_type not in object_types:
+                            object_types[obj_type] = 0
+                        object_types[obj_type] += 1
+                    
+                    for obj_type, count in object_types.items():
+                        st.write(f"- {obj_type}: {count} detected")
+                
+                # Show PDF preview (first page)
+                try:
+                    import fitz
+                    doc = fitz.open(result['yolo_masked_pdf_path'])
+                    if len(doc) > 0:
+                        page = doc[0]
+                        pix = page.get_pixmap(matrix=fitz.Matrix(2, 2))  # 2x zoom
+                        img_data = pix.tobytes("png")
+                        st.image(img_data, caption="Preview of object-masked PDF (first page)", use_column_width=True)
                     doc.close()
                 except ImportError:
                     st.info("PDF preview not available. Please install PyMuPDF for visual previews.")
@@ -650,7 +769,7 @@ def display_results(results):
             st.markdown("**Download Options**")
             
             # Create columns for download buttons
-            col1, col2, col3, col4 = st.columns(4)
+            col1, col2, col3, col4, col5 = st.columns(5)
             
             with col1:
                 st.download_button(
@@ -661,22 +780,35 @@ def display_results(results):
                     key=f"download_text_{i}"
                 )
             
-            # Add masked PDF download if available
+            # Add text-masked PDF download if available
             if result.get('masked_pdf_path') and os.path.exists(result['masked_pdf_path']):
                 with col2:
                     with open(result['masked_pdf_path'], 'rb') as f:
                         masked_pdf_data = f.read()
                     st.download_button(
-                        label="Download Masked PDF",
+                        label="Download Text-Masked PDF",
                         data=masked_pdf_data,
-                        file_name=f"masked_{result['filename']}",
+                        file_name=f"text_masked_{result['filename']}",
                         mime="application/pdf",
                         key=f"download_masked_pdf_{i}"
                     )
             
+            # Add YOLO-masked PDF download if available
+            if result.get('yolo_masked_pdf_path') and os.path.exists(result['yolo_masked_pdf_path']):
+                with col3:
+                    with open(result['yolo_masked_pdf_path'], 'rb') as f:
+                        yolo_masked_pdf_data = f.read()
+                    st.download_button(
+                        label="Download Object-Masked PDF",
+                        data=yolo_masked_pdf_data,
+                        file_name=f"object_masked_{result['filename']}",
+                        mime="application/pdf",
+                        key=f"download_yolo_masked_pdf_{i}"
+                    )
+            
             # Add processed image download if available
             if result.get('processed_image_path') and os.path.exists(result['processed_image_path']):
-                with col3:
+                with col4:
                     with open(result['processed_image_path'], 'rb') as f:
                         processed_image_data = f.read()
                     st.download_button(
@@ -689,7 +821,7 @@ def display_results(results):
             
             # Add PII report download
             if result.get('pii_detected'):
-                with col4:
+                with col5:
                     st.download_button(
                         label="Download PII Report",
                         data=json.dumps(result['pii_detected'], indent=2),

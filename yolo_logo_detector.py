@@ -10,6 +10,9 @@ from typing import List, Dict, Tuple, Optional
 import logging
 from ultralytics import YOLO
 import torch
+import fitz  # PyMuPDF for PDF processing
+from PIL import Image
+import tempfile
 
 class YOLOLogoDetector:
     def __init__(self, model_path: str = None, confidence_threshold: float = 0.01):
@@ -139,6 +142,181 @@ class YOLOLogoDetector:
         except Exception as e:
             self.logger.error(f"YOLOv8 logo detection failed: {str(e)}")
             return []
+    
+    def pdf_to_images(self, pdf_path: str, output_dir: str = None, dpi: int = 150) -> List[str]:
+        """
+        Convert PDF pages to images for YOLO processing
+        
+        Args:
+            pdf_path: Path to the PDF file
+            output_dir: Directory to save images (if None, uses temp directory)
+            dpi: Resolution for image conversion
+            
+        Returns:
+            List of paths to converted images
+        """
+        try:
+            # Open PDF
+            doc = fitz.open(pdf_path)
+            image_paths = []
+            
+            # Create output directory if not provided
+            if output_dir is None:
+                output_dir = tempfile.mkdtemp()
+            
+            # Convert each page to image
+            for page_num in range(len(doc)):
+                page = doc[page_num]
+                
+                # Convert page to image
+                mat = fitz.Matrix(dpi/72, dpi/72)  # 72 is default DPI
+                pix = page.get_pixmap(matrix=mat)
+                img_data = pix.tobytes("png")
+                
+                # Save image
+                image_path = os.path.join(output_dir, f"page_{page_num + 1}.png")
+                with open(image_path, "wb") as f:
+                    f.write(img_data)
+                
+                image_paths.append(image_path)
+            
+            doc.close()
+            return image_paths
+            
+        except Exception as e:
+            self.logger.error(f"PDF to images conversion failed: {str(e)}")
+            return []
+    
+    def detect_privacy_sensitive_content_in_pdf(self, pdf_path: str, output_dir: str = None) -> Dict:
+        """
+        Detect privacy-sensitive content in PDF by converting to images first
+        
+        Args:
+            pdf_path: Path to the PDF file
+            output_dir: Directory to save processed images
+            
+        Returns:
+            Dictionary with detection results for each page
+        """
+        try:
+            # Convert PDF to images
+            image_paths = self.pdf_to_images(pdf_path, output_dir)
+            
+            if not image_paths:
+                return {'error': 'Could not convert PDF to images'}
+            
+            all_detections = []
+            page_results = {}
+            
+            # Process each page
+            for i, image_path in enumerate(image_paths):
+                page_num = i + 1
+                self.logger.info(f"Processing PDF page {page_num}")
+                
+                # Detect privacy-sensitive content on this page
+                detections = self.detect_privacy_sensitive_content(image_path)
+                
+                if detections:
+                    # Add page information to each detection
+                    for detection in detections:
+                        detection['page_number'] = page_num
+                        detection['page_image_path'] = image_path
+                    
+                    all_detections.extend(detections)
+                    page_results[f'page_{page_num}'] = {
+                        'detections': detections,
+                        'detection_count': len(detections)
+                    }
+                else:
+                    page_results[f'page_{page_num}'] = {
+                        'detections': [],
+                        'detection_count': 0
+                    }
+            
+            return {
+                'success': True,
+                'total_pages': len(image_paths),
+                'total_detections': len(all_detections),
+                'page_results': page_results,
+                'all_detections': all_detections,
+                'image_paths': image_paths
+            }
+            
+        except Exception as e:
+            self.logger.error(f"PDF privacy detection failed: {str(e)}")
+            return {'error': f'PDF processing failed: {str(e)}'}
+    
+    def create_masked_pdf_with_detections(self, pdf_path: str, detections: List[Dict], 
+                                       output_path: str = None, masking_method: str = 'black_rectangle') -> Dict:
+        """
+        Create a masked PDF by applying YOLO detections to the original PDF
+        
+        Args:
+            pdf_path: Path to the original PDF
+            detections: List of detections from detect_privacy_sensitive_content_in_pdf
+            output_path: Path to save the masked PDF
+            masking_method: Method to use for masking
+            
+        Returns:
+            Dictionary with success status and output path
+        """
+        try:
+            if not detections:
+                return {'success': True, 'message': 'No detections to mask', 'output_path': pdf_path}
+            
+            # Open the PDF
+            doc = fitz.open(pdf_path)
+            
+            # Group detections by page
+            page_detections = {}
+            for detection in detections:
+                page_num = detection.get('page_number', 1) - 1  # Convert to 0-based index
+                if page_num not in page_detections:
+                    page_detections[page_num] = []
+                page_detections[page_num].append(detection)
+            
+            # Apply masking to each page
+            for page_num, page_detections_list in page_detections.items():
+                if page_num < len(doc):
+                    page = doc[page_num]
+                    
+                    for detection in page_detections_list:
+                        # Get bounding box coordinates
+                        bbox = detection.get('bbox', {})
+                        x1, y1, x2, y2 = bbox.get('x1', 0), bbox.get('y1', 0), bbox.get('x2', 0), bbox.get('y2', 0)
+                        
+                        if x2 > x1 and y2 > y1:  # Valid bounding box
+                            rect = fitz.Rect(x1, y1, x2, y2)
+                            
+                            # Apply masking based on method
+                            if masking_method == 'black_rectangle':
+                                page.draw_rect(rect, color=(0, 0, 0), fill=(0, 0, 0))
+                            elif masking_method == 'white_rectangle':
+                                page.draw_rect(rect, color=(1, 1, 1), fill=(1, 1, 1))
+                            elif masking_method == 'blur':
+                                # For blur, we'll use a semi-transparent rectangle
+                                page.draw_rect(rect, color=(0.5, 0.5, 0.5), fill=(0.5, 0.5, 0.5))
+                            else:
+                                # Default to black rectangle
+                                page.draw_rect(rect, color=(0, 0, 0), fill=(0, 0, 0))
+            
+            # Save the masked PDF
+            if output_path is None:
+                output_path = pdf_path.replace('.pdf', '_yolo_masked.pdf')
+            
+            doc.save(output_path)
+            doc.close()
+            
+            return {
+                'success': True,
+                'message': f'Successfully created masked PDF with {len(detections)} objects masked',
+                'output_path': output_path,
+                'masked_objects': len(detections)
+            }
+            
+        except Exception as e:
+            self.logger.error(f"PDF masking failed: {str(e)}")
+            return {'success': False, 'message': f'PDF masking failed: {str(e)}'}
     
     def detect_privacy_sensitive_content(self, image_path: str) -> List[Dict]:
         """
