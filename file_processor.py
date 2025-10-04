@@ -13,13 +13,16 @@ from pptx import Presentation
 import openpyxl
 import io
 import tempfile
+from enhanced_image_processor import EnhancedImageProcessor
 
 class FileProcessor:
     def __init__(self):
         # Configure Tesseract path (adjust for your system)
         # For macOS with Homebrew: pytesseract.pytesseract.tesseract_cmd = '/opt/homebrew/bin/tesseract'
         # For Windows: pytesseract.pytesseract.tesseract_cmd = r'C:\Program Files\Tesseract-OCR\tesseract.exe'
-        pass
+        
+        # Initialize enhanced image processor
+        self.image_processor = EnhancedImageProcessor()
     
     def process_file(self, file_path):
         """Process different file types and extract text"""
@@ -81,16 +84,18 @@ class FileProcessor:
                 return "Error: Could not decode text file"
     
     def _process_image(self, file_path):
-        """Extract text from images using OCR"""
+        """Extract text from images using enhanced OCR processing"""
         try:
-            image = Image.open(file_path)
-            # Convert to RGB if necessary
-            if image.mode != 'RGB':
-                image = image.convert('RGB')
-            text = pytesseract.image_to_string(image)
-            return text.strip()
+            # Use enhanced image processor
+            text, success = self.image_processor.process_image_robust(file_path)
+            
+            if success:
+                return text
+            else:
+                return f"Enhanced OCR failed: {text}"
+                
         except Exception as e:
-            return f"OCR failed: {str(e)}"
+            return f"Image processing failed: {str(e)}"
     
     def _process_excel(self, file_path):
         """Extract text from Excel files"""
