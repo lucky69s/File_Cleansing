@@ -164,3 +164,32 @@ class FileProcessor:
             return True, "File is valid"
         except Exception as e:
             return False, f"Validation error: {str(e)}"
+    
+    def _is_encrypted_file(self, file_path):
+        """Check if file is encrypted by trying to read it as text"""
+        try:
+            with open(file_path, 'r', encoding='utf-8') as f:
+                content = f.read(100)  # Read first 100 characters
+                # Check if content looks like encrypted data (base64-like)
+                return len(content) > 50 and all(c.isalnum() or c in '_-+/=' for c in content)
+        except:
+            return True  # If we can't read it as text, assume it's encrypted
+    
+    def _decrypt_file(self, encrypted_path):
+        """Decrypt file using the security handler"""
+        try:
+            # Import security handler to decrypt
+            from security_handler import SecurityHandler
+            security_handler = SecurityHandler()
+            return security_handler.decrypt_file(encrypted_path)
+        except Exception as e:
+            # If decryption fails, try to read as plain text
+            try:
+                with open(encrypted_path, 'r', encoding='utf-8') as f:
+                    content = f.read()
+                    # If it's readable text, return the path as is
+                    if len(content) > 0 and not all(c.isalnum() or c in '_-+/=' for c in content[:100]):
+                        return encrypted_path
+            except:
+                pass
+            raise Exception(f"Could not decrypt file: {str(e)}")

@@ -1,0 +1,23 @@
+# mixed_data_test.txt
+# File contains a mix of personal (PII) and unusual/random data.
+
+EmployeeID | Name             | Email                        | Phone         | Address
+--------------------------------------------------------------------------------------------
+1001       | John Smith       | john.smith@company.com       | +1-202-555-0173 | 123 Main St, New York, NY
+1002       | Priya Sharma     | priya.sharma@company.com     | +91-9876543210  | 45 MG Road, Bengaluru, India
+1003       | Ahmed Khan       | ahmed.khan@company.com       | +44-7700-900123 | 78 Oxford St, London, UK
+
+# Unusual/Non-PII data mixed in:
+OrderID: 45321XZ
+AccessKey: 9f8e7-dh37-28ab
+Random String: qwerty-!@#-123
+Server Code: S-99823
+Temperature Sensor: 78.5C
+
+1004       | Mei Ling         | mei.ling@company.com         | +86-13800138000 | 12 Nanjing Rd, Shanghai, China
+1005       | Carlos Rodriguez | carlos.r@company.com         | +34-600-123-456 | 67 Gran Via, Madrid, Spain
+
+# More unusual entries:
+GameScore: 2048
+UUID: 550e8400-e29b-41d4-a716-446655440000
+Hash: a3c9f1e9b4d2f7c8

@@ -33,13 +33,12 @@ class SecurityHandler:
             file_hash = hashlib.sha256(uploaded_file.getvalue()).hexdigest()
             secure_filename = f"{file_hash}_{uploaded_file.name}"
             
-            # Create encrypted temporary file
+            # Create temporary file (without encryption for now)
             temp_path = os.path.join(self.temp_dir, secure_filename)
             
-            # Encrypt and store
+            # Store file content directly (temporarily disable encryption)
             with open(temp_path, 'wb') as f:
-                encrypted_data = self.cipher.encrypt(uploaded_file.getvalue())
-                f.write(encrypted_data)
+                f.write(uploaded_file.getvalue())
             
             # Set restrictive permissions
             os.chmod(temp_path, 0o600)
