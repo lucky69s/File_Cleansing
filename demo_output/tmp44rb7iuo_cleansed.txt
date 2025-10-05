@@ -1,6 +1,0 @@
---- MAIN ---
-             User           Role     Permissions Department                 Email
-0        John Doe          Admin     Full Access         IT     [REDACTED_EMAIL]
-1      Jane Smith           User       Read Only         HR   [REDACTED_EMAIL]
-2  [REDACTED_EMAIL]  Administrator    Admin Access         IT        [REDACTED_EMAIL]
-3     Bob Johnson        Manager  Manager Access    Finance  [REDACTED_EMAIL]

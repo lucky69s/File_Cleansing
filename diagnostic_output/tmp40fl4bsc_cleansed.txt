@@ -1,5 +1,0 @@
---- SHEET1 ---
-      Special  Numbers
-0    Test@#$%  123.000
-1   Data&More  456.789
-2  Info+Extra -999.000

@@ -1,0 +1,56 @@
+--- PAGE_0 ---
+[REDACTED_NAME]
+[REDACTED_PHONE] • [REDACTED_EMAIL] • https://www.linkedin.com/in/nikhil-kumar-singh64/ •
+https://github.com/nikhilvitc
+SUMMARY
+Third-year B.Tech Computer Science (Cyber physical systems) student with strong applied experience in building, breaking,
+and rebuilding scalable web and software applications. Skilled in Java, C++, Python, React, Node.js, SQL, and REST APIs,
+with a solid foundation in software engineering principles, distributed systems, and performance optimization. Passionate
+about developing real-world products, contributing to high-volume platforms, and collaborating across cross-functional
+teams. Seeking a Software Engineering Internship (Summer 2025) to design, implement, and scale next-gen applications.
+EDUCATION
+B.Tech, Computer Science (Cyber physical systems), : [REDACTED_ADDRESS]
+Graduating Expected 2027
+• CGPA: 8.52/10
+• Relevant coursework: Data Structures & Algorithms, DBMS, Operating Systems
+Class XII | CBSE, : [REDACTED_ADDRESS]
+Graduating 2022
+• 86.2%
+• Relevant coursework: soft skills
+TECHNICAL SKILLS
+Languages: Java, C++, Python, JavaScript, SQL, Ruby (basic), C#
+Web Technologies: HTTP, HTML/DOM, CSS, AJAX, REST APIs, React, Node.js, Express, MongoDB
+Software Engineering:
+Agile Development, Test-Driven Development, Object-Oriented Design, Software Architec-
+ture, Distributed Systems
+Tools: Git, GitHub, VS Code, Jupyter, Azure Fundamentals
+Other: Big Data Concepts, Accessibility, Usability, Performance Optimization
+PROFESSIONAL EXPERIENCE
+V Help : Founder
+2025
+
+Designed, developed, and deployed core features including study material access, device repair booking, student
+marketplace, lost & found, and hostel/mess information.
+
+Managed a cross-functional student team, driving end-to-end product development, iterative improvements, and
+feature rollouts.
+
+Impacted hundreds of students’ daily campus experience by providing a centralized, user-friendly platform, improving
+accessibility and engagement..
+PROJECTS
+Chatroom : Full-Stack Developer
+2025
+• Built a full-stack web app with React, Node.js, Express, and MongoDB.
+• Designed REST APIs, authentication, and real-world data flows, focusing on usability & scalability.
+Tour & Travel Website (Full Stack), : Full-Stack Developer
+2025
+• Developed a booking system with frontend (HTML, CSS, JavaScript, XML) and backend (Node.js, Express).
+• Integrated payment APIs and generated automated bills, applying accessibility & usability principles.
+Krishideep (ML Project), : ML Engineer
+2025
+• Build predictive ML models using Python(Pandas, scikit-learn) to analyse agricultural data and optimise crop yeild
+insight.
+• Implemented data preprocessing and feature engineering pipelines, improving model performance and reliability.
+CERTIFICATIONS
+• Full Stack Developer — [REDACTED_CLIENT] (Completed)
+• Data Analytics with Python — [REDACTED_CLIENT] (Ongoing)

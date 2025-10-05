@@ -1341,6 +1341,8 @@ class ComprehensiveFileProcessor:
             'phones': r'\b(?:\+?1[-.\s]?)?\(?[0-9]{3}\)?[-.\s]?[0-9]{3}[-.\s]?[0-9]{4}\b',
             'ssn': r'\b\d{3}-\d{2}-\d{4}\b',
             'credit_cards': r'\b\d{4}[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{4}\b',
+            'addresses': r'\b\d+\s+[A-Za-z\s]+(?:Street|St|Avenue|Ave|Road|Rd|Drive|Dr|Lane|Ln|Boulevard|Blvd)\b',
+            'dates_of_birth': r'\b\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\b',
             'client_names': r'\b[A-Z][a-z]+\s+(?:Inc|Corp|LLC|Ltd|Company|Co)\b'
         }
         
@@ -1350,7 +1352,54 @@ class ComprehensiveFileProcessor:
             if matches:
                 detected[pii_type] = matches
         
+        # Enhanced name detection with exclusions
+        names = self._detect_names_with_exclusions(text)
+        if names:
+            detected['names'] = names
+        
         return detected
+    
+    def _detect_names_with_exclusions(self, text: str) -> List[str]:
+        """Detect names while excluding common false positives"""
+        import re
+        
+        # Common words that should not be considered names
+        exclusions = {
+            'employee', 'name', 'person', 'verification', 'verified', 'by', 'initials', 
+            'authorized', 'supervisor', 'email', 'date', 'authorization', 'token', 
+            'serial', 'number', 'issuance', 'signature', 'ra', 'id', 'full', 'first',
+            'last', 'middle', 'title', 'position', 'department', 'manager', 'director',
+            'president', 'ceo', 'cfo', 'cto', 'hr', 'admin', 'user', 'account', 'profile',
+            'contact', 'address', 'phone', 'mobile', 'home', 'work', 'office', 'company',
+            'organization', 'corporation', 'business', 'firm', 'enterprise', 'group',
+            'team', 'staff', 'member', 'associate', 'partner', 'client', 'customer',
+            'vendor', 'supplier', 'contractor', 'consultant', 'advisor', 'agent',
+            'representative', 'coordinator', 'specialist', 'analyst', 'developer',
+            'engineer', 'designer', 'architect', 'administrator', 'operator', 'technician',
+            'assistant', 'secretary', 'receptionist', 'clerk', 'officer', 'executive',
+            'senior', 'junior', 'lead', 'principal', 'chief', 'head', 'vice', 'deputy',
+            'assistant', 'associate', 'deputy', 'acting', 'interim', 'temporary',
+            'permanent', 'full', 'part', 'time', 'contract', 'freelance', 'consultant'
+        }
+        
+        # Pattern for names (First Last format)
+        name_pattern = r'\b[A-Z][a-z]+ [A-Z][a-z]+\b'
+        potential_names = re.findall(name_pattern, text)
+        
+        # Filter out exclusions and common patterns
+        actual_names = []
+        for name in potential_names:
+            words = name.lower().split()
+            # Skip if any word is in exclusions
+            if not any(word in exclusions for word in words):
+                # Skip if it looks like a column header or common phrase
+                if not any(phrase in name.lower() for phrase in [
+                    'employee', 'verification', 'authorized', 'supervisor', 'signature',
+                    'email', 'date', 'token', 'serial', 'number', 'issuance'
+                ]):
+                    actual_names.append(name)
+        
+        return actual_names
     
     def detect_logos_in_image(self, img: np.ndarray) -> List[Dict]:
         """Detect logos in images using YOLO"""

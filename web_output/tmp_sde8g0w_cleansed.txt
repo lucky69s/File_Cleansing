@@ -1,5 +1,0 @@
---- SHEET1 ---
-          Name             Email         Phone          SSN
-0   John Smith  [REDACTED_EMAIL]  [REDACTED_PHONE]  [REDACTED]
-1     Jane Doe     [REDACTED_EMAIL]  [REDACTED_PHONE]  [REDACTED]
-2  Bob Johnson   [REDACTED_EMAIL]  [REDACTED_PHONE]  [REDACTED]

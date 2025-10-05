@@ -1,5 +1,0 @@
---- SHEET1 ---
-      Employee             Email         Phone Department
-0     [REDACTED_NAME]  [REDACTED_EMAIL]  [REDACTED_PHONE]         IT
-1   [REDACTED_NAME]  [REDACTED_EMAIL]  [REDACTED_PHONE]         HR
-2  [REDACTED_NAME]   [REDACTED_EMAIL]  [REDACTED_PHONE]    Finance

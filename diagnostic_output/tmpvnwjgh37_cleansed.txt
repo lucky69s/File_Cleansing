@@ -1,3 +1,0 @@
---- SHEET1 ---
-  Single
-0  Value
