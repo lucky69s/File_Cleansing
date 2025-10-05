@@ -1,11 +1,11 @@
 {
   "input_file": "case_study_demo/demo_files.zip",
-  "processing_timestamp": "2025-10-05T15:32:17.000524",
+  "processing_timestamp": "2025-10-05T15:36:18.127089",
   "files_processed": {
     "security_policy.txt": {
       "original_name": "security_policy.txt",
       "file_type": ".txt",
-      "processing_timestamp": "2025-10-05T15:32:17.001185",
+      "processing_timestamp": "2025-10-05T15:36:18.127808",
       "content_extracted": {
         "main": "\n    Security Policy Document - Acme Corporation\n    \n    Contact Information:\n    Security Manager: John Doe\n    Email: john.doe@acme.com\n    Phone: +1-555-123-4567\n    Address: 123 Security Street, Cyber City, CC 12345\n    \n    IAM Policy Statements:\n    1. Allow users in Admin group to access S3 buckets\n    2. Deny public access to sensitive data\n    3. Require MFA for privileged accounts\n    \n    Firewall Rules:\n    1. Permit traffic from 192.168.1.0/24 to port 443\n    2. Deny all traffic from external sources\n    3. Allow SSH access from management network\n    \n    Network Configuration:\n    - VLAN 100: Management network (192.168.1.0/24)\n    - VLAN 200: Production network (192.168.2.0/24)\n    - Gateway: 192.168.1.1\n    - Subnet Mask: 255.255.255.0\n    \n    IDS/IPS Alerts:\n    - Suspicious login attempts detected\n    - Malware signature match found\n    - Unauthorized access attempt blocked\n    "
       },
@@ -26,21 +26,21 @@
             "Firewall Rule"
           ],
           "network_config": [
-            "Subnet Mask",
-            "Network Configuration"
+            "Network Configuration",
+            "Subnet Mask"
           ]
         }
       },
       "cleansed_content": "--- MAIN ---\n\n    Security Policy Document - Acme Corporation\n    \n    Contact Information:\n    Security Manager: John Doe\n    Email: [REDACTED_EMAIL]\n    Phone: +[REDACTED_PHONE]\n    Address: 123 Security Street, Cyber City, CC 12345\n    \n    IAM Policy Statements:\n    1. Allow users in Admin group to access S3 buckets\n    2. Deny public access to sensitive data\n    3. Require MFA for privileged accounts\n    \n    Firewall Rules:\n    1. Permit traffic from 192.168.1.0/24 to port 443\n    2. Deny all traffic from external sources\n    3. Allow SSH access from management network\n    \n    Network Configuration:\n    - VLAN 100: Management network (192.168.1.0/24)\n    - VLAN 200: Production network (192.168.2.0/24)\n    - Gateway: 192.168.1.1\n    - Subnet Mask: 255.255.255.0\n    \n    IDS/IPS Alerts:\n    - Suspicious login attempts detected\n    - Malware signature match found\n    - Unauthorized access attempt blocked",
       "output_files": {
-        "cleansed_text": "demo_output/tmpx44k91i2_cleansed.txt",
-        "analysis_report": "demo_output/tmpx44k91i2_analysis.json"
+        "cleansed_text": "demo_output/tmpo42ortkz_cleansed.txt",
+        "analysis_report": "demo_output/tmpo42ortkz_analysis.json"
       }
     },
     "user_access.xlsx": {
       "original_name": "user_access.xlsx",
       "file_type": ".xlsx",
-      "processing_timestamp": "2025-10-05T15:32:17.002262",
+      "processing_timestamp": "2025-10-05T15:36:19.304443",
       "content_extracted": {
         "main": "             User           Role     Permissions Department                 Email\n0        John Doe          Admin     Full Access         IT     john.doe@acme.com\n1      Jane Smith           User       Read Only         HR   jane.smith@acme.com\n2  admin@acme.com  Administrator    Admin Access         IT        admin@acme.com\n3     Bob Johnson        Manager  Manager Access    Finance  bob.johnson@acme.com"
       },
@@ -59,8 +59,9 @@
       "security_elements": {},
       "cleansed_content": "--- MAIN ---\n             User           Role     Permissions Department                 Email\n0        John Doe          Admin     Full Access         IT     [REDACTED_EMAIL]\n1      Jane Smith           User       Read Only         HR   [REDACTED_EMAIL]\n2  [REDACTED_EMAIL]  Administrator    Admin Access         IT        [REDACTED_EMAIL]\n3     Bob Johnson        Manager  Manager Access    Finance  [REDACTED_EMAIL]",
       "output_files": {
-        "cleansed_text": "demo_output/tmpd9ho1bqh_cleansed.txt",
-        "analysis_report": "demo_output/tmpd9ho1bqh_analysis.json"
+        "cleansed_text": "demo_output/tmp44rb7iuo_cleansed.txt",
+        "cleansed_excel": "demo_output/tmp44rb7iuo_cleansed.xlsx",
+        "analysis_report": "demo_output/tmp44rb7iuo_analysis.json"
       }
     }
   },
@@ -71,8 +72,8 @@
     ],
     "ids_ips_logs": [],
     "network_config": [
-      "Subnet Mask",
-      "Network Configuration"
+      "Network Configuration",
+      "Subnet Mask"
     ],
     "summary": {
       "iam_policies_count": 0,

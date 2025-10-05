@@ -36,6 +36,10 @@ import zipfile
 import tempfile
 import shutil
 from datetime import datetime
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -278,12 +282,16 @@ class ComprehensiveFileProcessor:
             base_name = Path(pdf_path).stem
             results['output_files'] = {
                 'cleansed_text': os.path.join(output_dir, f"{base_name}_cleansed.txt"),
+                'cleansed_pdf': os.path.join(output_dir, f"{base_name}_cleansed.pdf"),
                 'analysis_report': os.path.join(output_dir, f"{base_name}_analysis.json")
             }
             
             # Save cleansed text
             with open(results['output_files']['cleansed_text'], 'w') as f:
                 f.write(results['cleansed_content'])
+            
+            # Create cleansed PDF
+            self.create_cleansed_pdf(pdf_path, results, results['output_files']['cleansed_pdf'])
             
             # Save analysis report
             with open(results['output_files']['analysis_report'], 'w') as f:
@@ -406,12 +414,16 @@ class ComprehensiveFileProcessor:
             base_name = Path(pptx_path).stem
             results['output_files'] = {
                 'cleansed_text': os.path.join(output_dir, f"{base_name}_cleansed.txt"),
+                'cleansed_pptx': os.path.join(output_dir, f"{base_name}_cleansed.pptx"),
                 'analysis_report': os.path.join(output_dir, f"{base_name}_analysis.json")
             }
             
             # Save cleansed text
             with open(results['output_files']['cleansed_text'], 'w') as f:
                 f.write(results['cleansed_content'])
+            
+            # Create cleansed PowerPoint
+            self.create_cleansed_powerpoint(pptx_path, results, results['output_files']['cleansed_pptx'])
             
             # Save analysis report
             with open(results['output_files']['analysis_report'], 'w') as f:
@@ -462,12 +474,16 @@ class ComprehensiveFileProcessor:
             base_name = Path(excel_path).stem
             results['output_files'] = {
                 'cleansed_text': os.path.join(output_dir, f"{base_name}_cleansed.txt"),
+                'cleansed_excel': os.path.join(output_dir, f"{base_name}_cleansed.xlsx"),
                 'analysis_report': os.path.join(output_dir, f"{base_name}_analysis.json")
             }
             
             # Save cleansed text
             with open(results['output_files']['cleansed_text'], 'w') as f:
                 f.write(results['cleansed_content'])
+            
+            # Create cleansed Excel
+            self.create_cleansed_excel(excel_path, results, results['output_files']['cleansed_excel'])
             
             # Save analysis report
             with open(results['output_files']['analysis_report'], 'w') as f:
@@ -692,6 +708,98 @@ class ComprehensiveFileProcessor:
                 analysis['summary'][f'{category}_count'] = len(analysis[category])
         
         return analysis
+    
+    def create_cleansed_pdf(self, original_pdf_path: str, results: Dict[str, Any], output_pdf_path: str):
+        """Create a cleansed PDF with logos masked"""
+        try:
+            pdf_document = fitz.open(original_pdf_path)
+            
+            for page_num in range(len(pdf_document)):
+                page = pdf_document[page_num]
+                
+                # Mask logos if detected
+                if f'page_{page_num}' in results.get('logos_detected', {}):
+                    for logo in results['logos_detected'][f'page_{page_num}']:
+                        bbox = logo['bbox']
+                        rect = fitz.Rect(bbox[0], bbox[1], bbox[2], bbox[3])
+                        page.add_redact_annot(rect, fill=(0, 0, 0))  # Black fill
+                
+                page.apply_redactions()
+            
+            pdf_document.save(output_pdf_path)
+            pdf_document.close()
+            
+            logger.info(f"Cleansed PDF saved to: {output_pdf_path}")
+            
+        except Exception as e:
+            logger.error(f"Failed to create cleansed PDF: {e}")
+    
+    def create_cleansed_excel(self, original_excel_path: str, results: Dict[str, Any], output_excel_path: str):
+        """Create a cleansed Excel file with PII masked"""
+        try:
+            df = pd.read_excel(original_excel_path)
+            
+            # Apply PII masking to DataFrame
+            if 'main' in results.get('pii_detected', {}):
+                pii_data = results['pii_detected']['main']
+                
+                # Mask emails
+                if 'emails' in pii_data:
+                    for email in pii_data['emails']:
+                        df = df.replace(email, '[REDACTED_EMAIL]')
+                
+                # Mask names
+                if 'names' in pii_data:
+                    for name in pii_data['names']:
+                        df = df.replace(name, '[REDACTED_NAME]')
+                
+                # Mask phones
+                if 'phones' in pii_data:
+                    for phone in pii_data['phones']:
+                        df = df.replace(phone, '[REDACTED_PHONE]')
+            
+            # Save cleansed Excel
+            df.to_excel(output_excel_path, index=False)
+            logger.info(f"Cleansed Excel saved to: {output_excel_path}")
+            
+        except Exception as e:
+            logger.error(f"Failed to create cleansed Excel: {e}")
+    
+    def create_cleansed_powerpoint(self, original_pptx_path: str, results: Dict[str, Any], output_pptx_path: str):
+        """Create a cleansed PowerPoint file with PII masked"""
+        try:
+            presentation = Presentation(original_pptx_path)
+            
+            # Apply PII masking to slides
+            for slide_num, slide in enumerate(presentation.slides):
+                if f'slide_{slide_num}' in results.get('pii_detected', {}):
+                    pii_data = results['pii_detected'][f'slide_{slide_num}']
+                    
+                    for shape in slide.shapes:
+                        if hasattr(shape, "text"):
+                            text = shape.text
+                            
+                            # Apply masking
+                            if 'emails' in pii_data:
+                                for email in pii_data['emails']:
+                                    text = text.replace(email, '[REDACTED_EMAIL]')
+                            
+                            if 'names' in pii_data:
+                                for name in pii_data['names']:
+                                    text = text.replace(name, '[REDACTED_NAME]')
+                            
+                            if 'phones' in pii_data:
+                                for phone in pii_data['phones']:
+                                    text = text.replace(phone, '[REDACTED_PHONE]')
+                            
+                            shape.text = text
+            
+            # Save cleansed PowerPoint
+            presentation.save(output_pptx_path)
+            logger.info(f"Cleansed PowerPoint saved to: {output_pptx_path}")
+            
+        except Exception as e:
+            logger.error(f"Failed to create cleansed PowerPoint: {e}")
     
     def generate_summary(self, results: Dict[str, Any]) -> Dict[str, Any]:
         """Generate comprehensive summary of processing results"""

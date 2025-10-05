@@ -75,6 +75,16 @@ brew install tesseract              # macOS
 pip install -r requirements.txt
 ```
 
+### API Key Setup (Optional but Recommended)
+1. The system automatically loads API keys from `.env` file
+2. Your Gemini API key is already configured: `gen-lang-client-0900439654`
+3. For enhanced PII detection and security analysis, the API key enables:
+   - AI-powered sensitive information detection
+   - Advanced security content analysis
+   - Improved logo and branding identification
+
+See [API_KEY_GUIDE.md](API_KEY_GUIDE.md) for detailed configuration instructions.
+
 ### Required Files
 - `yolov8n.pt` - YOLO model for logo detection (auto-downloaded)
 
