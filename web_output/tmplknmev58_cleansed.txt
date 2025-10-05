@@ -1,0 +1,4 @@
+--- SHEET1 ---
+         Name             Email         Phone
+0  John Smith  [REDACTED_EMAIL]  [REDACTED_PHONE]
+1    Jane Doe     [REDACTED_EMAIL]  [REDACTED_PHONE]

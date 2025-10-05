@@ -20,7 +20,7 @@ class PIIDetector:
         # Enhanced regex patterns for PII detection
         self.patterns = {
             'email': r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b',
-            'phone': r'(\+?91[-.\s]?)?\(?([0-9]{3})\)?[-.\s]?([0-9]{3})[-.\s]?([0-9]{4})',  # Indian phone numbers
+            'phone': r'(\+?91[-.\s]?)?\(?([6-9][0-9]{2})\)?[-.\s]?([0-9]{3})[-.\s]?([0-9]{4})',  # Indian phone numbers (starts with 6-9)
             'ssn': r'\b\d{3}-?\d{2}-?\d{4}\b',
             'credit_card': r'\b\d{4}[-\s]?\d{4}[-\s]?\d{4}[-\s]?\d{4}\b',
             'aadhaar': r'\b\d{4}[-\s]?\d{4}[-\s]?\d{4}\b',  # 12-digit Aadhaar number

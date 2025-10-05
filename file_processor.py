@@ -81,7 +81,7 @@ class FileProcessor:
         # Enhanced regex patterns for structured PII
         self.regex_patterns = {
             'email': r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b',
-            'phone': r'(\+?91[-.\s]?)?\(?([0-9]{3})\)?[-.\s]?([0-9]{3})[-.\s]?([0-9]{4})',
+            'phone': r'(\+?91[-.\s]?)?\(?([6-9][0-9]{2})\)?[-.\s]?([0-9]{3})[-.\s]?([0-9]{4})',  # Indian phone numbers (starts with 6-9)
             'credit_card': r'\b\d{4}[-\s]?\d{4}[-\s]?\d{4}[-\s]?\d{4}\b',
             'ssn': r'\b\d{3}-?\d{2}-?\d{4}\b',
             'aadhaar': r'\b\d{4}[-\s]?\d{4}[-\s]?\d{4}\b',

@@ -48,6 +48,7 @@ class RegexPIIDetector(PIIDetectorBase):
         """Initialize regex patterns for PII detection"""
         self.patterns = {
             'email': r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b',
+            'phone_indian': r'\b(?:\+?91[-.\s]?)?\(?([6-9][0-9]{2})\)?[-.\s]?([0-9]{3})[-.\s]?([0-9]{4})\b',  # Indian phone numbers (starts with 6-9)
             'phone_us': r'\b(?:\+?1[-.\s]?)?\(?([0-9]{3})\)?[-.\s]?([0-9]{3})[-.\s]?([0-9]{4})\b',
             'phone_international': r'\b(?:\+\d{1,3}[-.\s]?)?\(?\d{1,4}\)?[-.\s]?\d{1,4}[-.\s]?\d{1,9}\b',
             'ssn': r'\b\d{3}-?\d{2}-?\d{4}\b',
