@@ -1,0 +1,69 @@
+{
+  "content_extracted": {
+    "page_0": "3/13/23, 11:00 PM\n\nBITSAT 2023 Application Form :: Bits, Pilani\n\nBirla Institute of Technology & Sciences, Pilani\n\nApplication Number: 23174985\n\nPersonal Details :\nFull Name\n\nGender\n\nDate of Birth\nFather's Name\nMother's Name\nFather's Mobile No\nNationality\nEmail-Id\n\nAddress\n\nCity\n\nState\n\nLand line no.\n\nMobile No.\nAcademic Details :\nName of the Institution\nExamination\n\nName of Examination\nBoard\n\nYear of Passing\n\nSubject selected for Part IV\nof BITSAT\n\nBITSAT Online Test Options\n\nTest Center Preferences\n\nTransaction Number\n\nBITSAT-2023\n\nONLINE APPLICATION FORM\n\nLAKSHAY TOMAR\nMALE\n10-FEB-2004\nLOKENDRA TOMAR\nKALPANA TOMAR\n9456669085\nINDIAN\nlakshayt65@gmail.com\n435\n\nRANJEET NAGAR\nBHAISWAL ROAD\nSHAMLI - 247776\nUTTAR PRADESH\n9456669085\n6395674685\n\n: ST. FRANCIS SCHOOL\n\n12\u00a2* CLASS (or) ITS EQUIVALENT\n\n; COUNCIL FOR THE INDIAN SCHOOL CERTIFICATE EXAMINATION -\n\nINDIAN SCHOOL CERTIFICATE (YEAR-12) EXAMINATION [ISCT]\n2022\nMATHEMATICS\n\nBoth ist and 2nd Sessions\n\nPreference 1 : DELHI\nPreference 2 : GHAZIABAD\nPreference 3 : NOIDA\n\nTransaction Date Transaction Amount (INR)\n20230313010440000842173072408126296 | 13-03-2023 | 5400.00\n\nDeclaration: I hereby declare that all particulars given in this application form are true to the best of my knowledge\nand belief. I have read and understood all the instructions for appearing in BITSAT-2023. I shall abide by the terms\nand conditions of BITSAT-2023.\n\nhttps://bitsat.cbexams.com/bitsat2023applys1/printAppform.aspx?skey=BITS 16787285 12399F DINTERNATIONAL 167872851 2399APPLICATION1678... 1/2",
+    "page_1": "3/13/23, 11:00 PM BITSAT 2023 Application Form :: Bits, Pilani\n\nhe \u2014\u2014\" | UNI\n\nhttps://bitsat.cbexams.com/bitsat2023applys1/printAppform.aspx?skey=BITS 1678728512399F DINTERNATIONAL 167872851 2399APPLICATION1678... 2/2"
+  },
+  "pii_detected": {
+    "page_0": {
+      "names": [
+        "LAKSHAY TOMAR",
+        "LOKENDRA TOMAR",
+        "KALPANA TOMAR"
+      ],
+      "emails": [
+        "lakshayt65@gmail.com"
+      ],
+      "phones": [
+        "9456669085",
+        "6395674685"
+      ],
+      "addresses": [
+        "435 RANJEET NAGAR\nBHAISWAL ROAD\nSHAMLI - 247776\nUTTAR PRADESH"
+      ],
+      "dates_of_birth": [
+        "10-FEB-2004"
+      ],
+      "client_names": [
+        "Birla Institute of Technology & Sciences, Pilani",
+        "Bits, Pilani",
+        "BITSAT",
+        "ST. FRANCIS SCHOOL",
+        "COUNCIL FOR THE INDIAN SCHOOL CERTIFICATE EXAMINATION"
+      ],
+      "other_pii": [
+        "MALE",
+        "INDIAN",
+        "23174985",
+        "20230313010440000842173072408126296",
+        "https://bitsat.cbexams.com/bitsat2023applys1/printAppform.aspx?skey=BITS 16787285 12399F DINTERNATIONAL 167872851 2399APPLICATION1678..."
+      ]
+    },
+    "page_1": {
+      "client_names": [
+        "Bits, Pilani",
+        "cbexams"
+      ]
+    }
+  },
+  "logos_detected": {
+    "page_0": [
+      {
+        "bbox": [
+          865,
+          325,
+          1092,
+          506
+        ],
+        "confidence": 0.7015485763549805,
+        "class": "logo"
+      }
+    ]
+  },
+  "security_elements": {},
+  "cleansed_content": "--- PAGE_0 ---\n3/13/23, 11:00 PM\n\n[REDACTED_CLIENT] 2023 Application Form :: [REDACTED_CLIENT]\n\n[REDACTED_CLIENT]\n\nApplication Number: [REDACTED]\n\nPersonal Details :\nFull Name\n\nGender\n\nDate of Birth\nFather's Name\nMother's Name\nFather's Mobile No\nNationality\nEmail-Id\n\nAddress\n\nCity\n\nState\n\nLand line no.\n\nMobile No.\nAcademic Details :\nName of the Institution\nExamination\n\nName of Examination\nBoard\n\nYear of Passing\n\nSubject selected for Part IV\nof [REDACTED_CLIENT]\n\n[REDACTED_CLIENT] Online Test Options\n\nTest Center Preferences\n\nTransaction Number\n\n[REDACTED_CLIENT]-2023\n\nONLINE APPLICATION FORM\n\n[REDACTED_NAME]\n[REDACTED]\n[REDACTED]\n[REDACTED_NAME]\n[REDACTED_NAME]\n[REDACTED_PHONE]\n[REDACTED]\n[REDACTED_EMAIL]\n435\n\nRANJEET NAGAR\nBHAISWAL ROAD\nSHAMLI - 247776\nUTTAR PRADESH\n[REDACTED_PHONE]\n[REDACTED_PHONE]\n\n: [REDACTED_CLIENT]\n\n12\u00a2* CLASS (or) ITS EQUIVALENT\n\n; [REDACTED_CLIENT] -\n\n[REDACTED] SCHOOL CERTIFICATE (YEAR-12) EXAMINATION [ISCT]\n2022\nMATHEMATICS\n\nBoth ist and 2nd Sessions\n\nPreference 1 : DELHI\nPreference 2 : GHAZIABAD\nPreference 3 : NOIDA\n\nTransaction Date Transaction Amount (INR)\n[REDACTED] | 13-03-2023 | 5400.00\n\nDeclaration: I hereby declare that all particulars given in this application form are true to the best of my knowledge\nand belief. I have read and understood all the instructions for appearing in [REDACTED_CLIENT]-2023. I shall abide by the terms\nand conditions of [REDACTED_CLIENT]-2023.\n\n[REDACTED] 1/2\n\n--- PAGE_1 ---\n3/13/23, 11:00 PM BITSAT 2023 Application Form :: [REDACTED_CLIENT]\n\nhe \u2014\u2014\" | UNI\n\nhttps://bitsat.[REDACTED_CLIENT].com/bitsat2023applys1/printAppform.aspx?skey=BITS 1678728512399F DINTERNATIONAL 167872851 2399APPLICATION1678... 2/2",
+  "output_files": {
+    "cleansed_text": "web_output/tmp3r6spgr5_cleansed.txt",
+    "cleansed_pdf": "web_output/tmp3r6spgr5_cleansed.pdf",
+    "analysis_report": "web_output/tmp3r6spgr5_analysis.json"
+  }
+}

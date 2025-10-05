@@ -645,11 +645,13 @@ class ComprehensiveFileProcessor:
             return {'error': str(e)}
     
     def detect_pii_with_gemini(self, text: str) -> Dict[str, List[str]]:
-        """Enhanced PII detection using Gemini AI"""
+        """Primary PII detection using Gemini AI (regex only as fallback)"""
         if not self.gemini_model:
+            logger.warning("Gemini model not available, using regex fallback")
             return self._fallback_pii_detection(text)
         
         try:
+            logger.info("Using Gemini as primary PII detection method")
             prompt = f"""
             Analyze the following text and identify all Personally Identifiable Information (PII) and client-specific information.
             Return ONLY a JSON object with the following structure:
@@ -673,13 +675,23 @@ class ComprehensiveFileProcessor:
             """
             
             response = self.gemini_model.generate_content(prompt)
-            result = json.loads(response.text.strip())
+            response_text = response.text.strip()
+            
+            # Clean up response text to extract JSON
+            if '```json' in response_text:
+                response_text = response_text.split('```json')[1].split('```')[0].strip()
+            elif '```' in response_text:
+                response_text = response_text.split('```')[1].split('```')[0].strip()
+            
+            result = json.loads(response_text)
             
             # Filter out empty categories
-            return {k: v for k, v in result.items() if v}
+            filtered_result = {k: v for k, v in result.items() if v}
+            logger.info(f"Gemini detected PII in {len(filtered_result)} categories")
+            return filtered_result
             
         except Exception as e:
-            logger.error(f"Gemini PII detection failed: {e}")
+            logger.error(f"Gemini PII detection failed: {e}, using regex fallback")
             return self._fallback_pii_detection(text)
     
     def _fallback_pii_detection(self, text: str) -> Dict[str, List[str]]:
@@ -866,6 +878,7 @@ class ComprehensiveFileProcessor:
                                         page.add_redact_annot(rect, fill=(0, 0, 0))
                                         
                                         logger.debug(f"Masked {pii_type}: {pii_value} at {bbox}")
+                                        # Don't break - continue to find all instances
             
         except Exception as e:
             logger.error(f"Failed to mask PII text on page: {e}")
@@ -980,22 +993,53 @@ class ComprehensiveFileProcessor:
     
     def _is_likely_person_name(self, text: str) -> bool:
         """Determine if text is likely a person's name rather than a company name"""
-        # Common company suffixes to exclude
-        company_suffixes = ['Inc', 'Corp', 'LLC', 'Ltd', 'Company', 'Co', 'Corporation', 'Limited', 'Group', 'Associates', 'Partners']
+        import re
         
-        # Check if text contains company suffixes
+        # Common company suffixes to exclude
+        company_suffixes = ['Inc', 'Corp', 'LLC', 'Ltd', 'Company', 'Co', 'Corporation', 'Limited', 'Group', 'Associates', 'Partners', 'Systems', 'Solutions', 'Technologies', 'Services']
+        
+        # Check if text contains company suffixes (as whole words)
+        text_lower = text.lower()
         for suffix in company_suffixes:
-            if suffix.lower() in text.lower():
+            # Use word boundary to avoid false positives like "Coleman" matching "Co"
+            if re.search(r'\b' + re.escape(suffix.lower()) + r'\b', text_lower):
                 return False
         
-        # Check if it's a simple two-word pattern (likely person name)
+        # Skip if already redacted
+        if '[REDACTED' in text:
+            return False
+        
         words = text.split()
+        
+        # Check if it's a simple two-word pattern (likely person name)
         if len(words) == 2:
             return True
         
-        # Check if it has a middle initial
+        # Check if it has a middle initial (e.g., "John A. Smith")
         if len(words) == 3 and len(words[1]) == 2 and words[1].endswith('.'):
             return True
+        
+        # Check if it's a three-word name (e.g., "Charles Joseph DDS", "Mary Jane Smith")
+        if len(words) == 3:
+            # Check if the last word could be a suffix like DDS, MD, PhD, Jr, Sr
+            last_word = words[2].upper()
+            professional_suffixes = ['DDS', 'MD', 'PHD', 'PHD.', 'JR', 'JR.', 'SR', 'SR.', 'III', 'IV', 'V']
+            if last_word in professional_suffixes:
+                return True
+            
+            # If it's three words and doesn't contain company suffixes, likely a person name
+            return True
+        
+        # Check if it has a title prefix (e.g., "Mr. John Smith", "Dr. Jane Doe")
+        if len(words) >= 3:
+            first_word = words[0].lower()
+            titles = ['mr', 'mrs', 'ms', 'dr', 'prof', 'prof.', 'rev', 'rev.']
+            if first_word in titles:
+                return True
+        
+        # For longer names (4+ words), be more conservative
+        if len(words) >= 4:
+            return False
         
         return False
     

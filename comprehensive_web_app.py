@@ -124,168 +124,107 @@ if uploaded_files and uploaded_files[0] is not None:
                     # Display comprehensive results
                     st.header("📊 Processing Results")
                     
-                    # Summary metrics
-                    if 'summary' in results:
-                        summary = results['summary']
-                        
-                        col1, col2, col3, col4 = st.columns(4)
-                        
-                        with col1:
-                            st.metric("Total Files", summary.get('total_files', 0))
-                        
-                        with col2:
-                            st.metric("PII Items Found", summary.get('total_pii_items', 0))
-                        
-                        with col3:
-                            st.metric("Logos Detected", summary.get('total_logos', 0))
-                        
-                        with col4:
-                            st.metric("Security Elements", summary.get('security_elements_found', 0))
+                    # Display file information
+                    st.subheader("📄 File Information")
+                    col1, col2, col3 = st.columns(3)
                     
-                    # File type breakdown
-                    if 'files_by_type' in results.get('summary', {}):
-                        st.subheader("📋 Files by Type")
-                        file_types_df = pd.DataFrame(
-                            list(results['summary']['files_by_type'].items()),
-                            columns=['File Type', 'Count']
-                        )
-                        st.dataframe(file_types_df, use_container_width=True)
+                    with col1:
+                        st.metric("File Type", results.get('file_type', 'Unknown'))
                     
-                    # Security Analysis Results
-                    if 'security_analysis' in results and results['security_analysis']:
-                        st.header("🔍 Security Analysis Results")
-                        
-                        security_analysis = results['security_analysis']
-                        
-                        col1, col2 = st.columns(2)
-                        
-                        with col1:
-                            st.subheader("IAM Policies")
-                            if 'iam_policies' in security_analysis and security_analysis['iam_policies']:
-                                for policy in security_analysis['iam_policies'][:5]:  # Show first 5
-                                    st.write(f"• {policy}")
-                                if len(security_analysis['iam_policies']) > 5:
-                                    st.write(f"... and {len(security_analysis['iam_policies']) - 5} more")
-                            else:
-                                st.write("No IAM policies detected")
-                        
-                        with col2:
-                            st.subheader("Firewall Rules")
-                            if 'firewall_rules' in security_analysis and security_analysis['firewall_rules']:
-                                for rule in security_analysis['firewall_rules'][:5]:  # Show first 5
-                                    st.write(f"• {rule}")
-                                if len(security_analysis['firewall_rules']) > 5:
-                                    st.write(f"... and {len(security_analysis['firewall_rules']) - 5} more")
-                            else:
-                                st.write("No firewall rules detected")
-                        
-                        col3, col4 = st.columns(2)
-                        
-                        with col3:
-                            st.subheader("IDS/IPS Logs")
-                            if 'ids_ips_logs' in security_analysis and security_analysis['ids_ips_logs']:
-                                for log in security_analysis['ids_ips_logs'][:5]:  # Show first 5
-                                    st.write(f"• {log}")
-                                if len(security_analysis['ids_ips_logs']) > 5:
-                                    st.write(f"... and {len(security_analysis['ids_ips_logs']) - 5} more")
-                            else:
-                                st.write("No IDS/IPS logs detected")
-                        
-                        with col4:
-                            st.subheader("Network Config")
-                            if 'network_config' in security_analysis and security_analysis['network_config']:
-                                for config in security_analysis['network_config'][:5]:  # Show first 5
-                                    st.write(f"• {config}")
-                                if len(security_analysis['network_config']) > 5:
-                                    st.write(f"... and {len(security_analysis['network_config']) - 5} more")
-                            else:
-                                st.write("No network configuration detected")
+                    with col2:
+                        st.metric("Processing Time", results.get('processing_timestamp', 'Unknown'))
                     
-                    # Individual file results
-                    if 'files_processed' in results:
-                        st.header("📄 Individual File Results")
+                    with col3:
+                        st.metric("Original Name", results.get('original_name', 'Unknown'))
+                    
+                    # PII Detection Results
+                    if 'pii_detected' in results and results['pii_detected']:
+                        st.subheader("🔍 PII Detection Results")
                         
-                        for file_name, file_results in results['files_processed'].items():
-                            with st.expander(f"📁 {file_name}"):
-                                if 'error' in file_results:
-                                    st.error(f"Error: {file_results['error']}")
+                        # Handle different PII data structures
+                        if isinstance(results['pii_detected'], dict):
+                            # Calculate total PII count across all pages
+                            total_pii_count = 0
+                            for page_key, page_pii in results['pii_detected'].items():
+                                if isinstance(page_pii, dict):
+                                    total_pii_count += sum(len(v) for v in page_pii.values() if isinstance(v, list))
+                                elif isinstance(page_pii, list):
+                                    total_pii_count += len(page_pii)
+                            
+                            st.metric("PII Items Found", total_pii_count)
+                            
+                            # Show detailed PII by page
+                            for page_key, page_pii in results['pii_detected'].items():
+                                if isinstance(page_pii, dict) and page_pii:
+                                    st.write(f"**{page_key}:**")
+                                    for pii_type, pii_items in page_pii.items():
+                                        if pii_items and isinstance(pii_items, list):
+                                            st.write(f"  *{pii_type}:*")
+                                            for item in pii_items[:3]:  # Show first 3 items
+                                                st.write(f"    • {item}")
+                                            if len(pii_items) > 3:
+                                                st.write(f"    ... and {len(pii_items) - 3} more")
+                                        elif pii_items:
+                                            st.write(f"  *{pii_type}:* {pii_items}")
+                                elif isinstance(page_pii, list) and page_pii:
+                                    st.write(f"**{page_key}:**")
+                                    for item in page_pii[:3]:
+                                        st.write(f"  • {item}")
+                                    if len(page_pii) > 3:
+                                        st.write(f"  ... and {len(page_pii) - 3} more")
+                        
+                        elif isinstance(results['pii_detected'], list):
+                            pii_count = len(results['pii_detected'])
+                            st.metric("PII Items Found", pii_count)
+                            
+                            # Show PII items
+                            for i, item in enumerate(results['pii_detected'][:5]):
+                                if isinstance(item, dict):
+                                    st.write(f"• {item.get('text', str(item))}")
                                 else:
-                                    # File type and processing status
-                                    st.write(f"**File Type:** {file_results.get('file_type', 'Unknown')}")
-                                    st.write(f"**Processing Time:** {file_results.get('processing_timestamp', 'Unknown')}")
-                                    
-                                    # PII Detection Results
-                                    if 'pii_detected' in file_results and file_results['pii_detected']:
-                                        st.write("**🔍 PII Detected:**")
-                                        for section, pii_data in file_results['pii_detected'].items():
-                                            st.write(f"  - {section}: {len(pii_data)} items")
-                                    
-                                    # Logo Detection Results
-                                    if 'logos_detected' in file_results and file_results['logos_detected']:
-                                        st.write("**🏢 Logos Detected:**")
-                                        for section, logos in file_results['logos_detected'].items():
-                                            st.write(f"  - {section}: {len(logos)} logos")
-                                    
-                                    # Security Elements
-                                    if 'security_elements' in file_results and file_results['security_elements']:
-                                        st.write("**🔒 Security Elements:**")
-                                        for section, elements in file_results['security_elements'].items():
-                                            st.write(f"  - {section}: {len(elements)} elements")
+                                    st.write(f"• {item}")
+                            if len(results['pii_detected']) > 5:
+                                st.write(f"... and {len(results['pii_detected']) - 5} more")
+                    
+                    # Logo Detection Results
+                    if 'logos_detected' in results and results['logos_detected']:
+                        st.subheader("🏢 Logo Detection Results")
+                        
+                        # Handle different logo data structures
+                        if isinstance(results['logos_detected'], dict):
+                            logo_count = sum(len(v) for v in results['logos_detected'].values())
+                            st.metric("Logos Detected", logo_count)
+                        elif isinstance(results['logos_detected'], list):
+                            logo_count = len(results['logos_detected'])
+                            st.metric("Logos Detected", logo_count)
+                        else:
+                            st.metric("Logos Detected", 0)
+                    
+                    # Security Elements
+                    if 'security_elements' in results and results['security_elements']:
+                        st.subheader("🔒 Security Elements")
+                        
+                        # Handle different security data structures
+                        if isinstance(results['security_elements'], dict):
+                            security_count = sum(len(v) for v in results['security_elements'].values())
+                            st.metric("Security Elements Found", security_count)
+                        elif isinstance(results['security_elements'], list):
+                            security_count = len(results['security_elements'])
+                            st.metric("Security Elements Found", security_count)
+                        else:
+                            st.metric("Security Elements Found", 0)
+                    
+                    # Content Preview
+                    if 'cleansed_content' in results and results['cleansed_content']:
+                        st.subheader("📝 Cleansed Content Preview")
+                        content_preview = results['cleansed_content'][:500] + "..." if len(results['cleansed_content']) > 500 else results['cleansed_content']
+                        st.text_area("Content", content_preview, height=200)
                     
                     # Download section
                     st.header("📥 Download Results")
                     
-                    # Individual file downloads
-                    if 'files_processed' in results:
-                        # ZIP processing results
-                        st.subheader("📁 Download Individual Files")
-                        
-                        for file_name, file_results in results['files_processed'].items():
-                            if 'error' not in file_results and 'output_files' in file_results:
-                                st.write(f"**{file_name}**")
-                                
-                                col1, col2, col3 = st.columns(3)
-                                
-                                with col1:
-                                    # Download original format file
-                                    if 'cleansed_pdf' in file_results['output_files']:
-                                        pdf_path = file_results['output_files']['cleansed_pdf']
-                                        if os.path.exists(pdf_path):
-                                            with open(pdf_path, 'rb') as f:
-                                                st.download_button(
-                                                    label="📄 Download Cleansed PDF",
-                                                    data=f.read(),
-                                                    file_name=f"{Path(file_name).stem}_cleansed.pdf",
-                                                    mime="application/pdf",
-                                                    key=f"pdf_{file_name}"
-                                                )
-                                    
-                                    if 'cleansed_excel' in file_results['output_files']:
-                                        excel_path = file_results['output_files']['cleansed_excel']
-                                        if os.path.exists(excel_path):
-                                            with open(excel_path, 'rb') as f:
-                                                st.download_button(
-                                                    label="📊 Download Cleansed Excel",
-                                                    data=f.read(),
-                                                    file_name=f"{Path(file_name).stem}_cleansed.xlsx",
-                                                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                                                    key=f"excel_{file_name}"
-                                                )
-                                    
-                                    if 'cleansed_pptx' in file_results['output_files']:
-                                        pptx_path = file_results['output_files']['cleansed_pptx']
-                                        if os.path.exists(pptx_path):
-                                            with open(pptx_path, 'rb') as f:
-                                                st.download_button(
-                                                    label="📽️ Download Cleansed PowerPoint",
-                                                    data=f.read(),
-                                                    file_name=f"{Path(file_name).stem}_cleansed.pptx",
-                                                    mime="application/vnd.openxmlformats-officedocument.presentationml.presentation",
-                                                    key=f"pptx_{file_name}"
-                                                )
-                    
-                    elif 'output_files' in results and 'error' not in results:
-                        # Single file processing results
+                    # Single file downloads
+                    if 'output_files' in results:
                         st.subheader("📁 Download Processed Files")
                         
                         file_name = results.get('original_name', 'processed_file')
@@ -294,7 +233,7 @@ if uploaded_files and uploaded_files[0] is not None:
                         col1, col2, col3 = st.columns(3)
                         
                         with col1:
-                            # Download original format file
+                            # Download PDF
                             if 'cleansed_pdf' in results['output_files']:
                                 pdf_path = results['output_files']['cleansed_pdf']
                                 if os.path.exists(pdf_path):
@@ -305,30 +244,6 @@ if uploaded_files and uploaded_files[0] is not None:
                                             file_name=f"{Path(file_name).stem}_cleansed.pdf",
                                             mime="application/pdf",
                                             key=f"pdf_single"
-                                        )
-                            
-                            if 'cleansed_excel' in results['output_files']:
-                                excel_path = results['output_files']['cleansed_excel']
-                                if os.path.exists(excel_path):
-                                    with open(excel_path, 'rb') as f:
-                                        st.download_button(
-                                            label="📊 Download Cleansed Excel",
-                                            data=f.read(),
-                                            file_name=f"{Path(file_name).stem}_cleansed.xlsx",
-                                            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                                            key=f"excel_single"
-                                        )
-                            
-                            if 'cleansed_pptx' in results['output_files']:
-                                pptx_path = results['output_files']['cleansed_pptx']
-                                if os.path.exists(pptx_path):
-                                    with open(pptx_path, 'rb') as f:
-                                        st.download_button(
-                                            label="📽️ Download Cleansed PowerPoint",
-                                            data=f.read(),
-                                            file_name=f"{Path(file_name).stem}_cleansed.pptx",
-                                            mime="application/vnd.openxmlformats-officedocument.presentationml.presentation",
-                                            key=f"pptx_single"
                                         )
                         
                         with col2:
@@ -358,79 +273,6 @@ if uploaded_files and uploaded_files[0] is not None:
                                             mime="application/json",
                                             key=f"report_single"
                                         )
-                    
-                    # Batch downloads
-                    st.subheader("📦 Batch Downloads")
-                    
-                    col1, col2 = st.columns(2)
-                    
-                    with col1:
-                        # Create cleansed files zip
-                        cleansed_files = []
-                        
-                        if 'files_processed' in results:
-                            # ZIP processing results
-                            for file_name, file_results in results['files_processed'].items():
-                                if 'output_files' in file_results:
-                                    # Add original format files
-                                    for file_type in ['cleansed_pdf', 'cleansed_excel', 'cleansed_pptx']:
-                                        if file_type in file_results['output_files']:
-                                            file_path = file_results['output_files'][file_type]
-                                            if os.path.exists(file_path):
-                                                ext = file_type.split('_')[1]  # pdf, excel, pptx
-                                                cleansed_files.append((file_path, f"{Path(file_name).stem}_cleansed.{ext}"))
-                                    
-                                    # Add text files
-                                    if 'cleansed_text' in file_results['output_files']:
-                                        text_path = file_results['output_files']['cleansed_text']
-                                        if os.path.exists(text_path):
-                                            cleansed_files.append((text_path, f"{Path(file_name).stem}_cleansed.txt"))
-                        
-                        elif 'output_files' in results and 'error' not in results:
-                            # Single file processing results
-                            file_name = results.get('original_name', 'processed_file')
-                            
-                            # Add original format files
-                            for file_type in ['cleansed_pdf', 'cleansed_excel', 'cleansed_pptx']:
-                                if file_type in results['output_files']:
-                                    file_path = results['output_files'][file_type]
-                                    if os.path.exists(file_path):
-                                        ext = file_type.split('_')[1]  # pdf, excel, pptx
-                                        cleansed_files.append((file_path, f"{Path(file_name).stem}_cleansed.{ext}"))
-                            
-                            # Add text files
-                            if 'cleansed_text' in results['output_files']:
-                                text_path = results['output_files']['cleansed_text']
-                                if os.path.exists(text_path):
-                                    cleansed_files.append((text_path, f"{Path(file_name).stem}_cleansed.txt"))
-                        
-                        if cleansed_files:
-                            # Create zip file
-                            zip_buffer = io.BytesIO()
-                            with zipfile.ZipFile(zip_buffer, 'w') as zip_file:
-                                for file_path, file_name in cleansed_files:
-                                    zip_file.write(file_path, file_name)
-                            
-                            zip_buffer.seek(0)
-                            st.download_button(
-                                label="📦 Download All Cleansed Files",
-                                data=zip_buffer.getvalue(),
-                                file_name="all_cleansed_files.zip",
-                                mime="application/zip",
-                                key="batch_cleansed"
-                            )
-                    
-                    with col2:
-                        # Download comprehensive report
-                        if 'report_path' in results and os.path.exists(results['report_path']):
-                            with open(results['report_path'], 'r') as f:
-                                report_data = f.read()
-                                st.download_button(
-                                    label="📋 Download Comprehensive Report",
-                                    data=report_data,
-                                    file_name="comprehensive_analysis_report.json",
-                                    mime="application/json"
-                                )
                     
                     # Display detailed report
                     if st.checkbox("Show Detailed Processing Report"):

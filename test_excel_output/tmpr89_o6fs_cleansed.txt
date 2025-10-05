@@ -1,0 +1,7 @@
+--- SHEET1 ---
+         Employee Name                   Email            Phone                                Address     IP Address          SSN   Employee ID             Account Number       Salary        MAC Address
+0           John Smith  [REDACTED_EMAIL]   ([REDACTED_PHONE]    123 Main Street, New York, NY 10001  192.168.1.100  [REDACTED]        EMP001  Account: [REDACTED]   $75,000.00  00:1B:44:11:3A:B7
+1             Jane Doe      [REDACTED_EMAIL]  +[REDACTED_PHONE]  456 Oak Avenue, Los Angeles, CA 90210       10.0.0.1  [REDACTED]  Employee-002      Acct [REDACTED]   $85,500.50  AA-BB-CC-DD-EE-FF
+2  Dr. Michael Johnson  [REDACTED_EMAIL]     [REDACTED_PHONE]       789 Pine Road, Chicago, IL 60601     172.16.0.1  [REDACTED]        ID:003      Acc# [REDACTED]   $95,000.00  12:34:56:78:90:AB
+3       Sarah Williams     [REDACTED_EMAIL]     [REDACTED_PHONE]       321 Elm Drive, Houston, TX 77001    203.0.113.1  [REDACTED]       EMP#004   Account [REDACTED]   $65,250.75  CD-EF-12-34-56-78
+4         Robert Brown   [REDACTED_EMAIL]       [REDACTED_PHONE]      654 Maple Lane, Phoenix, AZ 85001   198.51.100.1  [REDACTED]  Employee 005     Acct: [REDACTED]  $110,000.00  90:AB:CD:EF:12:34

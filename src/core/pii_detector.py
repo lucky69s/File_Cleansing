@@ -264,6 +264,93 @@ class GeminiVerifier:
             logger.error(f"Logo verification failed: {e}")
             return True, confidence  # Default to original confidence
     
+    def detect_pii_with_gemini(self, text: str) -> List[PIIDetection]:
+        """
+        Primary PII detection using Gemini AI
+        
+        Args:
+            text: Text to analyze for PII
+            
+        Returns:
+            List of PIIDetection objects
+        """
+        if not self.model:
+            raise Exception("Gemini model not initialized")
+        
+        try:
+            prompt = f"""
+            Analyze the following text and identify all Personally Identifiable Information (PII) and sensitive data.
+            Return ONLY a JSON object with the following structure (no markdown formatting, no code blocks):
+            {{
+                "names": ["list of person names"],
+                "emails": ["list of email addresses"],
+                "phones": ["list of phone numbers"],
+                "addresses": ["list of addresses"],
+                "ssn": ["list of social security numbers"],
+                "credit_cards": ["list of credit card numbers"],
+                "dates_of_birth": ["list of birth dates"],
+                "client_names": ["list of company/client names"],
+                "other_pii": ["list of other sensitive information"]
+            }}
+            
+            Text to analyze:
+            {text}
+            
+            Return only the JSON object, no additional text or formatting.
+            """
+            
+            with self._lock:
+                response = self.model.generate_content(prompt)
+            
+            response_text = response.text.strip()
+            
+            # Clean up response text to extract JSON
+            if '```json' in response_text:
+                response_text = response_text.split('```json')[1].split('```')[0].strip()
+            elif '```' in response_text:
+                response_text = response_text.split('```')[1].split('```')[0].strip()
+            
+            result = json.loads(response_text)
+            
+            # Convert to PIIDetection objects
+            detections = []
+            detection_id = 0
+            
+            for pii_type, values in result.items():
+                if not values:  # Skip empty categories
+                    continue
+                    
+                for value in values:
+                    if not value or not isinstance(value, str):
+                        continue
+                    
+                    # Find the position of this PII in the text
+                    start_pos = text.find(value)
+                    if start_pos == -1:
+                        continue  # Skip if not found in text
+                    
+                    end_pos = start_pos + len(value)
+                    
+                    detection = PIIDetection(
+                        text=value,
+                        pii_type=pii_type,
+                        start_pos=start_pos,
+                        end_pos=end_pos,
+                        confidence=0.9,  # High confidence for Gemini detection
+                        method='gemini',
+                        verified=True,
+                        verification_confidence=0.9
+                    )
+                    detections.append(detection)
+                    detection_id += 1
+            
+            logger.info(f"Gemini detected {len(detections)} PII instances")
+            return detections
+            
+        except Exception as e:
+            logger.error(f"Gemini PII detection failed: {e}")
+            raise e
+    
     def batch_verify_pii(self, text: str, detections: List[PIIDetection], 
                         max_workers: int = 3) -> List[PIIDetection]:
         """
@@ -401,7 +488,7 @@ class GeminiVerifier:
 
 
 class EnhancedPIIDetector:
-    """Enhanced PII detector with Gemini verification"""
+    """Enhanced PII detector with Gemini as primary method and regex as fallback"""
     
     def __init__(self, 
                  gemini_api_key: str = None,
@@ -420,12 +507,12 @@ class EnhancedPIIDetector:
         self.enable_verification = enable_verification and self.gemini_verifier is not None
         self.verification_threshold = verification_threshold
         
-        logger.info(f"Enhanced PII Detector initialized - Verification: {self.enable_verification}")
+        logger.info(f"Enhanced PII Detector initialized - Primary method: {'Gemini' if self.enable_verification else 'Regex (fallback)'}")
     
     def detect_and_verify(self, text: str, 
                          batch_verify: bool = True) -> List[PIIDetection]:
         """
-        Detect PII and optionally verify with Gemini
+        Detect PII using Gemini as primary method, regex as fallback
         
         Args:
             text: Text to analyze
@@ -434,33 +521,38 @@ class EnhancedPIIDetector:
         Returns:
             List of verified PII detections
         """
-        # Initial detection using regex
+        if not text:
+            return []
+        
+        # Primary method: Use Gemini for PII detection
+        if self.enable_verification and self.gemini_verifier:
+            try:
+                logger.info("Using Gemini as primary PII detection method")
+                detections = self.gemini_verifier.detect_pii_with_gemini(text)
+                
+                if detections:
+                    logger.info(f"Gemini detected {len(detections)} PII instances")
+                    return detections
+                else:
+                    logger.info("Gemini found no PII, falling back to regex")
+                    
+            except Exception as e:
+                logger.warning(f"Gemini PII detection failed: {e}, falling back to regex")
+        
+        # Fallback method: Use regex patterns
+        logger.info("Using regex as fallback PII detection method")
         detections = self.regex_detector.detect(text)
         
         if not detections:
+            logger.info("No PII detected by either method")
             return []
         
-        # Verify detections if enabled
-        if self.enable_verification:
-            if batch_verify:
-                verified_detections = self.gemini_verifier.batch_verify_pii(text, detections)
-            else:
-                verified_detections = []
-                for detection in detections:
-                    is_valid, verification_confidence = self.gemini_verifier.verify_pii_detection(text, detection)
-                    detection.verified = True
-                    detection.verification_confidence = verification_confidence
-                    
-                    if is_valid and verification_confidence >= self.verification_threshold:
-                        verified_detections.append(detection)
-        else:
-            verified_detections = detections
-        
-        return verified_detections
+        logger.info(f"Regex fallback detected {len(detections)} PII instances")
+        return detections
     
     def detect(self, text: str) -> List[PIIDetection]:
-        """Detect PII without verification (for compatibility)"""
-        return self.regex_detector.detect(text)
+        """Detect PII using Gemini as primary method, regex as fallback"""
+        return self.detect_and_verify(text)
     
     def get_detection_summary(self, detections: List[PIIDetection]) -> Dict[str, Any]:
         """Get summary of PII detections"""

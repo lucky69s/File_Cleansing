@@ -42,6 +42,234 @@ class LogoDetectorBase(ABC):
         pass
 
 
+class ContourBasedLogoDetector(LogoDetectorBase):
+    """
+    Contour-based logo detector implementing the specified algorithm:
+    1. Convert page to RGB image (2x zoom for quality)
+    2. Grayscale conversion
+    3. Canny edge detection (thresholds: 50, 150)
+    4. Contour extraction
+    5. Filter by: Area (1,000 - 100,000 pixels), Aspect ratio (0.5 - 3.0), Color uniqueness (<50 unique colors)
+    6. Redact with black rectangles + labels
+    """
+    
+    def __init__(self, 
+                 area_min: int = 1000,
+                 area_max: int = 100000,
+                 aspect_ratio_min: float = 0.5,
+                 aspect_ratio_max: float = 3.0,
+                 max_unique_colors: int = 50,
+                 canny_low: int = 50,
+                 canny_high: int = 150,
+                 zoom_factor: float = 2.0):
+        """
+        Initialize contour-based logo detector
+        
+        Args:
+            area_min: Minimum contour area in pixels
+            area_max: Maximum contour area in pixels
+            aspect_ratio_min: Minimum aspect ratio (width/height)
+            aspect_ratio_max: Maximum aspect ratio (width/height)
+            max_unique_colors: Maximum number of unique colors in region
+            canny_low: Lower threshold for Canny edge detection
+            canny_high: Upper threshold for Canny edge detection
+            zoom_factor: Zoom factor for quality enhancement
+        """
+        self.area_min = area_min
+        self.area_max = area_max
+        self.aspect_ratio_min = aspect_ratio_min
+        self.aspect_ratio_max = aspect_ratio_max
+        self.max_unique_colors = max_unique_colors
+        self.canny_low = canny_low
+        self.canny_high = canny_high
+        self.zoom_factor = zoom_factor
+        
+        logger.info("Contour-based logo detector initialized")
+    
+    def detect(self, image: np.ndarray) -> List[LogoDetection]:
+        """
+        Detect logos using contour-based algorithm
+        
+        Args:
+            image: Input image (BGR format)
+            
+        Returns:
+            List of logo detections
+        """
+        try:
+            # Step 1: Convert to RGB and apply 2x zoom for quality
+            rgb_image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+            height, width = rgb_image.shape[:2]
+            
+            # Apply zoom factor
+            if self.zoom_factor != 1.0:
+                new_width = int(width * self.zoom_factor)
+                new_height = int(height * self.zoom_factor)
+                rgb_image = cv2.resize(rgb_image, (new_width, new_height), interpolation=cv2.INTER_CUBIC)
+            
+            # Step 2: Grayscale conversion
+            gray_image = cv2.cvtColor(rgb_image, cv2.COLOR_RGB2GRAY)
+            
+            # Step 3: Canny edge detection with specified thresholds
+            edges = cv2.Canny(gray_image, self.canny_low, self.canny_high)
+            
+            # Step 4: Contour extraction
+            contours, _ = cv2.findContours(edges, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+            
+            # Step 5: Filter contours by area, aspect ratio, and color uniqueness
+            detections = []
+            
+            for contour in contours:
+                # Calculate contour area
+                area = cv2.contourArea(contour)
+                
+                # Filter by area
+                if not (self.area_min <= area <= self.area_max):
+                    continue
+                
+                # Get bounding rectangle
+                x, y, w, h = cv2.boundingRect(contour)
+                
+                # Calculate aspect ratio
+                aspect_ratio = w / h if h > 0 else 0
+                
+                # Filter by aspect ratio
+                if not (self.aspect_ratio_min <= aspect_ratio <= self.aspect_ratio_max):
+                    continue
+                
+                # Extract region for color analysis
+                region = rgb_image[y:y+h, x:x+w]
+                
+                # Calculate color uniqueness
+                unique_colors = self._count_unique_colors(region)
+                
+                # Filter by color uniqueness
+                if unique_colors > self.max_unique_colors:
+                    continue
+                
+                # Calculate confidence based on multiple factors
+                confidence = self._calculate_confidence(area, aspect_ratio, unique_colors)
+                
+                # Scale coordinates back to original image size if zoom was applied
+                if self.zoom_factor != 1.0:
+                    scale_factor = 1.0 / self.zoom_factor
+                    x = int(x * scale_factor)
+                    y = int(y * scale_factor)
+                    w = int(w * scale_factor)
+                    h = int(h * scale_factor)
+                
+                # Create detection
+                detection = LogoDetection(
+                    bbox=(x, y, x + w, y + h),
+                    confidence=confidence,
+                    class_name='contour_logo',
+                    method='contour_based',
+                    area=int(area / (self.zoom_factor ** 2)) if self.zoom_factor != 1.0 else int(area),
+                    center=(x + w // 2, y + h // 2)
+                )
+                
+                detections.append(detection)
+            
+            logger.info(f"Contour-based detection found {len(detections)} potential logos")
+            return detections
+            
+        except Exception as e:
+            logger.error(f"Contour-based detection failed: {e}")
+            return []
+    
+    def _count_unique_colors(self, region: np.ndarray) -> int:
+        """
+        Count unique colors in a region
+        
+        Args:
+            region: Image region (RGB format)
+            
+        Returns:
+            Number of unique colors
+        """
+        if region.size == 0:
+            return 0
+        
+        # Reshape to 2D array of pixels
+        pixels = region.reshape(-1, 3)
+        
+        # Count unique color combinations
+        unique_pixels = np.unique(pixels, axis=0)
+        return len(unique_pixels)
+    
+    def _calculate_confidence(self, area: float, aspect_ratio: float, unique_colors: int) -> float:
+        """
+        Calculate confidence score based on multiple factors
+        
+        Args:
+            area: Contour area
+            aspect_ratio: Width/height ratio
+            unique_colors: Number of unique colors
+            
+        Returns:
+            Confidence score between 0 and 1
+        """
+        # Area score (prefer medium-sized logos)
+        area_score = 1.0 - abs(area - (self.area_min + self.area_max) / 2) / ((self.area_max - self.area_min) / 2)
+        area_score = max(0, min(1, area_score))
+        
+        # Aspect ratio score (prefer square-ish logos)
+        aspect_score = 1.0 - abs(aspect_ratio - 1.0) / 2.0
+        aspect_score = max(0, min(1, aspect_score))
+        
+        # Color score (prefer fewer unique colors - simpler logos)
+        color_score = 1.0 - (unique_colors / self.max_unique_colors)
+        color_score = max(0, min(1, color_score))
+        
+        # Weighted average
+        confidence = (area_score * 0.4 + aspect_score * 0.3 + color_score * 0.3)
+        return min(1.0, max(0.0, confidence))
+    
+    def get_model_info(self) -> Dict[str, Any]:
+        """Get contour detector information"""
+        return {
+            'method': 'contour_based',
+            'area_range': (self.area_min, self.area_max),
+            'aspect_ratio_range': (self.aspect_ratio_min, self.aspect_ratio_max),
+            'max_unique_colors': self.max_unique_colors,
+            'canny_thresholds': (self.canny_low, self.canny_high),
+            'zoom_factor': self.zoom_factor,
+            'status': 'loaded'
+        }
+    
+    def create_redaction_mask(self, image: np.ndarray, detections: List[LogoDetection]) -> np.ndarray:
+        """
+        Create redaction mask with black rectangles and labels
+        
+        Args:
+            image: Original image
+            detections: List of logo detections
+            
+        Returns:
+            Redacted image with black rectangles and labels
+        """
+        redacted_image = image.copy()
+        
+        for i, detection in enumerate(detections):
+            x1, y1, x2, y2 = detection.bbox
+            
+            # Draw black rectangle
+            cv2.rectangle(redacted_image, (x1, y1), (x2, y2), (0, 0, 0), -1)
+            
+            # Add label
+            label = f"LOGO_{i+1}"
+            label_size = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.5, 1)[0]
+            
+            # Position label in center of rectangle
+            label_x = x1 + (x2 - x1 - label_size[0]) // 2
+            label_y = y1 + (y2 - y1 + label_size[1]) // 2
+            
+            cv2.putText(redacted_image, label, (label_x, label_y), 
+                       cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1)
+        
+        return redacted_image
+
+
 class YOLOLogoDetector(LogoDetectorBase):
     """YOLO-based logo detector"""
     
@@ -378,7 +606,8 @@ class MultiMethodLogoDetector:
                  template_paths: List[str] = None,
                  enable_yolo: bool = True,
                  enable_template: bool = True,
-                 enable_features: bool = False):
+                 enable_features: bool = False,
+                 enable_contour: bool = True):
         """
         Initialize multi-method logo detector
         
@@ -388,8 +617,17 @@ class MultiMethodLogoDetector:
             enable_yolo: Enable YOLO detection
             enable_template: Enable template matching
             enable_features: Enable feature-based detection
+            enable_contour: Enable contour-based detection
         """
         self.detectors = []
+        
+        if enable_contour:
+            try:
+                contour_detector = ContourBasedLogoDetector()
+                self.detectors.append(contour_detector)
+                logger.info("Contour-based logo detector enabled")
+            except Exception as e:
+                logger.error(f"Failed to initialize contour detector: {e}")
         
         if enable_yolo:
             try:

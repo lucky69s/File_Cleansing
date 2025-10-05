@@ -8,7 +8,14 @@
     "5": "(d) Financial Statements. Aegis has delivered to BlueShield the audited financial\nstatements for the prior fiscal years and unaudited interim financials. Those statements fairly\npresent Aegis's financial position in accordance with Indian GAAP / IFRS as specified.\n\n(e) Material Contracts. Schedule [ian\n\ncontracts. Aegis is not in material default under any such contract.\n\n(f) Compliance. Aegis is in material compliance with applicable laws, including data\nprotection and export control laws relevant to its business.\n\n(g) Intellectual Property. Aegis owns or validly licenses the IP necessary to operate its\nbusiness and there are no pending claims challenging ownership of such IP other than as\ndisclosed in Schedule 7.\n\n(h) Litigation. There are no material pending or threatened claims, suits, or proceedings\nagainst Aegis not disclosed in Schedule 8.\n\n(i) Taxes. All tax returns required to be filed have been filed; taxes due have been paid,\nexcept for amounts properly contested and reserves disclosed in financial statements.\n\n(Additional customary reps \u2014 environmental matters, insurance, employee benefits, etc. \u2014\nare included in the full text.)\n\n6\n\nBlueShield makes mirror representations with respect to its organization, capitalization,\nfinancials, material contracts, compliance, IP ownership or licensing, litigation, taxes, and\nother matters. The precise schedules referencing BlueShield-specific disclosures are\nattached as Schedules 9-14.\n\n6.3 SURVIVAL\n\nAll representations and warranties in this Agreement shall survive the Closing for a period of\n18 months, except for fundamental representations (e.g., title, organization, authority) which\n\nPp\n\n7. COVENANTS AND INTERIM CONDUCT\n\n0 <tc\nand the Closing Date it will use commercially reasonable efforts to (a) operate its business in\nthe ordinary course; (b) preserve relationships with customers, suppliers, and employees;\nand (c) refrain from undertaking actions that would reasonably be expected to cause a\nMaterial Adverse Effect.",
     "6": "7.2 No-Shop / Exclusivity. Aegis and BlueShield agree to a customary no-shop covenant\n\nprohibiting soliciting alternative proposals for a period of EEE fiduciary out\nprovisions.\n\n7\n\nand employees for due diligence and regulatory review.\n\n8. EMPLOYEE, BENEFITS AND HR MATTERS\nes entified in Schedule Ie\n\noffered continued employment by CombinedCo under terms to be negotiated. Retention\nbonuses are contemplated and outlined in Schedule 17 (Retention Plan - Fictional).\n\nSe\u2019! follow the\ncombined company's integration plan and comply with applicable labor laws. Termination\nliabilities existing prior to Closing are to be handled as disclosed.\n\nSe\n\nwith applicable privacy laws, using appropriate notices and lawful bases for processing.\n\n9. INTELLECTUAL PROPERTY AND TECHNOLOGY\nTRANSFER\n9.1 IP Assignment. At Closing, each Party will assign, transfer, and deliver to CombinedCo\n\n(or BlueShield, as applicable) all right, title and interest in and to the IP necessary to operate\nthe Business free and clear of liens, except as otherwise disclosed.\n\nee\nand the corresponding compliance records are attached in Schedule 18. Parties will\nremediate any OSS license non-compliances prior to Closing.\n\n9.3 **Source C"
   },
-  "pii_detected": {},
+  "pii_detected": {
+    "0": {
+      "addresses": [
+        "Bengaluru, Karnataka, India.",
+        "88 Ocean Avenue, Mumbai, Maharashtra, India."
+      ]
+    }
+  },
   "logos_detected": {
     "0": [
       {
@@ -37,8 +44,8 @@
     },
     "pii_detection": {
       "status": "completed",
-      "pages_with_pii": 0,
-      "total_pii_items": 0
+      "pages_with_pii": 1,
+      "total_pii_items": 2
     },
     "logo_detection": {
       "status": "completed",

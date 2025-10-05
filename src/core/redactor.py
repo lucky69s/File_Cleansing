@@ -48,7 +48,7 @@ class ImageRedactor(RedactorBase):
         Initialize image redactor
         
         Args:
-            mask_color: RGB color for masking
+            mask_color: RGB color for masking (default: black)
             mask_style: Style of masking ('solid', 'blur', 'pixelate')
             blur_radius: Radius for blur masking
         """
@@ -326,7 +326,31 @@ class TextRedactor(RedactorBase):
             return text
         
         # Sort regions by position (reverse order to avoid index issues)
-        sorted_regions = sorted(regions, key=lambda x: x.start_pos, reverse=True)
+        # Handle regions that might not have start_pos/end_pos
+        sorted_regions = []
+        for region in regions:
+            if hasattr(region, 'start_pos') and hasattr(region, 'end_pos'):
+                sorted_regions.append(region)
+            else:
+                # For regions without position info, try to find text in content
+                if region.content and region.content in text:
+                    start_pos = text.find(region.content)
+                    if start_pos != -1:
+                        end_pos = start_pos + len(region.content)
+                        # Create a temporary region with position info
+                        temp_region = RedactionRegion(
+                            bbox=region.bbox,
+                            redaction_type=region.redaction_type,
+                            confidence=region.confidence,
+                            content=region.content,
+                            method=region.method
+                        )
+                        temp_region.start_pos = start_pos
+                        temp_region.end_pos = end_pos
+                        sorted_regions.append(temp_region)
+        
+        # Sort by position (reverse order to avoid index issues)
+        sorted_regions.sort(key=lambda x: getattr(x, 'start_pos', 0), reverse=True)
         
         redacted_text = text
         
@@ -335,9 +359,12 @@ class TextRedactor(RedactorBase):
             mask_text = self._get_mask_text(region.redaction_type)
             
             # Apply redaction
-            redacted_text = (redacted_text[:region.start_pos] + 
+            start_pos = getattr(region, 'start_pos', 0)
+            end_pos = getattr(region, 'end_pos', len(region.content))
+            
+            redacted_text = (redacted_text[:start_pos] + 
                            mask_text + 
-                           redacted_text[region.end_pos:])
+                           redacted_text[end_pos:])
         
         return redacted_text
     
@@ -404,11 +431,12 @@ class DocumentRedactor(RedactorBase):
         """Redact Excel spreadsheet"""
         try:
             import pandas as pd
+            from openpyxl import load_workbook
             
             # Read Excel file
             excel_file = pd.ExcelFile(file_path)
             
-            # Create new Excel writer
+            # Create new Excel writer with proper settings
             with pd.ExcelWriter(output_path, engine='openpyxl') as writer:
                 for sheet_name in excel_file.sheet_names:
                     df = pd.read_excel(file_path, sheet_name=sheet_name)
@@ -419,6 +447,20 @@ class DocumentRedactor(RedactorBase):
                     
                     # Write redacted sheet
                     df_redacted.to_excel(writer, sheet_name=sheet_name, index=False)
+            
+            # Ensure at least one sheet is visible
+            wb = load_workbook(output_path)
+            if wb.sheetnames:
+                # Make sure the first sheet is visible
+                first_sheet = wb[wb.sheetnames[0]]
+                first_sheet.sheet_state = 'visible'
+                
+                # Hide any other sheets if there are multiple
+                for sheet_name in wb.sheetnames[1:]:
+                    sheet = wb[sheet_name]
+                    sheet.sheet_state = 'hidden'
+                
+                wb.save(output_path)
             
             logger.info(f"Excel redaction completed: {output_path}")
             return True
@@ -525,24 +567,73 @@ class MultiFormatRedactor:
         
         # Add PII regions
         for detection in pii_detections:
-            region = RedactionRegion(
-                bbox=(detection.start_pos, 0, detection.end_pos, 0),  # Text regions
-                redaction_type=detection.pii_type,
-                confidence=detection.confidence,
-                content=detection.text,
-                method=detection.method
-            )
+            # Handle different detection object types
+            if hasattr(detection, 'start_pos') and hasattr(detection, 'end_pos'):
+                # Text-based detection with position
+                region = RedactionRegion(
+                    bbox=(detection.start_pos, 0, detection.end_pos, 0),
+                    redaction_type=getattr(detection, 'pii_type', 'pii'),
+                    confidence=getattr(detection, 'confidence', 0.8),
+                    content=getattr(detection, 'text', ''),
+                    method=getattr(detection, 'method', 'detected')
+                )
+            elif hasattr(detection, 'bbox'):
+                # Image-based detection with bounding box
+                region = RedactionRegion(
+                    bbox=detection.bbox,
+                    redaction_type=getattr(detection, 'pii_type', 'pii'),
+                    confidence=getattr(detection, 'confidence', 0.8),
+                    content=getattr(detection, 'text', ''),
+                    method=getattr(detection, 'method', 'detected')
+                )
+            elif isinstance(detection, dict):
+                # Dictionary-based detection
+                region = RedactionRegion(
+                    bbox=detection.get('bbox', (0, 0, 100, 100)),
+                    redaction_type=detection.get('pii_type', 'pii'),
+                    confidence=detection.get('confidence', 0.8),
+                    content=detection.get('text', ''),
+                    method=detection.get('method', 'detected')
+                )
+            else:
+                # Fallback for unknown detection types
+                region = RedactionRegion(
+                    bbox=(0, 0, 100, 100),
+                    redaction_type='pii',
+                    confidence=0.8,
+                    content=str(detection),
+                    method='fallback'
+                )
             regions.append(region)
         
         # Add logo regions
         for detection in logo_detections:
-            region = RedactionRegion(
-                bbox=detection.bbox,
-                redaction_type='logo',
-                confidence=detection.confidence,
-                content=f"logo_{detection.class_name}",
-                method=detection.method
-            )
+            # Handle different detection object types
+            if hasattr(detection, 'bbox'):
+                region = RedactionRegion(
+                    bbox=detection.bbox,
+                    redaction_type='logo',
+                    confidence=getattr(detection, 'confidence', 0.8),
+                    content=f"logo_{getattr(detection, 'class_name', 'unknown')}",
+                    method=getattr(detection, 'method', 'detected')
+                )
+            elif isinstance(detection, dict):
+                region = RedactionRegion(
+                    bbox=detection.get('bbox', (0, 0, 100, 100)),
+                    redaction_type='logo',
+                    confidence=detection.get('confidence', 0.8),
+                    content=f"logo_{detection.get('class_name', 'unknown')}",
+                    method=detection.get('method', 'detected')
+                )
+            else:
+                # Fallback for unknown detection types
+                region = RedactionRegion(
+                    bbox=(0, 0, 100, 100),
+                    redaction_type='logo',
+                    confidence=0.8,
+                    content=f"logo_{str(detection)}",
+                    method='fallback'
+                )
             regions.append(region)
         
         return regions

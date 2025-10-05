@@ -132,7 +132,7 @@ class PDFThreeLevelProcessor:
     
     def detect_pii_with_gemini(self, text: str) -> Dict[str, List[str]]:
         """
-        Level 2: Use Gemini AI to detect PII in text
+        Primary PII detection using Gemini AI (regex only as fallback)
         
         Args:
             text: Text to analyze for PII
@@ -141,9 +141,11 @@ class PDFThreeLevelProcessor:
             Dictionary with PII types and detected values
         """
         if not self.gemini_model:
+            logger.warning("Gemini model not available, using regex fallback")
             return self._fallback_pii_detection(text)
         
         try:
+            logger.info("Using Gemini as primary PII detection method")
             prompt = f"""
             Analyze the following text and identify all Personally Identifiable Information (PII). 
             Return ONLY a JSON object with the following structure (no markdown formatting, no code blocks):
@@ -176,10 +178,12 @@ class PDFThreeLevelProcessor:
             result = json.loads(response_text)
             
             # Filter out empty categories
-            return {k: v for k, v in result.items() if v}
+            filtered_result = {k: v for k, v in result.items() if v}
+            logger.info(f"Gemini detected PII in {len(filtered_result)} categories")
+            return filtered_result
             
         except Exception as e:
-            logger.error(f"Gemini PII detection failed: {e}")
+            logger.error(f"Gemini PII detection failed: {e}, using regex fallback")
             return self._fallback_pii_detection(text)
     
     def _fallback_pii_detection(self, text: str) -> Dict[str, List[str]]:
@@ -335,6 +339,7 @@ class PDFThreeLevelProcessor:
                                         page.add_redact_annot(rect, fill=(0, 0, 0))
                                         
                                         logger.debug(f"Masked {pii_type}: {pii_value} at {bbox}")
+                                        # Don't break - continue to find all instances
             
         except Exception as e:
             logger.error(f"Failed to mask PII text on page: {e}")

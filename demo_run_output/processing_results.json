@@ -1,0 +1,1103 @@
+{
+  "status": "success",
+  "processing_time": 0.10914,
+  "file_info": {
+    "filename": "demo_pii_document.pdf",
+    "file_size": 7078,
+    "page_count": 1,
+    "metadata": {
+      "title": "",
+      "author": "",
+      "subject": "",
+      "creator": "",
+      "producer": "",
+      "creation_date": "",
+      "modification_date": ""
+    }
+  },
+  "processing_summary": {
+    "total_pages": 1,
+    "total_logos_detected": 0,
+    "total_pii_detected": 57,
+    "verified_pii": 0,
+    "verification_accuracy": 0.0,
+    "total_redaction_regions": 57
+  },
+  "content_analysis": {
+    "text_length": 1072,
+    "pii_detections": [
+      {
+        "text": "john.smith@company.com",
+        "type": "email",
+        "confidence": 0.8,
+        "verified": false
+      },
+      {
+        "text": "jane.doe@acme.com",
+        "type": "email",
+        "confidence": 0.8,
+        "verified": false
+      },
+      {
+        "text": "robert.johnson@company.com",
+        "type": "email",
+        "confidence": 0.8,
+        "verified": false
+      },
+      {
+        "text": "555) 123-4567",
+        "type": "phone_us",
+        "confidence": 0.8,
+        "verified": false
+      },
+      {
+        "text": "1234567890",
+        "type": "phone_us",
+        "confidence": 0.8,
+        "verified": false
+      },
+      {
+        "text": "555) 987-6543",
+        "type": "phone_us",
+        "confidence": 0.8,
+        "verified": false
+      },
+      {
+        "text": "555) 555-0123",
+        "type": "phone_us",
+        "confidence": 0.8,
+        "verified": false
+      },
+      {
+        "text": "123-45-6789",
+        "type": "phone_international",
+        "confidence": 0.8,
+        "verified": false
+      },
+      {
+        "text": "1985",
+        "type": "phone_international",
+        "confidence": 0.8,
+        "verified": false
+      },
+      {
+        "text": "123",
+        "type": "phone_international",
+        "confidence": 0.8,
+        "verified": false
+      },
+      {
+        "text": "12345",
+        "type": "phone_international",
+        "confidence": 0.8,
+        "verified": false
+      },
+      {
+        "text": "4532-1234-5678",
+        "type": "phone_international",
+        "confidence": 0.8,
+        "verified": false
+      },
+      {
+        "text": "9012",
+        "type": "phone_international",
+        "confidence": 0.8,
+        "verified": false
+      },
+      {
+        "text": "021000021",
+        "type": "phone_international",
+        "confidence": 0.8,
+        "verified": false
+      },
+      {
+        "text": "000.00",
+        "type": "phone_international",
+        "confidence": 0.8,
+        "verified": false
+      },
+      {
+        "text": "456",
+        "type": "phone_international",
+        "confidence": 0.8,
+        "verified": false
+      },
+      {
+        "text": "90210",
+        "type": "phone_international",
+        "confidence": 0.8,
+        "verified": false
+      },
+      {
+        "text": "192.168.1",
+        "type": "phone_international",
+        "confidence": 0.8,
+        "verified": false
+      },
+      {
+        "text": "100",
+        "type": "phone_international",
+        "confidence": 0.8,
+        "verified": false
+      },
+      {
+        "text": "00:1B:44:11:3A:B7",
+        "type": "mac_address",
+        "confidence": 0.8,
+        "verified": false
+      },
+      {
+        "text": "EMPLOYEE",
+        "type": "employee_id",
+        "confidence": 0.8,
+        "verified": false
+      },
+      {
+        "text": "Employee",
+        "type": "employee_id",
+        "confidence": 0.8,
+        "verified": false
+      },
+      {
+        "text": "ID: EMP123456",
+        "type": "employee_id",
+        "confidence": 0.8,
+        "verified": false
+      },
+      {
+        "text": "CONFIDENTIAL DOCUMENT",
+        "type": "name",
+        "confidence": 0.7,
+        "verified": false
+      },
+      {
+        "text": "BEFORE MASKING",
+        "type": "name",
+        "confidence": 0.7,
+        "verified": false
+      },
+      {
+        "text": "PERSONAL INFORMATION",
+        "type": "name",
+        "confidence": 0.7,
+        "verified": false
+      },
+      {
+        "text": "Full Name",
+        "type": "name",
+        "confidence": 0.7,
+        "verified": false
+      },
+      {
+        "text": "John Michael Smith",
+        "type": "name",
+        "confidence": 0.7,
+        "verified": false
+      },
+      {
+        "text": "Email Address",
+        "type": "name",
+        "confidence": 0.7,
+        "verified": false
+      },
+      {
+        "text": "Social Security Number",
+        "type": "name",
+        "confidence": 0.7,
+        "verified": false
+      },
+      {
+        "text": "Date of Birth",
+        "type": "name",
+        "confidence": 0.7,
+        "verified": false
+      },
+      {
+        "text": "Main Street",
+        "type": "name",
+        "confidence": 0.7,
+        "verified": false
+      },
+      {
+        "text": "FINANCIAL INFORMATION",
+        "type": "name",
+        "confidence": 0.7,
+        "verified": false
+      },
+      {
+        "text": "Bank Account",
+        "type": "name",
+        "confidence": 0.7,
+        "verified": false
+      },
+      {
+        "text": "Credit Card",
+        "type": "name",
+        "confidence": 0.7,
+        "verified": false
+      },
+      {
+        "text": "Routing Number",
+        "type": "name",
+        "confidence": 0.7,
+        "verified": false
+      },
+      {
+        "text": "CLIENT INFORMATION",
+        "type": "name",
+        "confidence": 0.7,
+        "verified": false
+      },
+      {
+        "text": "Company Name",
+        "type": "name",
+        "confidence": 0.7,
+        "verified": false
+      },
+      {
+        "text": "Acme Corporation Inc",
+        "type": "name",
+        "confidence": 0.7,
+        "verified": false
+      },
+      {
+        "text": "Contact Person",
+        "type": "name",
+        "confidence": 0.7,
+        "verified": false
+      },
+      {
+        "text": "Jane Elizabeth Doe",
+        "type": "name",
+        "confidence": 0.7,
+        "verified": false
+      },
+      {
+        "text": "Client Email",
+        "type": "name",
+        "confidence": 0.7,
+        "verified": false
+      },
+      {
+        "text": "Client Address",
+        "type": "name",
+        "confidence": 0.7,
+        "verified": false
+      },
+      {
+        "text": "Business Ave",
+        "type": "name",
+        "confidence": 0.7,
+        "verified": false
+      },
+      {
+        "text": "Engineering\nManager",
+        "type": "name",
+        "confidence": 0.7,
+        "verified": false
+      },
+      {
+        "text": "Robert Johnson\nManager",
+        "type": "name",
+        "confidence": 0.7,
+        "verified": false
+      },
+      {
+        "text": "TECHNICAL INFORMATION",
+        "type": "name",
+        "confidence": 0.7,
+        "verified": false
+      },
+      {
+        "text": "IP Address",
+        "type": "name",
+        "confidence": 0.7,
+        "verified": false
+      },
+      {
+        "text": "MAC Address",
+        "type": "name",
+        "confidence": 0.7,
+        "verified": false
+      },
+      {
+        "text": "com\nDatabase",
+        "type": "name",
+        "confidence": 0.7,
+        "verified": false
+      },
+      {
+        "text": "ADDITIONAL NOTES",
+        "type": "name",
+        "confidence": 0.7,
+        "verified": false
+      },
+      {
+        "text": "This document contains",
+        "type": "name",
+        "confidence": 0.7,
+        "verified": false
+      },
+      {
+        "text": "sensitive information that",
+        "type": "name",
+        "confidence": 0.7,
+        "verified": false
+      },
+      {
+        "text": "should be masked",
+        "type": "name",
+        "confidence": 0.7,
+        "verified": false
+      },
+      {
+        "text": "before sharing with",
+        "type": "name",
+        "confidence": 0.7,
+        "verified": false
+      },
+      {
+        "text": "external parties or",
+        "type": "name",
+        "confidence": 0.7,
+        "verified": false
+      },
+      {
+        "text": "for compliance purposes",
+        "type": "name",
+        "confidence": 0.7,
+        "verified": false
+      }
+    ]
+  },
+  "logo_detection_results": {
+    "pages": {
+      "page_0": {
+        "page_number": 0,
+        "dimensions": [
+          595.0,
+          842.0
+        ],
+        "logo_detections": [],
+        "logo_count": 0
+      }
+    },
+    "detection_methods": {
+      "total_detectors": 1,
+      "detectors": [
+        {
+          "method": "contour_based",
+          "area_range": [
+            1000,
+            100000
+          ],
+          "aspect_ratio_range": [
+            0.5,
+            3.0
+          ],
+          "max_unique_colors": 50,
+          "canny_thresholds": [
+            50,
+            150
+          ],
+          "zoom_factor": 2.0,
+          "status": "loaded",
+          "class": "ContourBasedLogoDetector"
+        }
+      ]
+    }
+  },
+  "redaction_summary": {
+    "regions": [
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.8,
+        "content": "john.smith@company.com",
+        "method": "pii_email"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.8,
+        "content": "jane.doe@acme.com",
+        "method": "pii_email"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.8,
+        "content": "robert.johnson@company.com",
+        "method": "pii_email"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.8,
+        "content": "555) 123-4567",
+        "method": "pii_phone_us"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.8,
+        "content": "1234567890",
+        "method": "pii_phone_us"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.8,
+        "content": "555) 987-6543",
+        "method": "pii_phone_us"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.8,
+        "content": "555) 555-0123",
+        "method": "pii_phone_us"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.8,
+        "content": "123-45-6789",
+        "method": "pii_phone_international"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.8,
+        "content": "1985",
+        "method": "pii_phone_international"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.8,
+        "content": "123",
+        "method": "pii_phone_international"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.8,
+        "content": "12345",
+        "method": "pii_phone_international"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.8,
+        "content": "4532-1234-5678",
+        "method": "pii_phone_international"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.8,
+        "content": "9012",
+        "method": "pii_phone_international"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.8,
+        "content": "021000021",
+        "method": "pii_phone_international"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.8,
+        "content": "000.00",
+        "method": "pii_phone_international"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.8,
+        "content": "456",
+        "method": "pii_phone_international"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.8,
+        "content": "90210",
+        "method": "pii_phone_international"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.8,
+        "content": "192.168.1",
+        "method": "pii_phone_international"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.8,
+        "content": "100",
+        "method": "pii_phone_international"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.8,
+        "content": "00:1B:44:11:3A:B7",
+        "method": "pii_mac_address"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.8,
+        "content": "EMPLOYEE",
+        "method": "pii_employee_id"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.8,
+        "content": "Employee",
+        "method": "pii_employee_id"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.8,
+        "content": "ID: EMP123456",
+        "method": "pii_employee_id"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.7,
+        "content": "CONFIDENTIAL DOCUMENT",
+        "method": "pii_name"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.7,
+        "content": "BEFORE MASKING",
+        "method": "pii_name"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.7,
+        "content": "PERSONAL INFORMATION",
+        "method": "pii_name"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.7,
+        "content": "Full Name",
+        "method": "pii_name"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.7,
+        "content": "John Michael Smith",
+        "method": "pii_name"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.7,
+        "content": "Email Address",
+        "method": "pii_name"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.7,
+        "content": "Social Security Number",
+        "method": "pii_name"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.7,
+        "content": "Date of Birth",
+        "method": "pii_name"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.7,
+        "content": "Main Street",
+        "method": "pii_name"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.7,
+        "content": "FINANCIAL INFORMATION",
+        "method": "pii_name"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.7,
+        "content": "Bank Account",
+        "method": "pii_name"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.7,
+        "content": "Credit Card",
+        "method": "pii_name"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.7,
+        "content": "Routing Number",
+        "method": "pii_name"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.7,
+        "content": "CLIENT INFORMATION",
+        "method": "pii_name"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.7,
+        "content": "Company Name",
+        "method": "pii_name"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.7,
+        "content": "Acme Corporation Inc",
+        "method": "pii_name"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.7,
+        "content": "Contact Person",
+        "method": "pii_name"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.7,
+        "content": "Jane Elizabeth Doe",
+        "method": "pii_name"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.7,
+        "content": "Client Email",
+        "method": "pii_name"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.7,
+        "content": "Client Address",
+        "method": "pii_name"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.7,
+        "content": "Business Ave",
+        "method": "pii_name"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.7,
+        "content": "Engineering\nManager",
+        "method": "pii_name"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.7,
+        "content": "Robert Johnson\nManager",
+        "method": "pii_name"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.7,
+        "content": "TECHNICAL INFORMATION",
+        "method": "pii_name"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.7,
+        "content": "IP Address",
+        "method": "pii_name"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.7,
+        "content": "MAC Address",
+        "method": "pii_name"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.7,
+        "content": "com\nDatabase",
+        "method": "pii_name"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.7,
+        "content": "ADDITIONAL NOTES",
+        "method": "pii_name"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.7,
+        "content": "This document contains",
+        "method": "pii_name"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.7,
+        "content": "sensitive information that",
+        "method": "pii_name"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.7,
+        "content": "should be masked",
+        "method": "pii_name"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.7,
+        "content": "before sharing with",
+        "method": "pii_name"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.7,
+        "content": "external parties or",
+        "method": "pii_name"
+      },
+      {
+        "type": "pii",
+        "bbox": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "confidence": 0.7,
+        "content": "for compliance purposes",
+        "method": "pii_name"
+      }
+    ]
+  },
+  "output": {
+    "base64_pdf": "JVBERi0xLjcKJcK1wrYKCjEgMCBvYmoKPDwvVHlwZS9DYXRhbG9nL1BhZ2VzIDIgMCBSPj4KZW5kb2JqCgoyIDAgb2JqCjw8L1R5cGUvUGFnZXMvQ291bnQgMS9LaWRzWzQgMCBSXT4+CmVuZG9iagoKMyAwIG9iago8PC9YT2JqZWN0PDwvZnpGcm0wIDggMCBSPj4+PgplbmRvYmoKCjQgMCBvYmoKPDwvVHlwZS9QYWdlL01lZGlhQm94WzAgMCA1OTUgODQyXS9Sb3RhdGUgMC9SZXNvdXJjZXMgMyAwIFIvUGFyZW50IDIgMCBSL0NvbnRlbnRzWzkgMCBSXT4+CmVuZG9iagoKNSAwIG9iago8PC9Gb250PDwvaGVsdiA2IDAgUj4+Pj4KZW5kb2JqCgo2IDAgb2JqCjw8L1R5cGUvRm9udC9TdWJ0eXBlL1R5cGUxL0Jhc2VGb250L0hlbHZldGljYS9FbmNvZGluZy9XaW5BbnNpRW5jb2Rpbmc+PgplbmRvYmoKCjcgMCBvYmoKPDwvVHlwZS9YT2JqZWN0L1N1YnR5cGUvRm9ybS9CQm94WzAgMCA1OTUgODQyXS9NYXRyaXhbMSAwIDAgMSAwIDBdL1Jlc291cmNlcyA1IDAgUi9MZW5ndGggOTg3L0ZpbHRlci9GbGF0ZURlY29kZT4+CnN0cmVhbQp42qVXwW4sJxC871fsHwTophmkKIdIueT2JN+ecrB3GOWQHHLJ96eqYe31W8w673mkGdhhuoCqrsanf06/Pp3iOeCK5xzONZ2f/j799Gf7699zjOen4/z1ZxU9tKlpVdWsLStaUS8poH+o5Kx7/z2FtOPXhJ7pkfFEb9eYRV/wTdPyyx9Pv59+ezp9OZ1P32LHtN2Dy84rhRw055T7VDp49UkRhhCcFN6l0L9YAqlNVmkl28UYuFm03bI8o/1sh23WuA6rJmhHyxyVBWNqUduWUKYTqIxPI8IRDCNMS7JcpAgh7QrZyiuEBkAftpeA71qpqfX+EnqbcJkDQh/WjMy0wokQOhE4bZJ5pYpNjJJE0i6gV0yWvKUQJkCcn2CNcWxWRhQAcT2Y/x34LSDuGCyb1CVsnMhF1SI2DKsDvFGLAEzcQgcBTDoAlf1eAZGXEDITyh1jY+6UCFltXG/xERijqbMM1jCNoxS8d5Hl123mmpfTKOnjxPC8ZEo05Gn90dRIdcIlNhHztxdfh1B54K4VfVv7VSbkTMIKQMKMNfHNUooDIAIOk/XwDIy9hSQGEFoDCq0qPoElYJpwmBPXAD7AlpWJGgPAooRxob2EUJ3KZL/dqMSVhHTpIVPjfRl0CwvSRS8gdZju99MtdcrGO6t574cUwO7uQRkkjMLdc67SVzgZbKmktoJFlA9gsVkAE8oAVgU2iv86rDgO46JR18I+GUNysxRh3DKLsGdTUIQyZ8kDD2MeRtwBm3lw5Y701X/CflH7HsG9mfGd/dKaivsgSp7IEqiEh+u6tyxPWPoj0kA8DfwdxxbDCi/OcDdrb2v0aY3EWE0Iy1ooF4cF1PIL1Er9gk0eE3jEwFOzfEa1GDkvqlDjBXrkurOnhWdeh7w1qmVwTdOykpkQXkp2e01qgMI/+vaZVzf2l+FtxtbuSosINQyIBtXtyPkbR4KeDMvwZXsU/luZl1uoZu+gvufckas9nsJC+r21y2BsBQWfWZwY1XW1wRsr5ftjhdHyjLeawzS7eLZI8PiIBN749PYDxzebcoeZyxSE17NEhWAga2Ub1zM0jjt+XeoQ2z89tFEGdlVhuelfqf8/UihBPzyi0bsjARwod6h8YJW4P6a+6Ko8RuVfvRI8yG8gHqL4nMmUPGED/9dsMEUE8JIgfmoYJmtv9asyf/r2eSbx5FfdVoM7hHnR3G/LJqsY+/7V5geHizFq8q9236sXHpKWky4TVhliQOYRPl6tCv3S/8VILLcbz8541/qx/dXyKmWXvNbjbuN51cPFj/nUA+OTzH4uEP/qxq/+A6WCQ2sKZW5kc3RyZWFtCmVuZG9iagoKOCAwIG9iago8PC9UeXBlL1hPYmplY3QvU3VidHlwZS9Gb3JtL0JCb3hbMCAwIDU5NSA4NDJdL01hdHJpeFsxIDAgMCAxIDAgMF0vUmVzb3VyY2VzPDwvWE9iamVjdDw8L2Z1bGxwYWdlIDcgMCBSPj4+Pi9MZW5ndGggMTI+PgpzdHJlYW0KL2Z1bGxwYWdlIERvCmVuZHN0cmVhbQplbmRvYmoKCjkgMCBvYmoKPDwvTGVuZ3RoIDE2Pj4Kc3RyZWFtCiBxIC9mekZybTAgRG8gUSAKZW5kc3RyZWFtCmVuZG9iagoKeHJlZgowIDEwCjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDAxNiAwMDAwMCBuIAowMDAwMDAwMDYyIDAwMDAwIG4gCjAwMDAwMDAxMTQgMDAwMDAgbiAKMDAwMDAwMDE2MCAwMDAwMCBuIAowMDAwMDAwMjY3IDAwMDAwIG4gCjAwMDAwMDAzMDggMDAwMDAgbiAKMDAwMDAwMDM5NyAwMDAwMCBuIAowMDAwMDAxNTMzIDAwMDAwIG4gCjAwMDAwMDE2OTkgMDAwMDAgbiAKCnRyYWlsZXIKPDwvU2l6ZSAxMC9Sb290IDEgMCBSL0lEWzxDMkFEQzI5M0MzQTExQ0MzQkZDM0I1QzJCMEMzQTlDMz4oXDIwMlwwMjRfYEF8MHhcMDMxcFwzMjFcMTc3MkxyeSldPj4Kc3RhcnR4cmVmCjE3NjQKJSVFT0YK",
+    "pdf_size_bytes": 2100
+  },
+  "timestamp": "2025-10-05T16:47:12.275819"
+}

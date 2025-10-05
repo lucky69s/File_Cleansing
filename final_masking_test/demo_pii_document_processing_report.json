@@ -1,0 +1,64 @@
+{
+  "page_texts": {
+    "0": "before sharing with external parties or for compliance purposes.\nThis document contains sensitive information that should be masked\n=== ADDITIONAL NOTES ===\n\nDatabase: user_db_123\n\nServer: server.company.com\n\nMAC Address: 00:1B:44:11:3A:B7\n\nIP Address: 192.168.1.100\n\n=== TECHNICAL INFORMATION ===\n\nManager Phone: (555) 555-0123\n\nManager Email: robert.johnson@company.com\nManager: Robert Johnson\n\nDepartment: Engineering\n\nEmployee ID: EMP123456\n\n=== EMPLOYEE RECORDS ===\n\nClient Address: 456 Business Ave, City, CA 90210\nClient Phone: (555) 987-6543\n\nClient Email: jane.doe@acme.com\n\nContact Person: Jane Elizabeth Doe\n\nCompany Name: Acme Corporation Inc.\n\n=== CLIENT INFORMATION ===\n\nAmount: $50,000.00\n\nRouting Number: 021000021\n\nCredit Card: 4532-1234-5678-9012\nBank Account: 1234567890\n\n=== FINANCIAL INFORMATION ===\n\nAddress: 123 Main Street, Anytown, NY 12345\nDate of Birth: 01/15/1985\n\nSocial Security Number: 123-45-6789\n\nPhone Number: (555) 123-4567\n\nEmail Address: john.smith@company.com\n\nFull Name: John Michael Smith\n\n=== PERSONAL INFORMATION ===\n\nCONFIDENTIAL DOCUMENT - BEFORE MASKING"
+  },
+  "pii_detected": {
+    "0": {
+      "names": [
+        "John Michael Smith",
+        "Robert Johnson",
+        "Jane Elizabeth Doe"
+      ],
+      "emails": [
+        "john.smith@company.com",
+        "robert.johnson@company.com",
+        "jane.doe@acme.com"
+      ],
+      "phones": [
+        "(555) 123-4567",
+        "(555) 555-0123",
+        "(555) 987-6543"
+      ],
+      "addresses": [
+        "123 Main Street, Anytown, NY 12345",
+        "456 Business Ave, City, CA 90210"
+      ],
+      "ssn": [
+        "123-45-6789"
+      ],
+      "credit_cards": [
+        "4532-1234-5678-9012"
+      ],
+      "dates_of_birth": [
+        "01/15/1985"
+      ],
+      "other_pii": [
+        "1234567890",
+        "021000021",
+        "EMP123456",
+        "00:1B:44:11:3A:B7",
+        "192.168.1.100"
+      ]
+    }
+  },
+  "logos_detected": {
+    "0": []
+  },
+  "processing_summary": {
+    "ocr": {
+      "status": "completed",
+      "pages_processed": 1,
+      "total_characters": 1098
+    },
+    "pii_detection": {
+      "status": "completed",
+      "pages_with_pii": 1,
+      "total_pii_items": 19
+    },
+    "logo_detection": {
+      "status": "completed",
+      "pages_with_logos": 1,
+      "total_logos": 0
+    }
+  }
+}
