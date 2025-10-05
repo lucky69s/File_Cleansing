@@ -21,8 +21,8 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 class IntelligentFileAnalyzer:
-    def __init__(self):
-        """Initialize the intelligent file analyzer"""
+    def __init__(self, gemini_api_key: str = None):
+        """Initialize the intelligent file analyzer with optional Gemini AI integration"""
         self.supported_types = {
             '.xlsx': self._analyze_excel,
             '.xls': self._analyze_excel,
@@ -40,6 +40,40 @@ class IntelligentFileAnalyzer:
             '.tiff': self._analyze_image,
             '.gif': self._analyze_image
         }
+        
+        # Initialize Gemini AI if API key provided
+        self.gemini_model = None
+        self.gemini_available = False
+        if gemini_api_key:
+            self._setup_gemini(gemini_api_key)
+    
+    def _setup_gemini(self, api_key: str):
+        """Setup Gemini AI for enhanced analysis"""
+        try:
+            import google.generativeai as genai
+            genai.configure(api_key=api_key)
+            
+            # Try different model names in order of preference
+            model_names = ['gemini-2.0-flash-exp', 'gemini-1.5-flash', 'gemini-1.5-pro']
+            
+            for model_name in model_names:
+                try:
+                    self.gemini_model = genai.GenerativeModel(model_name)
+                    self.gemini_available = True
+                    logger.info(f"Gemini AI configured successfully with model: {model_name}")
+                    break
+                except Exception as model_error:
+                    logger.debug(f"Failed to load model {model_name}: {model_error}")
+                    continue
+            
+            if not self.gemini_available:
+                logger.warning("Failed to configure any Gemini model")
+                
+        except ImportError:
+            logger.warning("google-generativeai not installed - Gemini features disabled")
+        except Exception as e:
+            logger.warning(f"Failed to setup Gemini: {e}")
+            self.gemini_available = False
     
     def analyze_file(self, file_path: str) -> Dict[str, Any]:
         """
@@ -410,21 +444,33 @@ class IntelligentFileAnalyzer:
                 findings.extend(content_analysis)
                 findings.append("Text content extracted using Optical Character Recognition (OCR)")
                 
-                # Add more specific findings based on OCR content
-                if any(word in ocr_text.lower() for word in ['logo', 'brand', 'company']):
-                    findings.append("Contains branding or company information")
-                if any(word in ocr_text.lower() for word in ['certificate', 'cert', 'diploma']):
-                    findings.append("Appears to be a certificate or diploma")
-                if any(word in ocr_text.lower() for word in ['invoice', 'bill', 'receipt']):
-                    findings.append("Appears to be a financial document")
-                if any(word in ocr_text.lower() for word in ['id', 'passport', 'license']):
-                    findings.append("Appears to be an identity document")
-                if any(word in ocr_text.lower() for word in ['report', 'analysis', 'summary']):
-                    findings.append("Appears to be a report or analysis document")
+                # Use Gemini AI for enhanced content analysis if available
+                if self.gemini_available and self.gemini_model:
+                    try:
+                        gemini_analysis = self._analyze_with_gemini(ocr_text, file_path)
+                        if gemini_analysis:
+                            findings.extend(gemini_analysis)
+                            findings.append("AI-powered content analysis completed")
+                    except Exception as e:
+                        logger.warning(f"Gemini analysis failed: {e}")
+                        # Fallback to rule-based analysis
+                        self._add_rule_based_findings(findings, ocr_text)
+                else:
+                    # Fallback to rule-based analysis
+                    self._add_rule_based_findings(findings, ocr_text)
                     
             else:
                 findings.append("No readable text content detected in image")
                 findings.append("Image may contain only visual elements or graphics")
+                
+                # Try Gemini analysis even without OCR text for visual analysis
+                if self.gemini_available and self.gemini_model:
+                    try:
+                        visual_analysis = self._analyze_image_with_gemini(file_path)
+                        if visual_analysis:
+                            findings.extend(visual_analysis)
+                    except Exception as e:
+                        logger.warning(f"Gemini visual analysis failed: {e}")
             
             return {
                 'file_description': description,
@@ -515,6 +561,72 @@ class IntelligentFileAnalyzer:
             findings.append("Contains financial information")
         
         return findings
+    
+    def _analyze_with_gemini(self, ocr_text: str, file_path: Path) -> List[str]:
+        """Use Gemini AI to analyze OCR text content"""
+        try:
+            prompt = f"""
+            Analyze this OCR-extracted text from an image file and provide security-focused insights:
+            
+            File: {file_path.name}
+            OCR Text: {ocr_text[:1000]}
+            
+            Please provide 3-5 specific findings about:
+            1. Document type and purpose
+            2. Security implications
+            3. Sensitive information present
+            4. Compliance considerations
+            
+            Format each finding as a bullet point starting with "•".
+            Focus on security and privacy aspects.
+            """
+            
+            response = self.gemini_model.generate_content(prompt)
+            analysis_text = response.text.strip()
+            
+            # Parse Gemini response into findings
+            findings = []
+            for line in analysis_text.split('\n'):
+                line = line.strip()
+                if line.startswith('•'):
+                    findings.append(line[1:].strip())
+                elif line and not line.startswith('#'):
+                    findings.append(line)
+            
+            return findings[:5]  # Limit to 5 findings
+            
+        except Exception as e:
+            logger.warning(f"Gemini text analysis failed: {e}")
+            return []
+    
+    def _analyze_image_with_gemini(self, file_path: Path) -> List[str]:
+        """Use Gemini AI to analyze image content visually"""
+        try:
+            # For now, return basic visual analysis
+            # In the future, this could use Gemini's vision capabilities
+            findings = [
+                "Visual content analysis recommended",
+                "Manual review suggested for non-text elements"
+            ]
+            return findings
+            
+        except Exception as e:
+            logger.warning(f"Gemini visual analysis failed: {e}")
+            return []
+    
+    def _add_rule_based_findings(self, findings: List[str], ocr_text: str):
+        """Add rule-based findings as fallback when Gemini is not available"""
+        # Add more specific findings based on OCR content
+        if any(word in ocr_text.lower() for word in ['logo', 'brand', 'company']):
+            findings.append("Contains branding or company information")
+        if any(word in ocr_text.lower() for word in ['certificate', 'cert', 'diploma']):
+            findings.append("Appears to be a certificate or diploma")
+        if any(word in ocr_text.lower() for word in ['invoice', 'bill', 'receipt']):
+            findings.append("Appears to be a financial document")
+        if any(word in ocr_text.lower() for word in ['id', 'passport', 'license']):
+            findings.append("Appears to be an identity document")
+        if any(word in ocr_text.lower() for word in ['report', 'analysis', 'summary']):
+            findings.append("Appears to be a report or analysis document")
     
     def _create_error_analysis(self, file_name: str, file_ext: str, error_msg: str) -> Dict[str, Any]:
         """Create analysis for files that couldn't be processed"""
