@@ -271,6 +271,9 @@ class ComprehensiveFileProcessor:
             # Generate cleansed content
             results['cleansed_content'] = self.generate_cleansed_content(results)
             
+            # Ensure output directory exists
+            os.makedirs(output_dir, exist_ok=True)
+            
             # Save processed files
             base_name = Path(pdf_path).stem
             results['output_files'] = {
@@ -333,6 +336,9 @@ class ComprehensiveFileProcessor:
             # Generate cleansed content
             results['cleansed_content'] = self.generate_cleansed_content(results)
             
+            # Ensure output directory exists
+            os.makedirs(output_dir, exist_ok=True)
+            
             # Save processed files
             base_name = Path(image_path).stem
             results['output_files'] = {
@@ -393,6 +399,9 @@ class ComprehensiveFileProcessor:
             # Generate cleansed content
             results['cleansed_content'] = self.generate_cleansed_content(results)
             
+            # Ensure output directory exists
+            os.makedirs(output_dir, exist_ok=True)
+            
             # Save processed files
             base_name = Path(pptx_path).stem
             results['output_files'] = {
@@ -446,6 +455,9 @@ class ComprehensiveFileProcessor:
             # Generate cleansed content
             results['cleansed_content'] = self.generate_cleansed_content(results)
             
+            # Ensure output directory exists
+            os.makedirs(output_dir, exist_ok=True)
+            
             # Save processed files
             base_name = Path(excel_path).stem
             results['output_files'] = {
@@ -496,6 +508,9 @@ class ComprehensiveFileProcessor:
             
             # Generate cleansed content
             results['cleansed_content'] = self.generate_cleansed_content(results)
+            
+            # Ensure output directory exists
+            os.makedirs(output_dir, exist_ok=True)
             
             # Save processed files
             base_name = Path(text_path).stem

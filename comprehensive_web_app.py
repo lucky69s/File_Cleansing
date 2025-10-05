@@ -101,7 +101,10 @@ if uploaded_files and uploaded_files[0] is not None:
                 if upload_type == "ZIP Archive":
                     results = processor.process_zip_file(tmp_path)
                 else:
-                    results = processor.process_single_file(tmp_path, file.name, "output")
+                    # Create output directory
+                    output_dir = "web_output"
+                    os.makedirs(output_dir, exist_ok=True)
+                    results = processor.process_single_file(tmp_path, file.name, output_dir)
                 
                 # Clean up temp file
                 os.unlink(tmp_path)
