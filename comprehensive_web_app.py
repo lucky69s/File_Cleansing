@@ -237,6 +237,7 @@ if uploaded_files and uploaded_files[0] is not None:
                     
                     # Individual file downloads
                     if 'files_processed' in results:
+                        # ZIP processing results
                         st.subheader("📁 Download Individual Files")
                         
                         for file_name, file_results in results['files_processed'].items():
@@ -282,36 +283,81 @@ if uploaded_files and uploaded_files[0] is not None:
                                                     mime="application/vnd.openxmlformats-officedocument.presentationml.presentation",
                                                     key=f"pptx_{file_name}"
                                                 )
-                                
-                                with col2:
-                                    # Download text version
-                                    if 'cleansed_text' in file_results['output_files']:
-                                        text_path = file_results['output_files']['cleansed_text']
-                                        if os.path.exists(text_path):
-                                            with open(text_path, 'r') as f:
-                                                st.download_button(
-                                                    label="📝 Download Cleansed Text",
-                                                    data=f.read(),
-                                                    file_name=f"{Path(file_name).stem}_cleansed.txt",
-                                                    mime="text/plain",
-                                                    key=f"text_{file_name}"
-                                                )
-                                
-                                with col3:
-                                    # Download analysis report
-                                    if 'analysis_report' in file_results['output_files']:
-                                        report_path = file_results['output_files']['analysis_report']
-                                        if os.path.exists(report_path):
-                                            with open(report_path, 'r') as f:
-                                                st.download_button(
-                                                    label="📋 Download Analysis Report",
-                                                    data=f.read(),
-                                                    file_name=f"{Path(file_name).stem}_analysis.json",
-                                                    mime="application/json",
-                                                    key=f"report_{file_name}"
-                                                )
-                                
-                                st.markdown("---")
+                    
+                    elif 'output_files' in results and 'error' not in results:
+                        # Single file processing results
+                        st.subheader("📁 Download Processed Files")
+                        
+                        file_name = results.get('original_name', 'processed_file')
+                        st.write(f"**{file_name}**")
+                        
+                        col1, col2, col3 = st.columns(3)
+                        
+                        with col1:
+                            # Download original format file
+                            if 'cleansed_pdf' in results['output_files']:
+                                pdf_path = results['output_files']['cleansed_pdf']
+                                if os.path.exists(pdf_path):
+                                    with open(pdf_path, 'rb') as f:
+                                        st.download_button(
+                                            label="📄 Download Cleansed PDF",
+                                            data=f.read(),
+                                            file_name=f"{Path(file_name).stem}_cleansed.pdf",
+                                            mime="application/pdf",
+                                            key=f"pdf_single"
+                                        )
+                            
+                            elif 'cleansed_excel' in results['output_files']:
+                                excel_path = results['output_files']['cleansed_excel']
+                                if os.path.exists(excel_path):
+                                    with open(excel_path, 'rb') as f:
+                                        st.download_button(
+                                            label="📊 Download Cleansed Excel",
+                                            data=f.read(),
+                                            file_name=f"{Path(file_name).stem}_cleansed.xlsx",
+                                            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                                            key=f"excel_single"
+                                        )
+                            
+                            elif 'cleansed_pptx' in results['output_files']:
+                                pptx_path = results['output_files']['cleansed_pptx']
+                                if os.path.exists(pptx_path):
+                                    with open(pptx_path, 'rb') as f:
+                                        st.download_button(
+                                            label="📽️ Download Cleansed PowerPoint",
+                                            data=f.read(),
+                                            file_name=f"{Path(file_name).stem}_cleansed.pptx",
+                                            mime="application/vnd.openxmlformats-officedocument.presentationml.presentation",
+                                            key=f"pptx_single"
+                                        )
+                        
+                        with col2:
+                            # Download text version
+                            if 'cleansed_text' in results['output_files']:
+                                text_path = results['output_files']['cleansed_text']
+                                if os.path.exists(text_path):
+                                    with open(text_path, 'r') as f:
+                                        st.download_button(
+                                            label="📝 Download Cleansed Text",
+                                            data=f.read(),
+                                            file_name=f"{Path(file_name).stem}_cleansed.txt",
+                                            mime="text/plain",
+                                            key=f"text_single"
+                                        )
+                        
+                        with col3:
+                            # Download analysis report
+                            if 'analysis_report' in results['output_files']:
+                                report_path = results['output_files']['analysis_report']
+                                if os.path.exists(report_path):
+                                    with open(report_path, 'r') as f:
+                                        st.download_button(
+                                            label="📊 Download Analysis Report",
+                                            data=f.read(),
+                                            file_name=f"{Path(file_name).stem}_analysis.json",
+                                            mime="application/json",
+                                            key=f"report_single"
+                                        )
                     
                     # Batch downloads
                     st.subheader("📦 Batch Downloads")
@@ -320,8 +366,10 @@ if uploaded_files and uploaded_files[0] is not None:
                     
                     with col1:
                         # Create cleansed files zip
+                        cleansed_files = []
+                        
                         if 'files_processed' in results:
-                            cleansed_files = []
+                            # ZIP processing results
                             for file_name, file_results in results['files_processed'].items():
                                 if 'output_files' in file_results:
                                     # Add original format files
@@ -337,21 +385,40 @@ if uploaded_files and uploaded_files[0] is not None:
                                         text_path = file_results['output_files']['cleansed_text']
                                         if os.path.exists(text_path):
                                             cleansed_files.append((text_path, f"{Path(file_name).stem}_cleansed.txt"))
+                        
+                        elif 'output_files' in results and 'error' not in results:
+                            # Single file processing results
+                            file_name = results.get('original_name', 'processed_file')
                             
-                            if cleansed_files:
-                                # Create zip file
-                                zip_buffer = io.BytesIO()
-                                with zipfile.ZipFile(zip_buffer, 'w') as zip_file:
-                                    for file_path, file_name in cleansed_files:
-                                        zip_file.write(file_path, file_name)
-                                
-                                zip_buffer.seek(0)
-                                st.download_button(
-                                    label="📦 Download All Cleansed Files",
-                                    data=zip_buffer.getvalue(),
-                                    file_name="all_cleansed_files.zip",
-                                    mime="application/zip"
-                                )
+                            # Add original format files
+                            for file_type in ['cleansed_pdf', 'cleansed_excel', 'cleansed_pptx']:
+                                if file_type in results['output_files']:
+                                    file_path = results['output_files'][file_type]
+                                    if os.path.exists(file_path):
+                                        ext = file_type.split('_')[1]  # pdf, excel, pptx
+                                        cleansed_files.append((file_path, f"{Path(file_name).stem}_cleansed.{ext}"))
+                            
+                            # Add text files
+                            if 'cleansed_text' in results['output_files']:
+                                text_path = results['output_files']['cleansed_text']
+                                if os.path.exists(text_path):
+                                    cleansed_files.append((text_path, f"{Path(file_name).stem}_cleansed.txt"))
+                        
+                        if cleansed_files:
+                            # Create zip file
+                            zip_buffer = io.BytesIO()
+                            with zipfile.ZipFile(zip_buffer, 'w') as zip_file:
+                                for file_path, file_name in cleansed_files:
+                                    zip_file.write(file_path, file_name)
+                            
+                            zip_buffer.seek(0)
+                            st.download_button(
+                                label="📦 Download All Cleansed Files",
+                                data=zip_buffer.getvalue(),
+                                file_name="all_cleansed_files.zip",
+                                mime="application/zip",
+                                key="batch_cleansed"
+                            )
                     
                     with col2:
                         # Download comprehensive report
