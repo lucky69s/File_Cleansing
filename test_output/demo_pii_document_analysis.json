@@ -1,0 +1,57 @@
+{
+  "content_extracted": {
+    "page_0": "before sharing with external parties or for compliance purposes.\nThis document contains sensitive information that should be masked\n=== ADDITIONAL NOTES ===\n\nDatabase: user_db_123\n\nServer: server.company.com\n\nMAC Address: 00:1B:44:11:3A:B7\n\nIP Address: 192.168.1.100\n\n=== TECHNICAL INFORMATION ===\n\nManager Phone: (555) 555-0123\n\nManager Email: robert.johnson@company.com\nManager: Robert Johnson\n\nDepartment: Engineering\n\nEmployee ID: EMP123456\n\n=== EMPLOYEE RECORDS ===\n\nClient Address: 456 Business Ave, City, CA 90210\nClient Phone: (555) 987-6543\n\nClient Email: jane.doe@acme.com\n\nContact Person: Jane Elizabeth Doe\n\nCompany Name: Acme Corporation Inc.\n\n=== CLIENT INFORMATION ===\n\nAmount: $50,000.00\n\nRouting Number: 021000021\n\nCredit Card: 4532-1234-5678-9012\nBank Account: 1234567890\n\n=== FINANCIAL INFORMATION ===\n\nAddress: 123 Main Street, Anytown, NY 12345\nDate of Birth: 01/15/1985\n\nSocial Security Number: 123-45-6789\n\nPhone Number: (555) 123-4567\n\nEmail Address: john.smith@company.com\n\nFull Name: John Michael Smith\n\n=== PERSONAL INFORMATION ===\n\nCONFIDENTIAL DOCUMENT - BEFORE MASKING"
+  },
+  "pii_detected": {
+    "page_0": {
+      "names": [
+        "John Michael Smith",
+        "Jane Elizabeth Doe",
+        "Robert Johnson"
+      ],
+      "emails": [
+        "john.smith@company.com",
+        "jane.doe@acme.com",
+        "robert.johnson@company.com"
+      ],
+      "phones": [
+        "(555) 123-4567",
+        "(555) 987-6543",
+        "(555) 555-0123"
+      ],
+      "addresses": [
+        "123 Main Street, Anytown, NY 12345",
+        "456 Business Ave, City, CA 90210"
+      ],
+      "ssn": [
+        "123-45-6789"
+      ],
+      "credit_cards": [
+        "4532-1234-5678-9012"
+      ],
+      "dates_of_birth": [
+        "01/15/1985"
+      ],
+      "client_names": [
+        "Acme Corporation Inc."
+      ],
+      "other_pii": [
+        "1234567890",
+        "021000021",
+        "EMP123456",
+        "192.168.1.100",
+        "00:1B:44:11:3A:B7",
+        "server.company.com",
+        "user_db_123"
+      ]
+    }
+  },
+  "logos_detected": {},
+  "security_elements": {},
+  "cleansed_content": "--- PAGE_0 ---\nbefore sharing with external parties or for compliance purposes.\nThis document contains sensitive information that should be masked\n=== ADDITIONAL NOTES ===\n\nDatabase: [REDACTED]\n\nServer: [REDACTED]\n\nMAC Address: [REDACTED]\n\nIP Address: [REDACTED]\n\n=== TECHNICAL INFORMATION ===\n\nManager Phone: [REDACTED_PHONE]\n\nManager Email: [REDACTED_EMAIL]\nManager: [REDACTED_NAME]\n\nDepartment: Engineering\n\nEmployee ID: [REDACTED]\n\n=== EMPLOYEE RECORDS ===\n\nClient Address: [REDACTED_ADDRESS]\nClient Phone: [REDACTED_PHONE]\n\nClient Email: [REDACTED_EMAIL]\n\nContact Person: [REDACTED_NAME]\n\nCompany Name: [REDACTED_CLIENT]\n\n=== CLIENT INFORMATION ===\n\nAmount: $50,000.00\n\nRouting Number: [REDACTED]\n\nCredit Card: [REDACTED]\nBank Account: [REDACTED]\n\n=== FINANCIAL INFORMATION ===\n\nAddress: [REDACTED_ADDRESS]\nDate of Birth: [REDACTED]\n\nSocial Security Number: [REDACTED]\n\nPhone Number: [REDACTED_PHONE]\n\nEmail Address: [REDACTED_EMAIL]\n\nFull Name: [REDACTED_NAME]\n\n=== PERSONAL INFORMATION ===\n\nCONFIDENTIAL DOCUMENT - BEFORE MASKING",
+  "output_files": {
+    "cleansed_text": "test_output/demo_pii_document_cleansed.txt",
+    "cleansed_pdf": "test_output/demo_pii_document_cleansed.pdf",
+    "analysis_report": "test_output/demo_pii_document_analysis.json"
+  }
+}

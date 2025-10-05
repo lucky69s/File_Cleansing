@@ -1,0 +1,30 @@
+{
+  "file_type": "image",
+  "original_name": "tmpisgmrg69.png",
+  "processing_timestamp": "2025-10-05 19:14:50",
+  "content_extracted": {
+    "main": "a |\n\u2014\nO.\na:\n= 3\nLu\n\u2014J5\nLu"
+  },
+  "pii_detected": {},
+  "logos_detected": {
+    "main": [
+      {
+        "bbox": [
+          163,
+          423,
+          375,
+          760
+        ],
+        "confidence": 0.5058731436729431,
+        "class": "logo"
+      }
+    ]
+  },
+  "security_elements": {},
+  "cleansed_content": "--- MAIN ---\na |\n\u2014\nO.\na:\n= 3\nLu\n\u2014J5\nLu",
+  "output_files": {
+    "cleansed_text": "web_output/tmpisgmrg69_cleansed.txt",
+    "analysis_report": "web_output/tmpisgmrg69_analysis.json",
+    "masked_image": "web_output/tmpisgmrg69_masked.jpg"
+  }
+}

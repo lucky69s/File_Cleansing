@@ -1,0 +1,17 @@
+{
+  "file_type": "image",
+  "original_name": "tmpdxys5ykv.png",
+  "processing_timestamp": "2025-10-05 19:15:59",
+  "content_extracted": {
+    "main": "INTERNET DMZ TRUSTED PRIVILEGED\n\nRemote Employee]\n\nMobile Devices\n\na\n\nUntrusted Client\n\nMainframe"
+  },
+  "pii_detected": {},
+  "logos_detected": {},
+  "security_elements": {},
+  "cleansed_content": "--- MAIN ---\nINTERNET DMZ TRUSTED PRIVILEGED\n\nRemote Employee]\n\nMobile Devices\n\na\n\nUntrusted Client\n\nMainframe",
+  "output_files": {
+    "cleansed_text": "web_output/tmpdxys5ykv_cleansed.txt",
+    "analysis_report": "web_output/tmpdxys5ykv_analysis.json",
+    "masked_image": "web_output/tmpdxys5ykv_masked.jpg"
+  }
+}

@@ -1,0 +1,2 @@
+--- MAIN ---
+This is a test file with some PII: [REDACTED_NAME], [REDACTED_EMAIL], [REDACTED_PHONE]

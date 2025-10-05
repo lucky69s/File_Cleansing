@@ -1,0 +1,9 @@
+--- MAIN ---
+[REDACTED]
+
+Document Title
+
+cco To
+
+This is a sample document with various logos
+The logos should be detected by the algorithm

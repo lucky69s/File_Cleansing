@@ -1,0 +1,25 @@
+{
+  "content_extracted": {
+    "main": "This is a test file with some PII: John Doe, john@example.com, 555-1234"
+  },
+  "pii_detected": {
+    "main": {
+      "names": [
+        "John Doe"
+      ],
+      "emails": [
+        "john@example.com"
+      ],
+      "phones": [
+        "555-1234"
+      ]
+    }
+  },
+  "logos_detected": {},
+  "security_elements": {},
+  "cleansed_content": "--- MAIN ---\nThis is a test file with some PII: [REDACTED_NAME], [REDACTED_EMAIL], [REDACTED_PHONE]",
+  "output_files": {
+    "cleansed_text": "test_output/tmpslilr5y4_cleansed.txt",
+    "analysis_report": "test_output/tmpslilr5y4_analysis.json"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "content_extracted": {
+    "main": "IAM Policy: Allow users to access resources. Firewall Rule: Permit HTTP traffic on port 80"
+  },
+  "pii_detected": {},
+  "logos_detected": {},
+  "security_elements": {
+    "main": {
+      "firewall_rules": [
+        "Firewall Rule"
+      ]
+    }
+  },
+  "cleansed_content": "--- MAIN ---\nIAM Policy: Allow users to access resources. Firewall Rule: Permit HTTP traffic on port 80",
+  "output_files": {
+    "cleansed_text": "test_output/tmpfs2is2jv_cleansed.txt",
+    "analysis_report": "test_output/tmpfs2is2jv_analysis.json"
+  }
+}

@@ -1,0 +1,60 @@
+--- PAGE_0 ---
+[REDACTED_CLIENT]
+[REDACTED_CLIENT] 2023 - Online Application Form
+Personal Details
+Application Number
+[REDACTED]
+Full Name
+[REDACTED_NAME]
+Gender
+[REDACTED]
+Date of Birth
+[REDACTED]
+Father's Name
+[REDACTED_NAME]
+Mother's Name
+[REDACTED_NAME]
+Father's Mobile No
+[REDACTED_PHONE]
+Nationality
+[REDACTED]
+Email-Id
+[REDACTED_EMAIL]
+Address
+435, RANJEET NAGAR BHAISWAL ROAD
+City
+SHAMLI - 247776
+State
+UTTAR PRADESH
+Land line no.
+[REDACTED_PHONE]
+Mobile No.
+[REDACTED_PHONE]
+Academic Details
+Name of the Institution
+[REDACTED_CLIENT]
+Examination
+12th CLASS (or) ITS EQUIVALENT
+Name of Examination
+[REDACTED_CLIENT]
+Board
+[REDACTED_CLIENT]
+Year of Passing
+[REDACTED]
+Subject selected for Part IV
+MATHEMATICS of [REDACTED_CLIENT]
+[REDACTED_CLIENT] Online Test Options
+Both 1st and 2nd Sessions
+Test Center Preferences
+1. DELHI  2. GHAZIABAD  3. NOIDA
+Payment Details
+Transaction Number
+[REDACTED]
+Transaction Date
+[REDACTED]
+Transaction Amount (INR)
+[REDACTED]
+Declaration:
+I hereby declare that all particulars given in this application form are true to the best of my
+knowledge and belief. I have read and understood all the instructions for appearing in
+[REDACTED_CLIENT]-2023. I shall abide by the terms and conditions of [REDACTED_CLIENT]-2023.

@@ -1,0 +1,31 @@
+{
+  "content_extracted": {
+    "main": "\n        John Doe\n        Email: john.doe@example.com\n        Phone: (555) 123-4567\n        SSN: 123-45-6789\n        Address: 123 Main St, Anytown, USA\n        "
+  },
+  "pii_detected": {
+    "main": {
+      "names": [
+        "John Doe"
+      ],
+      "emails": [
+        "john.doe@example.com"
+      ],
+      "phones": [
+        "(555) 123-4567"
+      ],
+      "addresses": [
+        "123 Main St, Anytown, USA"
+      ],
+      "ssn": [
+        "123-45-6789"
+      ]
+    }
+  },
+  "logos_detected": {},
+  "security_elements": {},
+  "cleansed_content": "--- MAIN ---\n\n        [REDACTED_NAME]\n        Email: [REDACTED_EMAIL]\n        Phone: [REDACTED_PHONE]\n        SSN: [REDACTED]\n        Address: [REDACTED_ADDRESS]",
+  "output_files": {
+    "cleansed_text": "test_output/tmpg6hhgjvy_cleansed.txt",
+    "analysis_report": "test_output/tmpg6hhgjvy_analysis.json"
+  }
+}

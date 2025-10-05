@@ -1,0 +1,86 @@
+{
+  "content_extracted": {
+    "page_0": "3/13/23.11:00PM BITSAT2023ApplicationForm::BitsPilani\nPrint\nDy BirlaInstituteofTechnologySciencesPilani\nBITSAT-2023\nONLINEAPPLICATIONFORM\nApplicationNumber:23174985 MHI\nPersonalDetails:\nFullName :LAKSHAYTOMAR\nGender :MALE ey\nDateofBirth :10-FEB-2004\nFathersName :LOKENDRATOMAR\nMothersName :KALPANATOMAR\nFathersMobileNo :9456669085\nNationality :INDIAN er\nEmail-Id :lakshayt65@gmail.com\nAddress 1435\nRANJEETNAGAR\nBHAISWALROAD\nCity :SHAMLI-247776\nState :UTTARPRADESH\nLandlineno. :9456669085\nMobileNo. :6395674685\nAcademicDetails:\nNameoftheInstitution :ST.FRANCISSCHOOL\nExamination :12hCLASS(or)ITSEQUIVALENT\nNameofExamination :COUNCILFORTHEINDIANSCHOOLCERTIFICATEEXAMINATION-\nBoard INDIANSCHOOLCERTIFICATE(YEAR-12)EXAMINATION(ISCT\nYearofPassing :2022\nSubjectselectedforPartIV_:_MATHEMATICS\nofBITSAT\nBITSATOnlineTestOptions_:Both1stand2ndSessions\nTestCenterPreferences :Preference1:DELHI\nPreference2:GHAZIABAD\nPreference3:NOIDA\nPaymentDetails:-_Applicationfee_paidthroughonlinemode(PayTM)withthebelowparticulars.\nsonsoaiso1osaooaoeaas7aa7zac8izen06_s-03-2008_sao000_\nDeclaration:Iherebydeclarethatallparticulars_giveninthisapplicationformaretruetothebestofmyknowledge\nandbelief.IhavereadandunderstoodalltheinstructionsforappearinginBITSAT-2023.Ishallabidebytheterms\nandconditionsofBITSAT-2023.\nhttps://bitsat.cbexams.com/bitsat2023applys1/printAppform.aspx7skeyBITS1678728512399FDINTERNATIONAL1678728512399APPLICATION1678...1/2",
+    "page_1": "3/13/23.11:00PM BITSAT2023ApplicationForm::BitsPilani\nheo_ HU\nhttps://bitsat.cbexams.com/bitsat2023applys1/printAppform.aspx7skeyBITS1678728512399FDINTERNATIONAL1678728512399APPLICATION1678...2/2"
+  },
+  "pii_detected": {
+    "page_0": {
+      "names": [
+        "LAKSHAY TOMAR",
+        "LOKENDRA TOMAR",
+        "KALPANA TOMAR"
+      ],
+      "emails": [
+        "lakshayt65@gmail.com"
+      ],
+      "phones": [
+        "9456669085",
+        "9456669085",
+        "6395674685"
+      ],
+      "addresses": [
+        "1435 RANJEETNAGAR, BHAISWALROAD, SHAMLI-247776, UTTARPRADESH"
+      ],
+      "dates_of_birth": [
+        "10-FEB-2004"
+      ],
+      "client_names": [
+        "BitsPilani",
+        "Birla Institute of Technology Sciences Pilani",
+        "BITSAT",
+        "ST. FRANCIS SCHOOL",
+        "COUNCIL FOR THE INDIAN SCHOOL CERTIFICATE EXAMINATION",
+        "INDIAN SCHOOL CERTIFICATE (YEAR-12) EXAMINATION (ISC)",
+        "PayTM",
+        "cbexams.com"
+      ],
+      "other_pii": [
+        "23174985 (Application Number)",
+        "MALE (Gender)",
+        "INDIAN (Nationality)",
+        "12th CLASS(or)ITS EQUIVALENT (Examination)",
+        "2022 (Year of Passing)",
+        "MATHEMATICS (Subject selected for Part IV of BITSAT)",
+        "Both 1st and 2nd Sessions (BITSAT Online Test Options)",
+        "DELHI (Test Center Preference 1)",
+        "GHAZIABAD (Test Center Preference 2)",
+        "NOIDA (Test Center Preference 3)",
+        "sonsoaiso1osaooaoeaas7aa7zac8izen06_s-03-2008_sao000_ (Payment particulars)"
+      ]
+    },
+    "page_1": {
+      "names": [
+        "heo_ HU"
+      ],
+      "client_names": [
+        "BitsPilani",
+        "CBExams"
+      ],
+      "other_pii": [
+        "3/13/23.11:00PM",
+        "BITS1678728512399FDINTERNATIONAL1678728512399APPLICATION1678..."
+      ]
+    }
+  },
+  "logos_detected": {
+    "page_0": [
+      {
+        "bbox": [
+          865,
+          325,
+          1092,
+          506
+        ],
+        "confidence": 0.7015485763549805,
+        "class": "logo"
+      }
+    ]
+  },
+  "security_elements": {},
+  "cleansed_content": "--- PAGE_0 ---\n3/13/23.11:00PM [REDACTED_CLIENT]2023ApplicationForm::[REDACTED_CLIENT]\nPrint\nDy BirlaInstituteofTechnologySciencesPilani\n[REDACTED_CLIENT]-2023\nONLINEAPPLICATIONFORM\nApplicationNumber:23174985 MHI\nPersonalDetails:\nFullName :LAKSHAYTOMAR\nGender :MALE ey\nDateofBirth :[REDACTED]\nFathersName :LOKENDRATOMAR\nMothersName :KALPANATOMAR\nFathersMobileNo :[REDACTED_PHONE]\nNationality :INDIAN er\nEmail-Id :[REDACTED_EMAIL]\nAddress 1435\nRANJEETNAGAR\nBHAISWALROAD\nCity :SHAMLI-247776\nState :UTTARPRADESH\nLandlineno. :[REDACTED_PHONE]\nMobileNo. :[REDACTED_PHONE]\nAcademicDetails:\nNameoftheInstitution :ST.FRANCISSCHOOL\nExamination :12hCLASS(or)ITSEQUIVALENT\nNameofExamination :COUNCILFORTHEINDIANSCHOOLCERTIFICATEEXAMINATION-\nBoard INDIANSCHOOLCERTIFICATE(YEAR-12)EXAMINATION(ISCT\nYearofPassing :2022\nSubjectselectedforPartIV_:_MATHEMATICS\nof[REDACTED_CLIENT]\n[REDACTED_CLIENT]OnlineTestOptions_:Both1stand2ndSessions\nTestCenterPreferences :Preference1:DELHI\nPreference2:GHAZIABAD\nPreference3:NOIDA\nPaymentDetails:-_Applicationfee_paidthroughonlinemode([REDACTED_CLIENT])withthebelowparticulars.\nsonsoaiso1osaooaoeaas7aa7zac8izen06_s-03-2008_sao000_\nDeclaration:Iherebydeclarethatallparticulars_giveninthisapplicationformaretruetothebestofmyknowledge\nandbelief.Ihavereadandunderstoodalltheinstructionsforappearingin[REDACTED_CLIENT]-2023.Ishallabidebytheterms\nandconditionsof[REDACTED_CLIENT]-2023.\nhttps://bitsat.[REDACTED_CLIENT]/bitsat2023applys1/printAppform.aspx7skeyBITS1678728512399FDINTERNATIONAL1678728512399APPLICATION1678...1/2\n\n--- PAGE_1 ---\n[REDACTED] BITSAT2023ApplicationForm::[REDACTED_CLIENT]\n[REDACTED_NAME]\nhttps://bitsat.cbexams.com/bitsat2023applys1/printAppform.aspx7skey[REDACTED]2/2",
+  "output_files": {
+    "cleansed_text": "web_output/tmp9z9ty2zs_cleansed.txt",
+    "cleansed_pdf": "web_output/tmp9z9ty2zs_cleansed.pdf",
+    "analysis_report": "web_output/tmp9z9ty2zs_analysis.json"
+  }
+}

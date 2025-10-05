@@ -1,0 +1,19 @@
+--- MAIN ---
+
+    ADMIT CARD - [REDACTED_CLIENT]
+    
+    Student Name: [REDACTED_NAME]
+    [REDACTED]
+    Email: [REDACTED_EMAIL]
+    Phone: [REDACTED_PHONE]
+    Address: [REDACTED_ADDRESS]
+    
+    Exam Details:
+    - Date: December 15, 2024
+    - Time: 9:00 AM
+    - Venue: Main Campus
+    
+    Instructions:
+    1. Bring valid ID
+    2. Arrive 30 minutes early
+    3. No electronic devices allowed

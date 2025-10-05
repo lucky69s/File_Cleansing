@@ -1,0 +1,7 @@
+--- MAIN ---
+
+        [REDACTED_NAME]
+        Email: [REDACTED_EMAIL]
+        Phone: [REDACTED_PHONE]
+        SSN: [REDACTED]
+        Address: [REDACTED_ADDRESS]

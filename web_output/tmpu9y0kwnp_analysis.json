@@ -1,0 +1,67 @@
+{
+  "file_type": "image",
+  "original_name": "tmpu9y0kwnp.jpeg",
+  "processing_timestamp": "2025-10-05 17:57:43",
+  "content_extracted": {
+    "main": "\u2014 a or\n\nGovernment of India\nareal) aaa\nSakshi Bansal\neA FY / Year of Birth : 2006\n\nafeat / Female\n\n|\nv7 Ny\"\n\u201cZAN. \u2018Unique Identification Authority of india\nTa: D/O: Say saa, Address: D/O: Kuldeep Bansal,\nAplt-4J-1260, eel West Hey, \u2014_house-no-1260, purani sabzi mandi\nTie-AeteN, WRT, AAA, 3FaTAT, vilage-mullana, Barara, Mullana, Ambala,\neftarem, 133203 Haryana, 133203\n\n8198 2911 4128\n\nhelp @ uidai.gov.in"
+  },
+  "pii_detected": {
+    "main": {
+      "names": [
+        "Sakshi Bansal",
+        "Say saa",
+        "Kuldeep Bansal"
+      ],
+      "emails": [
+        "help@uidai.gov.in"
+      ],
+      "phones": [
+        "819829114128"
+      ],
+      "addresses": [
+        "house-no-1260, purani sabzi mandi vilage-mullana, Barara, Mullana, Ambala, Haryana, 133203"
+      ],
+      "dates_of_birth": [
+        "2006"
+      ],
+      "client_names": [
+        "Government of India",
+        "Unique Identification Authority of India"
+      ],
+      "other_pii": [
+        "Female"
+      ]
+    }
+  },
+  "logos_detected": {
+    "main": [
+      {
+        "bbox": [
+          0,
+          195,
+          187,
+          434
+        ],
+        "confidence": 0.8849771618843079,
+        "class": "logo"
+      },
+      {
+        "bbox": [
+          0,
+          753,
+          785,
+          1268
+        ],
+        "confidence": 0.7939303517341614,
+        "class": "logo"
+      }
+    ]
+  },
+  "security_elements": {},
+  "cleansed_content": "--- MAIN ---\n\u2014 a or\n\n[REDACTED_CLIENT]\nareal) aaa\n[REDACTED_NAME]\neA FY / Year of Birth : [REDACTED]\n\nafeat / [REDACTED]\n\n|\nv7 Ny\"\n\u201cZAN. \u2018Unique Identification Authority of india\nTa: D/O: [REDACTED_NAME], Address: D/O: [REDACTED_NAME],\nAplt-4J-1260, eel West Hey, \u2014_house-no-1260, purani sabzi mandi\nTie-AeteN, WRT, AAA, 3FaTAT, vilage-mullana, Barara, Mullana, Ambala,\neftarem, 133203 Haryana, 133203\n\n8198 2911 4128\n\nhelp @ uidai.gov.in",
+  "output_files": {
+    "cleansed_text": "web_output/tmpu9y0kwnp_cleansed.txt",
+    "analysis_report": "web_output/tmpu9y0kwnp_analysis.json",
+    "masked_image": "web_output/tmpu9y0kwnp_masked.jpg"
+  }
+}

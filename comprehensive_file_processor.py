@@ -28,7 +28,13 @@ import cv2
 import numpy as np
 from PIL import Image
 import pytesseract
-import google.generativeai as genai
+try:
+    import google.generativeai as genai
+    GEMINI_AVAILABLE = True
+except ImportError:
+    print("Warning: google-generativeai not available. Gemini features will be disabled.")
+    GEMINI_AVAILABLE = False
+    genai = None
 from ultralytics import YOLO
 import pandas as pd
 from pptx import Presentation
@@ -102,7 +108,11 @@ class ComprehensiveFileProcessor:
             gemini_api_key: Google Gemini API key for enhanced analysis
         """
         self.gemini_api_key = gemini_api_key or os.getenv('GEMINI_API_KEY')
-        self.setup_gemini()
+        self.gemini_available = GEMINI_AVAILABLE
+        if self.gemini_available:
+            self.setup_gemini()
+        else:
+            print("Gemini AI features disabled - using fallback PII detection")
         self.setup_yolo()
         
         # Security analysis patterns
@@ -135,9 +145,19 @@ class ComprehensiveFileProcessor:
                 r'gateway.*?address'
             ]
         }
+    
+    def _get_timestamp(self):
+        """Get current timestamp as string"""
+        from datetime import datetime
+        return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         
     def setup_gemini(self):
         """Setup Gemini AI for enhanced analysis"""
+        if not self.gemini_available:
+            logger.warning("Gemini AI not available - using fallback PII detection")
+            self.gemini_model = None
+            return
+            
         if self.gemini_api_key:
             genai.configure(api_key=self.gemini_api_key)
             try:
@@ -258,7 +278,97 @@ class ComprehensiveFileProcessor:
             results['error'] = str(e)
             return results
     
-    def process_single_file(self, file_path: str, original_name: str, output_dir: str) -> Dict[str, Any]:
+    def process_zip_file_with_progress(self, zip_path: str, output_dir: str = None, progress_callback = None, max_files: int = None) -> Dict[str, Any]:
+        """
+        Process a zip file with progress tracking
+        
+        Args:
+            zip_path: Path to the zip file
+            output_dir: Output directory for processed files
+            progress_callback: Function to call with progress updates (current, total, filename)
+            max_files: Maximum number of files to process (for debugging/testing)
+            
+        Returns:
+            Comprehensive processing results
+        """
+        if not output_dir:
+            output_dir = os.path.join(os.path.dirname(zip_path), "processed_output")
+        
+        os.makedirs(output_dir, exist_ok=True)
+        
+        results = {
+            'input_file': zip_path,
+            'processing_timestamp': datetime.now().isoformat(),
+            'files_processed': {},
+            'security_analysis': {},
+            'cleansed_files': {},
+            'summary': {}
+        }
+        
+        try:
+            with zipfile.ZipFile(zip_path, 'r') as zip_ref:
+                file_list = zip_ref.namelist()
+                # Filter out directories
+                files_to_process = [f for f in file_list if not f.endswith('/')]
+                
+                # Apply file limit if specified (for debugging)
+                if max_files and len(files_to_process) > max_files:
+                    files_to_process = files_to_process[:max_files]
+                    logger.info(f"Limited processing to {max_files} files for debugging")
+                
+                total_files = len(files_to_process)
+                logger.info(f"Processing zip file with {total_files} files")
+                
+                for i, file_name in enumerate(files_to_process):
+                    # Update progress
+                    if progress_callback:
+                        progress_callback(i, total_files, file_name)
+                    
+                    # Extract file to temporary location
+                    with tempfile.NamedTemporaryFile(delete=False, suffix=Path(file_name).suffix) as tmp_file:
+                        tmp_file.write(zip_ref.read(file_name))
+                        tmp_path = tmp_file.name
+                    
+                    try:
+                        # Process based on file type
+                        file_results = self.process_single_file(tmp_path, file_name, output_dir)
+                        results['files_processed'][file_name] = file_results
+                        
+                    except Exception as e:
+                        logger.error(f"Failed to process {file_name}: {e}")
+                        results['files_processed'][file_name] = {'error': str(e)}
+                    
+                    finally:
+                        # Clean up temporary file
+                        try:
+                            os.unlink(tmp_path)
+                        except:
+                            pass
+                
+                # Final progress update
+                if progress_callback:
+                    progress_callback(total_files, total_files, "Generating analysis...")
+                
+                # Generate comprehensive analysis
+                results['security_analysis'] = self.generate_security_analysis(results['files_processed'])
+                results['summary'] = self.generate_summary(results)
+                
+                # Save comprehensive report
+                report_path = os.path.join(output_dir, "comprehensive_analysis_report.json")
+                with open(report_path, 'w') as f:
+                    json.dump(results, f, indent=2)
+                
+                results['report_path'] = report_path
+                logger.info(f"Comprehensive processing complete. Report saved to: {report_path}")
+                
+                return results
+                
+        except Exception as e:
+            logger.error(f"ZIP processing failed: {e}")
+            results['error'] = str(e)
+            return results
+    
+    def process_single_file(self, file_path: str, original_name: str, output_dir: str, masking_method: str = 'blur') -> Dict[str, Any]:
         """
         Process a single file based on its type
         
@@ -287,7 +397,7 @@ class ComprehensiveFileProcessor:
             if file_ext == '.pdf':
                 results.update(self.process_pdf_file(file_path, output_dir))
             elif file_ext in ['.jpg', '.jpeg', '.png', '.bmp', '.tiff']:
-                results.update(self.process_image_file(file_path, output_dir))
+                results.update(self.process_image_file(file_path, output_dir, masking_method))
             elif file_ext == '.pptx':
                 results.update(self.process_powerpoint_file(file_path, output_dir))
             elif file_ext in ['.xlsx', '.xls']:
@@ -305,7 +415,7 @@ class ComprehensiveFileProcessor:
             return results
     
     def process_pdf_file(self, pdf_path: str, output_dir: str) -> Dict[str, Any]:
-        """Process PDF files with OCR and analysis"""
+        """Process PDF files with enhanced OCR and analysis"""
         logger.info(f"Processing PDF: {pdf_path}")
         
         try:
@@ -319,16 +429,37 @@ class ComprehensiveFileProcessor:
                 'output_files': {}
             }
             
-            # Extract text and detect content
+            # Enhanced text extraction with fallback to OCR
             for page_num in range(len(pdf_document)):
                 page = pdf_document[page_num]
                 
-                # OCR text extraction
-                mat = fitz.Matrix(2.0, 2.0)
+                # Method 1: Direct text extraction
+                direct_text = page.get_text()
+                
+                # Always prepare image data for logo detection
+                mat = fitz.Matrix(2.0, 2.0)  # Higher resolution
                 pix = page.get_pixmap(matrix=mat)
                 img_data = pix.tobytes("png")
-                img = Image.open(io.BytesIO(img_data))
-                text = pytesseract.image_to_string(img, lang='eng')
+                
+                # Method 2: OCR if direct text is insufficient
+                ocr_text = ""
+                if len(direct_text.strip()) < 50:  # If less than 50 characters, use OCR
+                    logger.info(f"Page {page_num + 1}: Using OCR (direct text: {len(direct_text)} chars)")
+                    try:
+                        img = Image.open(io.BytesIO(img_data))
+                        
+                        # OCR configuration for better accuracy
+                        ocr_config = '--oem 3 --psm 6 -c tessedit_char_whitelist=0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz@.-_()/: '
+                        ocr_text = pytesseract.image_to_string(img, config=ocr_config)
+                        logger.info(f"OCR extracted {len(ocr_text)} characters")
+                    except Exception as e:
+                        logger.warning(f"OCR failed for page {page_num + 1}: {e}")
+                        ocr_text = ""
+                else:
+                    logger.info(f"Page {page_num + 1}: Using direct text ({len(direct_text)} chars)")
+                
+                # Combine both methods
+                text = direct_text + "\n" + ocr_text if ocr_text else direct_text
                 
                 results['content_extracted'][f'page_{page_num}'] = text.strip()
                 
@@ -383,7 +514,7 @@ class ComprehensiveFileProcessor:
             logger.error(f"PDF processing failed: {e}")
             return {'error': str(e)}
     
-    def process_image_file(self, image_path: str, output_dir: str) -> Dict[str, Any]:
+    def process_image_file(self, image_path: str, output_dir: str, masking_method: str = 'blur') -> Dict[str, Any]:
         """Process image files with OCR and analysis"""
         logger.info(f"Processing image: {image_path}")
         
@@ -393,6 +524,9 @@ class ComprehensiveFileProcessor:
             pil_img = Image.open(image_path)
             
             results = {
+                'file_type': 'image',
+                'original_name': Path(image_path).name,
+                'processing_timestamp': self._get_timestamp(),
                 'content_extracted': {},
                 'pii_detected': {},
                 'logos_detected': {},
@@ -431,12 +565,18 @@ class ComprehensiveFileProcessor:
             base_name = Path(image_path).stem
             results['output_files'] = {
                 'cleansed_text': os.path.join(output_dir, f"{base_name}_cleansed.txt"),
-                'analysis_report': os.path.join(output_dir, f"{base_name}_analysis.json")
+                'analysis_report': os.path.join(output_dir, f"{base_name}_analysis.json"),
+                'masked_image': os.path.join(output_dir, f"{base_name}_masked.jpg")
             }
             
             # Save cleansed text
             with open(results['output_files']['cleansed_text'], 'w') as f:
                 f.write(results['cleansed_content'])
+            
+            # Create masked image
+            masked_image_path = self.create_masked_image(image_path, results, results['output_files']['masked_image'], masking_method)
+            if masked_image_path:
+                results['output_files']['masked_image'] = masked_image_path
             
             # Save analysis report
             with open(results['output_files']['analysis_report'], 'w') as f:
@@ -646,7 +786,7 @@ class ComprehensiveFileProcessor:
     
     def detect_pii_with_gemini(self, text: str) -> Dict[str, List[str]]:
         """Primary PII detection using Gemini AI (regex only as fallback)"""
-        if not self.gemini_model:
+        if not self.gemini_available or not self.gemini_model:
             logger.warning("Gemini model not available, using regex fallback")
             return self._fallback_pii_detection(text)
         
@@ -845,9 +985,164 @@ class ComprehensiveFileProcessor:
         except Exception as e:
             logger.error(f"Failed to create cleansed PDF: {e}")
     
+    def create_masked_image(self, original_image_path: str, results: Dict[str, Any], output_image_path: str, masking_method: str = 'blur') -> str:
+        """
+        Create a masked image with PII and logos redacted using various masking methods
+        
+        Args:
+            original_image_path: Path to the original image
+            results: Processing results containing PII and logo detections
+            output_image_path: Path to save the masked image
+            masking_method: Method to use ('blur', 'pixelate', 'black_rectangle', 'white_rectangle')
+            
+        Returns:
+            Path to the masked image if successful, None otherwise
+        """
+        try:
+            # Load the original image
+            img = cv2.imread(original_image_path)
+            if img is None:
+                logger.error(f"Failed to load image: {original_image_path}")
+                return None
+            
+            masked_img = img.copy()
+            
+            # Mask logos if detected
+            if 'main' in results.get('logos_detected', {}):
+                logos = results['logos_detected']['main']
+                if isinstance(logos, list):
+                    for logo in logos:
+                        if isinstance(logo, dict) and 'bbox' in logo:
+                            bbox = logo['bbox']
+                            x1, y1, x2, y2 = map(int, bbox)
+                            masked_img = self._apply_masking_method(masked_img, x1, y1, x2, y2, masking_method)
+                            logger.debug(f"Masked logo at {bbox} using {masking_method}")
+            
+            # For PII masking in images, we need to use OCR to find text coordinates
+            if 'main' in results.get('pii_detected', {}):
+                pii_data = results['pii_detected']['main']
+                if isinstance(pii_data, dict):
+                    # Use OCR to get text coordinates and mask PII
+                    masked_img = self._mask_pii_in_image(masked_img, pii_data, masking_method)
+            
+            # Save the masked image
+            success = cv2.imwrite(output_image_path, masked_img)
+            if success:
+                logger.info(f"Masked image saved to: {output_image_path} using {masking_method}")
+                return output_image_path
+            else:
+                logger.error(f"Failed to save masked image: {output_image_path}")
+                return None
+                
+        except Exception as e:
+            logger.error(f"Failed to create masked image: {e}")
+            return None
+    
+    def _apply_masking_method(self, img: np.ndarray, x1: int, y1: int, x2: int, y2: int, method: str) -> np.ndarray:
+        """
+        Apply different masking methods to a region of the image
+        
+        Args:
+            img: Input image
+            x1, y1, x2, y2: Bounding box coordinates
+            method: Masking method ('blur', 'pixelate', 'black_rectangle', 'white_rectangle')
+            
+        Returns:
+            Image with applied masking
+        """
+        try:
+            # Ensure coordinates are within image bounds
+            h, w = img.shape[:2]
+            x1, y1 = max(0, x1), max(0, y1)
+            x2, y2 = min(w, x2), min(h, y2)
+            
+            if method == 'blur':
+                # Apply Gaussian blur
+                region = img[y1:y2, x1:x2]
+                blurred = cv2.GaussianBlur(region, (15, 15), 0)
+                img[y1:y2, x1:x2] = blurred
+                
+            elif method == 'pixelate':
+                # Pixelate the region
+                region = img[y1:y2, x1:x2]
+                # Resize down and up to create pixelation effect
+                small = cv2.resize(region, (8, 8), interpolation=cv2.INTER_LINEAR)
+                pixelated = cv2.resize(small, (x2-x1, y2-y1), interpolation=cv2.INTER_NEAREST)
+                img[y1:y2, x1:x2] = pixelated
+                
+            elif method == 'black_rectangle':
+                # Draw black rectangle
+                cv2.rectangle(img, (x1, y1), (x2, y2), (0, 0, 0), -1)
+                
+            elif method == 'white_rectangle':
+                # Draw white rectangle
+                cv2.rectangle(img, (x1, y1), (x2, y2), (255, 255, 255), -1)
+                
+            elif method == 'noise':
+                # Add noise to the region
+                region = img[y1:y2, x1:x2]
+                noise = np.random.randint(0, 256, region.shape, dtype=np.uint8)
+                img[y1:y2, x1:x2] = noise
+                
+            else:
+                # Default to blur if method not recognized
+                region = img[y1:y2, x1:x2]
+                blurred = cv2.GaussianBlur(region, (15, 15), 0)
+                img[y1:y2, x1:x2] = blurred
+                
+            return img
+            
+        except Exception as e:
+            logger.error(f"Failed to apply masking method {method}: {e}")
+            return img
+    
+    def _mask_pii_in_image(self, img: np.ndarray, pii_data: Dict[str, List[str]], masking_method: str = 'blur') -> np.ndarray:
+        """
+        Mask PII text in an image using OCR coordinates
+        
+        Args:
+            img: Input image array
+            pii_data: Dictionary of PII types and detected values
+            
+        Returns:
+            Image with PII masked
+        """
+        try:
+            # Convert to PIL for OCR
+            pil_img = Image.fromarray(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
+            
+            # Get OCR data with coordinates
+            ocr_data = pytesseract.image_to_data(pil_img, output_type=pytesseract.Output.DICT)
+            
+            masked_img = img.copy()
+            
+            for pii_type, pii_values in pii_data.items():
+                for pii_value in pii_values:
+                    # Find OCR text instances that match this PII value
+                    n_boxes = len(ocr_data['text'])
+                    for i in range(n_boxes):
+                        text = ocr_data['text'][i].strip()
+                        if text and pii_value.lower() in text.lower():
+                            # Get bounding box coordinates
+                            x = ocr_data['left'][i]
+                            y = ocr_data['top'][i]
+                            w = ocr_data['width'][i]
+                            h = ocr_data['height'][i]
+                            
+                            # Apply masking method to PII text
+                            masked_img = self._apply_masking_method(masked_img, x, y, x + w, y + h, masking_method)
+                            logger.debug(f"Masked PII {pii_type}: {pii_value} at ({x}, {y}, {w}, {h}) using {masking_method}")
+            
+            return masked_img
+            
+        except Exception as e:
+            logger.error(f"Failed to mask PII in image: {e}")
+            return img
+    
     def _mask_pii_text_on_page(self, page, pii_data: Dict[str, List[str]]):
         """
         Mask PII text on a PDF page by finding text instances and applying redaction
+        Enhanced to handle both text-based and image-based PDFs
         
         Args:
             page: PyMuPDF page object
@@ -857,31 +1152,202 @@ class ComprehensiveFileProcessor:
             # Get all text instances on the page with their coordinates
             text_instances = page.get_text("dict")
             
-            for pii_type, pii_values in pii_data.items():
-                for pii_value in pii_values:
-                    # Find text instances that match this PII value
-                    for block in text_instances.get("blocks", []):
-                        if "lines" in block:
-                            for line in block["lines"]:
-                                for span in line["spans"]:
-                                    text = span["text"]
-                                    
-                                    # Check if this span contains the PII value
-                                    if pii_value.lower() in text.lower():
-                                        # Get the bounding box for this span
-                                        bbox = span["bbox"]  # [x0, y0, x1, y1]
-                                        
-                                        # Create redaction rectangle
-                                        rect = fitz.Rect(bbox[0], bbox[1], bbox[2], bbox[3])
-                                        
-                                        # Add redaction annotation with black fill
-                                        page.add_redact_annot(rect, fill=(0, 0, 0))
-                                        
-                                        logger.debug(f"Masked {pii_type}: {pii_value} at {bbox}")
-                                        # Don't break - continue to find all instances
+            # Check if this is a text-based PDF (has extractable text)
+            total_text_length = sum(len(span.get("text", "")) for block in text_instances.get("blocks", []) 
+                                  for line in block.get("lines", []) 
+                                  for span in line.get("spans", []))
+            
+            masked_count = 0
+            
+            if total_text_length > 50:
+                # Text-based PDF: Use coordinate mapping
+                logger.debug(f"Masking text-based PDF with {total_text_length} characters")
+                masked_count = self._mask_text_based_pdf(page, text_instances, pii_data)
+            else:
+                # Image-based PDF: Use OCR coordinate mapping
+                logger.debug(f"Masking image-based PDF using OCR")
+                masked_count = self._mask_image_based_pdf(page, pii_data)
+            
+            logger.info(f"Masked {masked_count} PII items on page")
             
         except Exception as e:
             logger.error(f"Failed to mask PII text on page: {e}")
+    
+    def _mask_text_based_pdf(self, page, text_instances: Dict, pii_data: Dict[str, List[str]]) -> int:
+        """Mask PII in text-based PDF using aggressive coordinate mapping"""
+        import re
+        masked_count = 0
+        
+        # Method 1: Mask detected PII from Gemini
+        for pii_type, pii_values in pii_data.items():
+            for pii_value in pii_values:
+                # Clean the PII value for better matching
+                clean_pii = pii_value.strip()
+                
+                # Direct text search with coordinates
+                text_instances_found = page.search_for(clean_pii)
+                for inst in text_instances_found:
+                    rect = fitz.Rect(inst)
+                    # Only mask if rectangle is reasonable size (not too large)
+                    if rect.width < page.rect.width * 0.8 and rect.height < page.rect.height * 0.8:
+                        page.add_redact_annot(rect, fill=(0, 0, 0))
+                        logger.debug(f"Masked {pii_type}: {pii_value} at {inst}")
+                        masked_count += 1
+                
+                # Partial matching for complex PII
+                if len(text_instances_found) == 0:
+                    clean_pii_no_spaces = re.sub(r'[^\w@.-]', '', clean_pii)
+                    if clean_pii_no_spaces != clean_pii:
+                        text_instances_found = page.search_for(clean_pii_no_spaces)
+                        for inst in text_instances_found:
+                            rect = fitz.Rect(inst)
+                            # Only mask if rectangle is reasonable size (not too large)
+                            if rect.width < page.rect.width * 0.8 and rect.height < page.rect.height * 0.8:
+                                page.add_redact_annot(rect, fill=(0, 0, 0))
+                                logger.debug(f"Masked {pii_type}: {pii_value} (cleaned) at {inst}")
+                                masked_count += 1
+        
+        # Method 2: Aggressive pattern-based masking
+        page_text = page.get_text()
+        
+        # Define comprehensive PII patterns
+        pii_patterns = {
+            'email': r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b',
+            'phone': r'\b(?:\+?1[-.\s]?)?\(?([0-9]{3})\)?[-.\s]?([0-9]{3})[-.\s]?([0-9]{4})\b',
+            'ssn': r'\b\d{3}-?\d{2}-?\d{4}\b',
+            'credit_card': r'\b\d{4}[-\s]?\d{4}[-\s]?\d{4}[-\s]?\d{4}\b',
+            'date_of_birth': r'\b\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\b',
+            'zip_code': r'\b\d{5}(?:-\d{4})?\b',
+            'name_pattern': r'\b[A-Z][a-z]+\s+[A-Z][a-z]+\b',
+        }
+        
+        # Apply each pattern - but only mask exact matches
+        for pattern_name, pattern in pii_patterns.items():
+            matches = re.finditer(pattern, page_text, re.IGNORECASE)
+            for match in matches:
+                # Only mask if the match is substantial (not just single characters)
+                if len(match.group().strip()) > 3:
+                    text_instances_found = page.search_for(match.group())
+                    for inst in text_instances_found:
+                        rect = fitz.Rect(inst)
+                        # Only mask if rectangle is reasonable size (not too large)
+                        if rect.width < page.rect.width * 0.8 and rect.height < page.rect.height * 0.8:
+                            page.add_redact_annot(rect, fill=(0, 0, 0))
+                            masked_count += 1
+                            logger.debug(f"Masked {pattern_name}: {match.group()}")
+        
+        # Method 3: Mask common PII-related words - but be more selective
+        common_pii_words = [
+            'ssn', 'social security', 'credit card', 'date of birth', 'dob',
+            'driver license', 'passport', 'id number', 'account number'
+        ]
+        
+        for word in common_pii_words:
+            # Only mask if the word appears as a standalone term
+            text_instances_found = page.search_for(word)
+            for inst in text_instances_found:
+                rect = fitz.Rect(inst)
+                # Only mask if rectangle is reasonable size (not too large)
+                if rect.width < page.rect.width * 0.8 and rect.height < page.rect.height * 0.8:
+                    page.add_redact_annot(rect, fill=(0, 0, 0))
+                    masked_count += 1
+        
+        return masked_count
+    
+    def _mask_image_based_pdf(self, page, pii_data: Dict[str, List[str]]) -> int:
+        """Mask PII in image-based PDF using OCR coordinate mapping"""
+        try:
+            import pytesseract
+            from PIL import Image
+            import io
+            import re
+            
+            # Convert page to high-resolution image
+            mat = fitz.Matrix(3.0, 3.0)  # High resolution for better OCR
+            pix = page.get_pixmap(matrix=mat)
+            img_data = pix.tobytes('png')
+            img = Image.open(io.BytesIO(img_data))
+            
+            # Get OCR data with coordinates
+            ocr_config = '--oem 3 --psm 6 -c tessedit_char_whitelist=0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz@.-_()/: '
+            ocr_data = pytesseract.image_to_data(img, config=ocr_config, output_type=pytesseract.Output.DICT)
+            
+            masked_count = 0
+            
+            # Create a combined text for better matching
+            full_text = ' '.join([word for word in ocr_data['text'] if word.strip()])
+            
+            # Mask each PII item using improved matching - but be more precise
+            for pii_type, pii_values in pii_data.items():
+                for pii_value in pii_values:
+                    # Only mask substantial PII values (not single characters)
+                    if len(pii_value.strip()) < 3:
+                        continue
+                        
+                    # Clean the PII value for matching
+                    clean_pii = re.sub(r'[^\w@.-]', '', pii_value.lower())
+                    
+                    # Find all occurrences in the full text
+                    start_pos = 0
+                    while True:
+                        pos = full_text.lower().find(clean_pii, start_pos)
+                        if pos == -1:
+                            break
+                        
+                        # Find the word indices that contain this position
+                        char_count = 0
+                        word_start_idx = 0
+                        word_end_idx = 0
+                        
+                        for i, word in enumerate(ocr_data['text']):
+                            if char_count <= pos < char_count + len(word):
+                                word_start_idx = i
+                                break
+                            char_count += len(word) + 1  # +1 for space
+                        
+                        # Find the end word index
+                        char_count = 0
+                        for i, word in enumerate(ocr_data['text']):
+                            char_count += len(word) + 1
+                            if char_count > pos + len(clean_pii):
+                                word_end_idx = i
+                                break
+                        
+                        # Create a bounding box that covers the PII - but be more precise
+                        if word_start_idx < len(ocr_data['left']):
+                            # Get coordinates for the specific words containing the PII
+                            x = min(ocr_data['left'][i] for i in range(word_start_idx, min(word_end_idx + 1, len(ocr_data['left']))))
+                            y = min(ocr_data['top'][i] for i in range(word_start_idx, min(word_end_idx + 1, len(ocr_data['top']))))
+                            w = max(ocr_data['left'][i] + ocr_data['width'][i] for i in range(word_start_idx, min(word_end_idx + 1, len(ocr_data['left'])))) - x
+                            h = max(ocr_data['top'][i] + ocr_data['height'][i] for i in range(word_start_idx, min(word_end_idx + 1, len(ocr_data['top'])))) - y
+                            
+                            # Scale coordinates back to PDF coordinates
+                            scale_x = page.rect.width / img.width
+                            scale_y = page.rect.height / img.height
+                            
+                            pdf_x = x * scale_x
+                            pdf_y = y * scale_y
+                            pdf_w = w * scale_x
+                            pdf_h = h * scale_y
+                            
+                            # Only mask if the rectangle is reasonable size (not too large)
+                            if pdf_w < page.rect.width * 0.8 and pdf_h < page.rect.height * 0.8:
+                                # Create redaction rectangle
+                                rect = fitz.Rect(pdf_x, pdf_y, pdf_x + pdf_w, pdf_y + pdf_h)
+                                
+                                # Add redaction annotation
+                                page.add_redact_annot(rect, fill=(0, 0, 0))
+                                
+                                logger.debug(f"Masked {pii_type}: {pii_value} at ({pdf_x}, {pdf_y})")
+                                masked_count += 1
+                        
+                        start_pos = pos + 1
+            
+            return masked_count
+            
+        except Exception as e:
+            logger.error(f"Failed to mask image-based PDF: {e}")
+            return 0
     
     def create_cleansed_excel(self, original_excel_path: str, results: Dict[str, Any], output_excel_path: str):
         """Create a cleansed Excel file with comprehensive PII masking"""
