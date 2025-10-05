@@ -13,6 +13,8 @@ from datetime import datetime
 from pathlib import Path
 import logging
 from typing import Dict, List, Any, Optional
+from PIL import Image
+import pytesseract
 
 # Setup logging
 logging.basicConfig(level=logging.INFO)
@@ -30,7 +32,13 @@ class IntelligentFileAnalyzer:
             '.doc': self._analyze_docx,
             '.txt': self._analyze_text,
             '.json': self._analyze_json,
-            '.xml': self._analyze_xml
+            '.xml': self._analyze_xml,
+            '.jpg': self._analyze_image,
+            '.jpeg': self._analyze_image,
+            '.png': self._analyze_image,
+            '.bmp': self._analyze_image,
+            '.tiff': self._analyze_image,
+            '.gif': self._analyze_image
         }
     
     def analyze_file(self, file_path: str) -> Dict[str, Any]:
@@ -368,6 +376,93 @@ class IntelligentFileAnalyzer:
             logger.error(f"Error reading XML file: {str(e)}")
             raise e
     
+    def _analyze_image(self, file_path: Path) -> Dict[str, Any]:
+        """Analyze image files using OCR to extract text"""
+        try:
+            # Open image and extract text using OCR
+            image = Image.open(file_path)
+            
+            # Get image dimensions
+            width, height = image.size
+            
+            # Extract text using OCR
+            ocr_text = pytesseract.image_to_string(image)
+            
+            # Clean and analyze text
+            ocr_text = ocr_text.strip()
+            word_count = len(ocr_text.split()) if ocr_text else 0
+            line_count = len(ocr_text.split('\n')) if ocr_text else 0
+            
+            # Generate description based on content
+            if word_count > 0:
+                description = f"Image file ({width}x{height} pixels) containing {word_count} words extracted via OCR"
+            else:
+                description = f"Image file ({width}x{height} pixels) with no readable text content"
+            
+            findings = [
+                f"Image dimensions: {width}x{height} pixels",
+                f"OCR extracted {word_count} words from {line_count} lines"
+            ]
+            
+            # Add content-specific findings
+            if ocr_text:
+                content_analysis = self._analyze_text_content(ocr_text)
+                findings.extend(content_analysis)
+                findings.append("Text content extracted using Optical Character Recognition (OCR)")
+                
+                # Add more specific findings based on OCR content
+                if any(word in ocr_text.lower() for word in ['logo', 'brand', 'company']):
+                    findings.append("Contains branding or company information")
+                if any(word in ocr_text.lower() for word in ['certificate', 'cert', 'diploma']):
+                    findings.append("Appears to be a certificate or diploma")
+                if any(word in ocr_text.lower() for word in ['invoice', 'bill', 'receipt']):
+                    findings.append("Appears to be a financial document")
+                if any(word in ocr_text.lower() for word in ['id', 'passport', 'license']):
+                    findings.append("Appears to be an identity document")
+                if any(word in ocr_text.lower() for word in ['report', 'analysis', 'summary']):
+                    findings.append("Appears to be a report or analysis document")
+                    
+            else:
+                findings.append("No readable text content detected in image")
+                findings.append("Image may contain only visual elements or graphics")
+            
+            return {
+                'file_description': description,
+                'key_findings': findings,
+                'analysis_method': 'OCR Image Analysis',
+                'content_details': {
+                    'image_dimensions': f"{width}x{height}",
+                    'word_count': word_count,
+                    'line_count': line_count,
+                    'ocr_text': ocr_text[:500] + "..." if len(ocr_text) > 500 else ocr_text,
+                    'has_text': word_count > 0
+                }
+            }
+            
+        except Exception as e:
+            logger.error(f"Error analyzing image file: {str(e)}")
+            # Fallback to basic image analysis
+            try:
+                image = Image.open(file_path)
+                width, height = image.size
+                
+                return {
+                    'file_description': f"Image file ({width}x{height} pixels) - OCR analysis failed",
+                    'key_findings': [
+                        f"Image dimensions: {width}x{height} pixels",
+                        "OCR analysis failed - unable to extract text",
+                        "Manual review recommended for text content"
+                    ],
+                    'analysis_method': 'Basic Image Analysis',
+                    'content_details': {
+                        'image_dimensions': f"{width}x{height}",
+                        'ocr_error': str(e)
+                    }
+                }
+            except Exception as e2:
+                logger.error(f"Error in fallback image analysis: {str(e2)}")
+                raise e
+    
     def _generate_excel_description(self, content_summary: List[Dict], total_rows: int, total_columns: int) -> str:
         """Generate intelligent description for Excel files"""
         if len(content_summary) == 1:
@@ -532,7 +627,7 @@ def main():
     
     # Find files in the directory
     files_to_analyze = []
-    for ext in ['.xlsx', '.xls', '.csv', '.pdf', '.docx', '.txt', '.json']:
+    for ext in ['.xlsx', '.xls', '.csv', '.pdf', '.docx', '.txt', '.json', '.jpg', '.jpeg', '.png']:
         files_to_analyze.extend(Path('.').glob(f'*{ext}'))
     
     if files_to_analyze:
@@ -555,7 +650,7 @@ def main():
             print("❌ No files were successfully analyzed")
     else:
         print("📁 No supported files found in current directory")
-        print("💡 Supported formats: .xlsx, .xls, .csv, .pdf, .docx, .txt, .json")
+        print("💡 Supported formats: .xlsx, .xls, .csv, .pdf, .docx, .txt, .json, .jpg, .jpeg, .png")
 
 if __name__ == "__main__":
     main()
