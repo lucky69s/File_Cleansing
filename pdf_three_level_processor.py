@@ -43,10 +43,24 @@ class PDFThreeLevelProcessor:
         if self.gemini_api_key:
             genai.configure(api_key=self.gemini_api_key)
             try:
-                self.gemini_model = genai.GenerativeModel('gemini-1.5-flash')
-                logger.info("Gemini AI configured successfully")
+                # Try different model names in order of preference
+                model_names = ['gemini-1.5-flash', 'gemini-1.5-pro', 'gemini-pro', 'models/gemini-1.5-flash', 'models/gemini-pro']
+                self.gemini_model = None
+                
+                for model_name in model_names:
+                    try:
+                        self.gemini_model = genai.GenerativeModel(model_name)
+                        logger.info(f"Gemini AI configured successfully with model: {model_name}")
+                        break
+                    except Exception as model_error:
+                        logger.debug(f"Failed to load model {model_name}: {model_error}")
+                        continue
+                
+                if self.gemini_model is None:
+                    logger.warning("Failed to configure any Gemini model")
+                    
             except Exception as e:
-                logger.warning(f"Failed to configure Gemini model: {e}")
+                logger.warning(f"Failed to configure Gemini: {e}")
                 self.gemini_model = None
         else:
             logger.warning("Gemini API key not provided. PII detection will use fallback method.")

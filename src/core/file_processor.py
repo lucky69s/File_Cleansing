@@ -6,6 +6,7 @@ Core File Processor - Handles multiple file types with robust processing
 import os
 import io
 import logging
+import json
 from typing import Dict, Any, List, Optional, Union
 from pathlib import Path
 from abc import ABC, abstractmethod
@@ -18,6 +19,54 @@ from pptx import Presentation
 import zipfile
 import tempfile
 from datetime import datetime
+
+
+def safe_json_serialize(obj):
+    """Safely serialize objects to JSON, handling pandas types and other non-serializable objects"""
+    import pandas as pd
+    import numpy as np
+    from datetime import datetime, date
+    
+    if isinstance(obj, dict):
+        return {k: safe_json_serialize(v) for k, v in obj.items()}
+    elif isinstance(obj, list):
+        return [safe_json_serialize(item) for item in obj]
+    elif isinstance(obj, tuple):
+        return list(safe_json_serialize(item) for item in obj)
+    elif isinstance(obj, (pd.Series, pd.DataFrame)):
+        # Convert pandas objects to JSON-serializable format
+        if isinstance(obj, pd.Series):
+            return obj.tolist()
+        else:  # DataFrame
+            # Convert DataFrame to records and handle nested pandas types
+            records = obj.to_dict('records')
+            return safe_json_serialize(records)
+    elif isinstance(obj, pd.Timestamp):
+        # Handle pandas Timestamp objects
+        return obj.isoformat() if not pd.isna(obj) else None
+    elif hasattr(obj, 'dtype'):  # pandas/numpy types
+        if hasattr(obj, 'item'):  # numpy scalar
+            return obj.item()
+        elif hasattr(obj, 'tolist'):  # numpy array
+            return obj.tolist()
+        else:
+            return str(obj)
+    elif isinstance(obj, (datetime, date)):
+        return obj.isoformat()
+    elif isinstance(obj, np.integer):
+        return int(obj)
+    elif isinstance(obj, np.floating):
+        return float(obj)
+    elif isinstance(obj, np.ndarray):
+        return obj.tolist()
+    elif pd.isna(obj):  # Handle pandas NaN values
+        return None
+    elif hasattr(obj, 'isoformat'):  # datetime objects
+        return obj.isoformat()
+    elif hasattr(obj, '__dict__'):  # custom objects
+        return str(obj)
+    else:
+        return obj
 
 logger = logging.getLogger(__name__)
 
@@ -260,14 +309,42 @@ class ExcelProcessor(FileProcessor):
     
     def _process_sheet(self, df: pd.DataFrame, sheet_name: str) -> Dict[str, Any]:
         """Process individual sheet"""
+        # Convert sample data to JSON-serializable format
+        sample_data = []
+        if not df.empty:
+            try:
+                # Convert to records and handle any non-serializable values
+                sample_df = df.head(10).copy()
+                
+                # Handle ObjectDType columns and other problematic types
+                for col in sample_df.columns:
+                    if sample_df[col].dtype == 'object':
+                        # Convert object columns to string, handling NaN values
+                        sample_df[col] = sample_df[col].astype(str)
+                        sample_df[col] = sample_df[col].replace('nan', None)
+                    elif pd.api.types.is_datetime64_any_dtype(sample_df[col]):
+                        # Convert datetime columns to ISO format strings
+                        sample_df[col] = sample_df[col].dt.strftime('%Y-%m-%d %H:%M:%S')
+                        sample_df[col] = sample_df[col].replace('NaT', None)
+                    elif pd.api.types.is_numeric_dtype(sample_df[col]):
+                        # Handle numeric columns with NaN values
+                        sample_df[col] = sample_df[col].replace({np.nan: None})
+                
+                sample_data = sample_df.to_dict('records')
+                # Apply safe serialization to handle any remaining non-serializable objects
+                sample_data = safe_json_serialize(sample_data)
+            except Exception as e:
+                logger.warning(f"Could not serialize sample data for sheet {sheet_name}: {e}")
+                sample_data = []
+        
         return {
             'sheet_name': sheet_name,
             'dimensions': df.shape,
             'columns': df.columns.tolist(),
-            'data_types': df.dtypes.to_dict(),
+            'data_types': {col: str(dtype) for col, dtype in df.dtypes.items()},
             'content': {
                 'text': df.to_string(),
-                'sample_data': df.head(10).to_dict('records') if not df.empty else []
+                'sample_data': sample_data
             }
         }
     

@@ -38,6 +38,54 @@ import shutil
 from datetime import datetime
 from dotenv import load_dotenv
 
+
+def safe_json_serialize(obj):
+    """Safely serialize objects to JSON, handling pandas types and other non-serializable objects"""
+    import pandas as pd
+    import numpy as np
+    from datetime import datetime, date
+    
+    if isinstance(obj, dict):
+        return {k: safe_json_serialize(v) for k, v in obj.items()}
+    elif isinstance(obj, list):
+        return [safe_json_serialize(item) for item in obj]
+    elif isinstance(obj, tuple):
+        return list(safe_json_serialize(item) for item in obj)
+    elif isinstance(obj, (pd.Series, pd.DataFrame)):
+        # Convert pandas objects to JSON-serializable format
+        if isinstance(obj, pd.Series):
+            return obj.tolist()
+        else:  # DataFrame
+            # Convert DataFrame to records and handle nested pandas types
+            records = obj.to_dict('records')
+            return safe_json_serialize(records)
+    elif isinstance(obj, pd.Timestamp):
+        # Handle pandas Timestamp objects
+        return obj.isoformat() if not pd.isna(obj) else None
+    elif hasattr(obj, 'dtype'):  # pandas/numpy types
+        if hasattr(obj, 'item'):  # numpy scalar
+            return obj.item()
+        elif hasattr(obj, 'tolist'):  # numpy array
+            return obj.tolist()
+        else:
+            return str(obj)
+    elif isinstance(obj, (datetime, date)):
+        return obj.isoformat()
+    elif isinstance(obj, np.integer):
+        return int(obj)
+    elif isinstance(obj, np.floating):
+        return float(obj)
+    elif isinstance(obj, np.ndarray):
+        return obj.tolist()
+    elif pd.isna(obj):  # Handle pandas NaN values
+        return None
+    elif hasattr(obj, 'isoformat'):  # datetime objects
+        return obj.isoformat()
+    elif hasattr(obj, '__dict__'):  # custom objects
+        return str(obj)
+    else:
+        return obj
+
 # Load environment variables from .env file
 load_dotenv()
 
@@ -93,10 +141,24 @@ class ComprehensiveFileProcessor:
         if self.gemini_api_key:
             genai.configure(api_key=self.gemini_api_key)
             try:
-                self.gemini_model = genai.GenerativeModel('gemini-1.5-flash')
-                logger.info("Gemini AI configured for security analysis")
+                # Try different model names in order of preference
+                model_names = ['gemini-1.5-flash', 'gemini-1.5-pro', 'gemini-pro', 'models/gemini-1.5-flash', 'models/gemini-pro']
+                self.gemini_model = None
+                
+                for model_name in model_names:
+                    try:
+                        self.gemini_model = genai.GenerativeModel(model_name)
+                        logger.info(f"Gemini AI configured successfully with model: {model_name}")
+                        break
+                    except Exception as model_error:
+                        logger.debug(f"Failed to load model {model_name}: {model_error}")
+                        continue
+                
+                if self.gemini_model is None:
+                    logger.warning("Failed to configure any Gemini model")
+                    
             except Exception as e:
-                logger.warning(f"Failed to configure Gemini model: {e}")
+                logger.warning(f"Failed to configure Gemini: {e}")
                 self.gemini_model = None
         else:
             logger.warning("Gemini API key not provided. Using fallback analysis methods.")
@@ -313,7 +375,7 @@ class ComprehensiveFileProcessor:
             
             # Save analysis report
             with open(results['output_files']['analysis_report'], 'w') as f:
-                json.dump(results, f, indent=2)
+                json.dump(safe_json_serialize(results), f, indent=2)
             
             return results
             
@@ -378,7 +440,7 @@ class ComprehensiveFileProcessor:
             
             # Save analysis report
             with open(results['output_files']['analysis_report'], 'w') as f:
-                json.dump(results, f, indent=2)
+                json.dump(safe_json_serialize(results), f, indent=2)
             
             return results
             
@@ -445,7 +507,7 @@ class ComprehensiveFileProcessor:
             
             # Save analysis report
             with open(results['output_files']['analysis_report'], 'w') as f:
-                json.dump(results, f, indent=2)
+                json.dump(safe_json_serialize(results), f, indent=2)
             
             return results
             
@@ -520,7 +582,7 @@ class ComprehensiveFileProcessor:
             
             # Save analysis report
             with open(results['output_files']['analysis_report'], 'w') as f:
-                json.dump(results, f, indent=2)
+                json.dump(safe_json_serialize(results), f, indent=2)
             
             return results
             
@@ -574,7 +636,7 @@ class ComprehensiveFileProcessor:
             
             # Save analysis report
             with open(results['output_files']['analysis_report'], 'w') as f:
-                json.dump(results, f, indent=2)
+                json.dump(safe_json_serialize(results), f, indent=2)
             
             return results
             
