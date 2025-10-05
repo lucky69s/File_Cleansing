@@ -100,9 +100,9 @@ if uploaded_files and uploaded_files[0] is not None:
                     tmp_file.write(file.getvalue())
                     tmp_path = tmp_file.name
                 
-    # Initialize processor (use environment variable if no key provided)
-    api_key = gemini_key if gemini_key else os.getenv('GEMINI_API_KEY')
-    processor = ComprehensiveFileProcessor(gemini_api_key=api_key)
+                # Initialize processor (use environment variable if no key provided)
+                api_key = gemini_key if gemini_key else os.getenv('GEMINI_API_KEY')
+                processor = ComprehensiveFileProcessor(gemini_api_key=api_key)
                 
                 # Process based on file type
                 if upload_type == "ZIP Archive":
