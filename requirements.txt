@@ -1,33 +1,49 @@
-streamlit==1.28.1
-PyPDF2==3.0.1
-PyMuPDF==1.26.4
-python-docx==0.8.11
-pytesseract==0.3.10
-Pillow==10.0.1
-pandas==2.1.1
-opencv-python==4.8.1.78
-regex==2023.8.8
-openpyxl==3.1.2
-python-pptx==0.6.21
-spacy==3.7.2
-cryptography==41.0.7
-plotly==5.17.0
+# Core Dependencies
+streamlit>=1.28.0
+flask>=2.3.0
+PyPDF2>=3.0.0
+PyMuPDF>=1.23.0
+python-docx>=0.8.11
+pytesseract>=0.3.10
+Pillow>=10.0.0
+pandas>=2.1.0
+opencv-python>=4.8.0
+regex>=2023.8.0
+openpyxl>=3.1.0
+python-pptx>=0.6.21
+spacy>=3.7.0
+cryptography>=41.0.0
+plotly>=5.17.0
 
 # ML and AI Dependencies
 torch>=2.0.0
 transformers>=4.30.0
 scikit-learn>=1.3.0
 numpy>=1.24.0
-nltk>=3.8.1
-spacy-transformers>=1.2.0
-
-# Additional ML libraries
+nltk>=3.8.0
 sentence-transformers>=2.2.0
 datasets>=2.14.0
 accelerate>=0.20.0
 
-# YOLOv8 for logo detection
+# Computer Vision
 ultralytics>=8.0.0
-
-# Text detection and OCR
 easyocr>=1.7.0
+
+# LLM and AI APIs
+openai>=1.0.0
+anthropic>=0.3.0
+langchain>=0.1.0
+langchain-openai>=0.0.5
+google-generativeai>=0.3.0
+
+# Utilities
+python-dotenv>=1.0.0
+tiktoken>=0.5.0
+werkzeug>=2.3.0
+
+# Development Dependencies (optional)
+pytest>=7.0.0
+pytest-cov>=4.0.0
+black>=23.0.0
+flake8>=6.0.0
+mypy>=1.0.0

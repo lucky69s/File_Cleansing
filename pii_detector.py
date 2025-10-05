@@ -38,16 +38,18 @@ class PIIDetector:
             'license': r'\b[A-Z]\d{7,8}\b'
         }
         
-        # Enhanced name detection patterns (English and Hindi)
+        # IMPROVED name detection patterns - more specific to avoid false positives
         self.name_patterns = {
-            'full_name': r'\b[A-Z][a-z]+\s+[A-Z][a-z]+\b',  # John Smith
-            'partial_name': r'\b[A-Z]\.\s+[A-Z][a-z]+\b',  # J. Smith
-            'title_name': r'\b(?:Mr|Mrs|Ms|Dr|Prof)\.?\s+[A-Z][a-z]+\s+[A-Z][a-z]+\b',  # Mr. John Smith
-            'single_name': r'\b[A-Z][a-z]+\b(?=\s+(?:reported|was|is|said|told))',  # John reported
-            'contact_name': r'\b(?:Contact|Call|Email)\s+[A-Z][a-z]+\s+[A-Z][a-z]+\b',  # Contact Michael Johnson
-            # Hindi name patterns
-            'hindi_name': r'[\u0900-\u097F]+\s+[\u0900-\u097F]+',  # Hindi names (Unicode range for Devanagari)
+            # Only detect names with titles or in specific contexts
+            'title_name': r'\b(?:Mr|Mrs|Ms|Dr|Prof|Rev)\.?\s+[A-Z][a-z]+\s+[A-Z][a-z]+\b',  # Mr. John Smith
+            'contact_name': r'\b(?:Contact|Call|Email)\s+([A-Z][a-z]+\s+[A-Z][a-z]+)\b',  # Contact Michael Johnson
+            'reported_by_name': r'\b(?:reported|said|told|mentioned)\s+by\s+([A-Z][a-z]+\s+[A-Z][a-z]+)\b',  # reported by John Smith
+            'name_reported': r'\b([A-Z][a-z]+\s+[A-Z][a-z]+)\s+(?:reported|said|told|mentioned)',  # John Smith reported
+            'employee_name': r'\b(?:employee|staff|worker)\s+([A-Z][a-z]+\s+[A-Z][a-z]+)\b',  # employee John Smith
+            'belongs_to_name': r'\b(?:belongs\s+to|owned\s+by)\s+([A-Z][a-z]+\s+[A-Z][a-z]+)\b',  # belongs to John Smith
+            # Hindi name patterns - only with context
             'hindi_title_name': r'(?:श्री|श्रीमती|डॉ\.|प्रो\.)\s+[\u0900-\u097F]+',  # Hindi titles
+            'hindi_reported_by': r'(?:रिपोर्ट|कहा|बताया)\s+([\u0900-\u097F]+\s+[\u0900-\u097F]+)',  # Hindi reported by
         }
         
         # Context-aware patterns (English and Hindi)
@@ -55,7 +57,7 @@ class PIIDetector:
             'obfuscated_email': r'[A-Za-z0-9._%+-]+\s*\[(?:at|dot)\]\s*[A-Za-z0-9.-]+\s*\[(?:at|dot)\]\s*[A-Za-z0-9.-]+',
             'company_reference': r'\b(?:from|at|of)\s+[A-Z][a-z]+\s+(?:Inc|Corp|LLC|Ltd|Company|Corporation)\b',
             'contact_info': r'contact\s+(?:me\s+)?at\s+([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,})',
-            'belongs_to': r'belongs\s+to\s+([A-Z][a-z]+\s+[A-Z][a-z]+)',
+            'belongs_to': r'belongs\s+to\s+([A-Z][a-z]+\s+[A-Z][a-z]+)(?=\s+(?:department|team|group|division))',
             'reported_by': r'reported\s+by\s+([A-Z][a-z]+\s+[A-Z][a-z]+)',
             'employee': r'employee\s+([A-Z][a-z]+\s+[A-Z][a-z]+)',
             # Hindi context patterns
@@ -102,8 +104,11 @@ class PIIDetector:
         client_detections = self._detect_client_names(text)
         all_detections.extend(client_detections)
         
+        # Layer 6: Filter out false positives
+        filtered_detections = self._filter_false_positives(text, all_detections)
+        
         # Remove duplicates and sort by position
-        unique_detections = self._remove_duplicates(all_detections)
+        unique_detections = self._remove_duplicates(filtered_detections)
         unique_detections.sort(key=lambda x: x['start'])
         
         # Smart masking with context preservation
@@ -175,7 +180,7 @@ class PIIDetector:
         return detections
     
     def _detect_with_ner(self, text: str) -> List[Dict]:
-        """Detect PII using spaCy NER"""
+        """Detect PII using spaCy NER with context filtering"""
         if not self.nlp:
             return []
         
@@ -183,15 +188,29 @@ class PIIDetector:
         doc = self.nlp(text)
         
         for ent in doc.ents:
-            if ent.label_ in ['PERSON', 'ORG', 'GPE']:  # Person, Organization, Geopolitical entity
-                detections.append({
-                    'type': ent.label_.lower(),
-                    'text': ent.text,
-                    'start': ent.start_char,
-                    'end': ent.end_char,
-                    'confidence': 0.85,
-                    'method': 'ner'
-                })
+            # Only detect PERSON entities, and only in specific contexts
+            if ent.label_ == 'PERSON':
+                # Check if it's in a personal context (not business/technical)
+                context_start = max(0, ent.start_char - 50)
+                context_end = min(len(text), ent.end_char + 50)
+                context = text[context_start:context_end].lower()
+                
+                # Skip if it's in business/technical context
+                business_indicators = ['company', 'corporation', 'business', 'server', 'system', 'database', 'network', 'software', 'application']
+                if any(indicator in context for indicator in business_indicators):
+                    continue
+                
+                # Only detect if it's in personal context
+                personal_indicators = ['reported', 'said', 'told', 'mentioned', 'contact', 'employee', 'belongs to', 'owned by']
+                if any(indicator in context for indicator in personal_indicators):
+                    detections.append({
+                        'type': 'person',
+                        'text': ent.text,
+                        'start': ent.start_char,
+                        'end': ent.end_char,
+                        'confidence': 0.85,
+                        'method': 'ner'
+                    })
         
         return detections
     
@@ -210,11 +229,23 @@ class PIIDetector:
                         break
                 
                 if not overlaps:
+                    # Handle captured groups for patterns like "John Smith reported"
+                    if match.groups():
+                        # Use the first captured group (the name part)
+                        name_text = match.group(1)
+                        name_start = match.start(1)
+                        name_end = match.end(1)
+                    else:
+                        # Use the full match
+                        name_text = match.group()
+                        name_start = match.start()
+                        name_end = match.end()
+                    
                     detections.append({
                         'type': 'name',
-                        'text': match.group(),
-                        'start': match.start(),
-                        'end': match.end(),
+                        'text': name_text,
+                        'start': name_start,
+                        'end': name_end,
                         'confidence': 0.8,
                         'method': 'name_pattern'
                     })
@@ -229,13 +260,20 @@ class PIIDetector:
             matches = re.finditer(pattern, text, re.IGNORECASE)
             for match in matches:
                 # Extract the captured group
-                captured_text = match.group(1) if match.groups() else match.group()
+                if match.groups():
+                    captured_text = match.group(1)
+                    start_pos = match.start(1)
+                    end_pos = match.end(1)
+                else:
+                    captured_text = match.group()
+                    start_pos = match.start()
+                    end_pos = match.end()
                 
                 detections.append({
                     'type': 'contextual_pii',
                     'text': captured_text,
-                    'start': match.start(),
-                    'end': match.end(),
+                    'start': start_pos,
+                    'end': end_pos,
                     'confidence': 0.9,
                     'method': 'context',
                     'pattern': pattern_name
@@ -244,29 +282,107 @@ class PIIDetector:
         return detections
     
     def _detect_client_names(self, text: str) -> List[Dict]:
-        """Detect potential client company names"""
+        """Detect potential client company names with improved accuracy"""
         detections = []
         
-        # Look for patterns that might indicate company names
-        lines = text.split('\n')
-        for line_num, line in enumerate(lines):
-            line = line.strip()
-            if len(line) > 3 and len(line) < 100:  # Reasonable company name length
-                # Check if line contains client indicators
-                if any(indicator in line.lower() for indicator in self.client_indicators):
-                    # Find the position in the original text
-                    start_pos = text.find(line)
-                    if start_pos != -1:
-                        detections.append({
-                            'type': 'client_name',
-                            'text': line,
-                            'start': start_pos,
-                            'end': start_pos + len(line),
-                            'confidence': 0.7,
-                            'method': 'client_detection'
-                        })
+        # Look for specific client reference patterns
+        client_patterns = [
+            r'\b(?:client|customer)\s+([A-Z][a-z]+\s+[A-Z][a-z]+)\s+(?:reported|said|told|mentioned)',
+            r'\b(?:from|at|of)\s+([A-Z][a-z]+\s+(?:Inc|Corp|LLC|Ltd|Company|Corporation))\b',
+            r'\b(?:client|customer)\s+([A-Z][a-z]+\s+[A-Z][a-z]+)\s+(?:information|data|details)',
+        ]
+        
+        for pattern in client_patterns:
+            matches = re.finditer(pattern, text, re.IGNORECASE)
+            for match in matches:
+                captured_text = match.group(1)
+                detections.append({
+                    'type': 'client_name',
+                    'text': captured_text,
+                    'start': match.start(1),
+                    'end': match.end(1),
+                    'confidence': 0.8,
+                    'method': 'client_pattern'
+                })
         
         return detections
+    
+    def _filter_false_positives(self, text: str, detections: List[Dict]) -> List[Dict]:
+        """Filter out false positive detections"""
+        filtered = []
+        
+        # Common false positive patterns
+        false_positive_patterns = [
+            r'\b(?:company|corporation|business|organization)\s+(?:reported|earned|gained|lost)',
+            r'\b(?:server|system|database|network)\s+(?:ip|address|configuration)',
+            r'\b(?:quarterly|annual|monthly)\s+(?:earnings|revenue|profit)',
+            r'\b(?:meeting|conference|event)\s+(?:scheduled|planned|organized)',
+            r'\b(?:software|application|program)\s+(?:version|update|patch)',
+            r'\b(?:data|information|report|analysis)\s+(?:shows|indicates|suggests)',
+            r'\b(?:system|server|database)\s+(?:performance|status|health)',
+        ]
+        
+        for detection in detections:
+            should_keep = True
+            
+            # Check if detection is in a false positive context
+            detection_text = detection['text']
+            start = max(0, detection['start'] - 100)
+            end = min(len(text), detection['end'] + 100)
+            context = text[start:end].lower()
+            
+            # Check against false positive patterns
+            for pattern in false_positive_patterns:
+                if re.search(pattern, context, re.IGNORECASE):
+                    should_keep = False
+                    break
+            
+            # Additional context checks
+            if detection['type'] in ['person', 'name', 'contextual_pii']:
+                # Skip if it's clearly a business/technical term (but not in personal context)
+                business_terms = ['company', 'corporation', 'business', 'server', 'system', 'database', 'network', 'software', 'application']
+                
+                # Skip department names and common business terms
+                department_names = ['it', 'hr', 'finance', 'marketing', 'sales', 'operations', 'legal', 'admin', 'support', 'development', 'engineering', 'quality', 'assurance', 'testing', 'devops', 'frontend', 'backend', 'ui', 'ux', 'design']
+                
+                detection_text_lower = detection['text'].lower()
+                # Check if the entire detection is just a department name
+                if detection_text_lower.strip() in department_names:
+                    should_keep = False
+                # Check if it contains department names (but allow full names that might contain these words)
+                elif any(f' {dept}' in f' {detection_text_lower}' or f'{dept} ' in f'{detection_text_lower} ' for dept in department_names):
+                    # Only filter if it's clearly a department reference, not a person's name
+                    if detection['text'].count(' ') == 0:  # Single word, likely department
+                        should_keep = False
+                    # Also filter phrases like "the IT", "the HR", etc.
+                    elif detection_text_lower.startswith('the ') and detection_text_lower[4:].strip() in department_names:
+                        should_keep = False
+                
+                # Check if it's in a business context (not personal)
+                business_context_indicators = ['company reported', 'corporation said', 'business earned', 'server performance', 'system status', 'database health', 'quarterly earnings', 'annual revenue']
+                personal_context_indicators = ['reported', 'said', 'told', 'mentioned', 'employee', 'contact', 'belongs to']
+                
+                # Only filter if it's in business context, not personal context
+                is_business_context = any(indicator in context for indicator in business_context_indicators)
+                is_personal_context = any(indicator in context for indicator in personal_context_indicators)
+                
+                # Don't filter if it's clearly a personal name in personal context
+                # But only if it hasn't already been filtered as a department name
+                if should_keep and detection['text'].count(' ') == 1:  # First Last name pattern
+                    if any(personal_word in context for personal_word in ['reported', 'said', 'told', 'mentioned', 'employee', 'contact']):
+                        should_keep = True
+                elif is_business_context and not is_personal_context:
+                    should_keep = False
+            
+            if detection['type'] == 'ip_address':
+                # Skip if it's a server IP
+                if any(server_word in context for server_word in ['server', 'database', 'system', 'network']):
+                    should_keep = False
+            
+            if should_keep:
+                filtered.append(detection)
+        
+        return filtered
     
     def _remove_duplicates(self, detections: List[Dict]) -> List[Dict]:
         """Remove duplicate detections based on position overlap"""

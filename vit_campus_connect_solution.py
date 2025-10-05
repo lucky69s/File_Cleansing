@@ -177,6 +177,22 @@ class VITFileCleansingSystem:
         with open(file_path, 'rb') as f:
             result['file_hash'] = hashlib.sha256(f.read()).hexdigest()
         
+        # Step 6: Create masked PDF if it's a PDF file with PII detected
+        if result['file_type'] == '.pdf' and result['pii_detections']:
+            try:
+                masked_pdf_path = f"masked_{filename}"
+                pdf_result = self.file_processor.create_masked_pdf(
+                    file_path, 
+                    result['pii_detections'], 
+                    masked_pdf_path,
+                    masking_method='black_rectangle'
+                )
+                if pdf_result.get('success'):
+                    result['masked_pdf_path'] = masked_pdf_path
+                    result['masked_items_count'] = len(result['pii_detections'])
+            except Exception as e:
+                st.warning(f"Could not create masked PDF: {str(e)}")
+        
         result['processing_time'] = time.time() - start_time
         
         return result
@@ -640,6 +656,14 @@ def display_processing_results(results, show_original_content, generate_audit_re
                 st.success("✅ No logos detected")
                 st.markdown('</div>', unsafe_allow_html=True)
             
+            # PDF Processing Results
+            if file_result.get('masked_pdf_path') and os.path.exists(file_result['masked_pdf_path']):
+                st.subheader("📄 PDF Processing Results")
+                st.markdown('<div class="success-message">', unsafe_allow_html=True)
+                st.success(f"✅ PDF successfully masked with {file_result.get('masked_items_count', 0)} PII items protected")
+                st.write("**Masked PDF:** Available for download")
+                st.markdown('</div>', unsafe_allow_html=True)
+            
             # Content display
             if show_original_content:
                 col4, col5 = st.columns(2)
@@ -674,6 +698,12 @@ def display_processing_results(results, show_original_content, generate_audit_re
                 with open(file_result['processed_image_path'], 'rb') as f:
                     processed_image_data = f.read()
                 download_options.append(("🖼️ Processed Image", "image/png", f"processed_{file_result['filename']}", processed_image_data))
+            
+            # Add masked PDF download if available
+            if file_result.get('masked_pdf_path') and os.path.exists(file_result['masked_pdf_path']):
+                with open(file_result['masked_pdf_path'], 'rb') as f:
+                    masked_pdf_data = f.read()
+                download_options.append(("📄 Masked PDF", "application/pdf", f"masked_{file_result['filename']}", masked_pdf_data))
             
             # Create columns dynamically
             num_cols = len(download_options)

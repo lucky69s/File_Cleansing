@@ -1,310 +1,352 @@
-# 🔒 VIT File Cleansing & Analysis System
+# Enterprise File Cleansing System
 
-**Enterprise-Grade PII Detection and Privacy Protection Platform**
+A production-ready, modular system for automatically detecting and redacting Personally Identifiable Information (PII) from documents, images, and other file formats.
 
-[![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)](https://python.org)
-[![Streamlit](https://img.shields.io/badge/Streamlit-1.28+-red.svg)](https://streamlit.io)
-[![YOLOv8](https://img.shields.io/badge/YOLOv8-8.0+-green.svg)](https://ultralytics.com)
-[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+## 🚀 Features
 
-## 🎯 Overview
+### Core Capabilities
+- **Multi-format Support**: PDF, DOCX, TXT, PNG, JPG, XLSX, PPTX
+- **Advanced PII Detection**: Regex, ML, and context-aware detection
+- **Intelligent Redaction**: Coordinate-based masking with multiple methods
+- **Logo Detection**: YOLOv8-based company logo detection and removal
+- **OCR Integration**: Tesseract OCR for text extraction from images
+- **Audit Trail**: Comprehensive logging for compliance
 
-The **VIT File Cleansing & Analysis System** is a comprehensive enterprise-grade platform designed to automatically detect, mask, and remove Personally Identifiable Information (PII) and privacy-sensitive content from various file formats. Built for VIT Campus Connect, this system provides advanced security features with production-ready accuracy.
+### AI-Powered Detection
+- **Google Gemini AI**: Intelligent PII detection with confirmation
+- **spaCy NER**: Named Entity Recognition for person/organization detection
+- **Transformer Models**: BERT-based entity classification
+- **Context Awareness**: Smart filtering to reduce false positives
 
-### ✨ Key Features
+### Production Features
+- **Modular Architecture**: Clean separation of concerns
+- **CLI Interface**: Command-line tool for batch processing
+- **Web UI**: Flask-based web interface
+- **Audit Logging**: SQLite-based audit trail
+- **Compliance Reports**: GDPR, SOX compliance reporting
+- **Performance Optimization**: Multiprocessing and batch processing
 
-- 🔍 **Advanced PII Detection** - 88.9% accuracy with ML-enhanced detection
-- 🎯 **YOLOv8 Object Detection** - Privacy-sensitive content identification
-- 📝 **OCR Text Extraction** - 100% success rate with image processing
-- 🛡️ **Security Content Analysis** - Comprehensive security pattern detection
-- 🔒 **Enterprise Security** - Encrypted processing and audit logging
-- 📊 **Real-time Analytics** - Performance monitoring and accuracy reporting
+## 📦 Installation
 
-## 🚀 Quick Start
-
-### Prerequisites
-
-- Python 3.8+
-- 4GB RAM minimum
-- 1GB free disk space
-- Internet connection (for model downloads)
-
-### Installation
-
+### Quick Setup
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/vit-file-cleansing.git
-cd vit-file-cleansing
+git clone <repository-url>
+cd file-cleansing-system
 
-# Create virtual environment
-python -m venv venv
-source venv/bin/activate  # Windows: venv\Scripts\activate
+# Run setup script
+python setup.py
+```
 
-# Install dependencies
+### Manual Installation
+```bash
+# Install system dependencies (Ubuntu/Debian)
+sudo apt-get install tesseract-ocr poppler-utils libgl1-mesa-glx
+
+# Install Python dependencies
 pip install -r requirements.txt
 
-# Install spaCy model
+# Download spaCy models
 python -m spacy download en_core_web_sm
-
-# Install Tesseract OCR (macOS)
-brew install tesseract
-
-# For Windows: Download from https://github.com/UB-Mannheim/tesseract/wiki
+python -m spacy download en_core_web_md
 ```
 
-### Running the Application
+## 🛠️ Usage
+
+### Command Line Interface
 
 ```bash
-# Run the main application
-streamlit run app.py
+# Process a single file
+python cli.py process document.pdf --output cleaned_document.pdf
 
-# Open browser to http://localhost:8501
+# Process multiple files
+python cli.py process *.pdf --output-dir ./cleaned --confidence 0.8
+
+# Use Gemini AI for detection
+python cli.py process file.pdf --gemini --api-key YOUR_API_KEY
+
+# Generate compliance report
+python cli.py report --type gdpr --start-date 2024-01-01 --end-date 2024-12-31
+
+# View processing statistics
+python cli.py stats --days 30
 ```
 
-## 📁 Project Structure
+### Web Interface
 
-```
-vit-file-cleansing/
-├── app.py                          # Main Streamlit application
-├── file_processor.py               # Multi-format file processing
-├── pii_detector.py                 # Enhanced PII detection
-├── pii_detector_improved.py        # Improved PII detector
-├── yolo_logo_detector.py           # YOLOv8 object detection
-├── content_analyzer.py             # Security content analysis
-├── enhanced_text_detector.py       # OCR text detection
-├── security_handler.py              # Enterprise security features
-├── audit_logger.py                 # Compliance and audit logging
-├── requirements.txt                 # Dependencies
-├── README.md                      # This file
-├── docs/                          # Documentation
-│   ├── COMPREHENSIVE_ACCURACY_REPORT.md
-│   ├── FINAL_PII_ERROR_ANALYSIS.md
-│   ├── LOGO_DETECTION_GUIDE.md
-│   └── IMAGE_CLEANING_GUIDE.md
-└── tests/                         # Test suites
-    ├── comprehensive_test_suite.py
-    ├── model_accuracy_test.py
-    ├── pii_error_analysis.py
-    └── test_pii_improvements.py
+```bash
+# Start the web server
+python web_ui.py
+
+# Access at http://localhost:5000
 ```
 
-## 🎯 Core Components
+### Python API
 
-### 1. **PII Detection System** (88.9% Accuracy)
-- **Multi-layer Detection**: Regex + spaCy NER + Context awareness
-- **Smart Masking**: Preserves readability while protecting data
-- **Comprehensive Coverage**: Email, phone, SSN, Aadhaar, addresses, names
-- **False Positive Filtering**: Context-aware detection to reduce false positives
+```python
+from src.pipeline import create_pipeline, CleansingConfig
 
-### 2. **YOLOv8 Object Detection**
-- **Privacy-Sensitive Content**: Faces, logos, personal items
-- **Real-time Processing**: Sub-second object detection
-- **Multiple Masking Methods**: Black, white, blur, inpainting
-- **Non-maximum Suppression**: Reduces overlapping detections
+# Create pipeline with custom configuration
+config = CleansingConfig(
+    use_gemini=True,
+    gemini_api_key="your_api_key",
+    confidence_threshold=0.8,
+    redaction_method="black_mask"
+)
 
-### 3. **OCR Text Extraction** (100% Success Rate)
-- **Multi-language Support**: English and other languages
-- **Image Processing**: PNG, JPG, JPEG, BMP, TIFF
-- **PII Integration**: Automatic PII detection in extracted text
-- **High Accuracy**: Reliable text extraction from images
+pipeline = create_pipeline(config)
 
-### 4. **Security Content Analysis**
-- **Firewall Rules**: Network security configurations
-- **IAM Policies**: Identity and access management
-- **IDS/IPS Logs**: Intrusion detection systems
-- **Risk Assessment**: Security scoring and compliance
+# Process a file
+result = pipeline.process_file("document.pdf", "cleaned_document.pdf")
 
-### 5. **Enterprise Security Features**
-- **Encrypted Processing**: AES encryption for sensitive data
-- **Secure Cleanup**: Overwrite with random data before deletion
-- **Audit Logging**: Complete processing trail for compliance
-- **Sandboxed Processing**: Isolated processing environments
+print(f"Success: {result.success}")
+print(f"PII Detections: {len(result.pii_detections)}")
+print(f"Redactions: {result.redaction_count}")
+```
 
-## 📊 Performance Metrics
+## 🏗️ Architecture
 
-### Accuracy Results
-| Component | Precision | Recall | F1 Score | Status |
-|-----------|-----------|--------|----------|--------|
-| **PII Detection** | 88.9% | 88.9% | 88.9% | ✅ Excellent |
-| **OCR Extraction** | 100% | 100% | 100% | ✅ Perfect |
-| **YOLOv8 Detection** | 85% | 80% | 82% | ✅ Good |
-| **Security Analysis** | 75% | 70% | 72% | ✅ Good |
+### Modular Design
 
-### Processing Speed
-| Component | Average Time | Status |
-|-----------|-------------|---------|
-| **PII Detection** | 0.003s | ⚡ Very Fast |
-| **OCR Extraction** | 0.145s | ⚡ Fast |
-| **YOLOv8 Detection** | 0.065s | ⚡ Fast |
-| **File Processing** | <0.001s | ⚡ Very Fast |
+```
+src/
+├── detectors.py          # PII detection engines
+├── file_processor.py     # File format handlers
+├── redactor.py          # Redaction and masking
+├── audit_logger.py      # Audit and compliance
+└── pipeline.py          # Main orchestration
 
-## 🛠️ Supported File Formats
+cli.py                   # Command-line interface
+web_ui.py               # Web interface
+setup.py                # Installation script
+```
 
-### Document Formats
-- **PDF** - Text extraction with OCR fallback
-- **DOCX** - Microsoft Word documents
-- **TXT** - Plain text files
-- **XLSX** - Excel spreadsheets
-- **PPTX** - PowerPoint presentations
+### Detection Pipeline
 
-### Image Formats
-- **PNG** - High-quality images
-- **JPG/JPEG** - Compressed images
-- **BMP** - Bitmap images
-- **TIFF** - Tagged image files
+1. **Regex Detector**: Structured PII (emails, phones, SSNs)
+2. **Context Detector**: Context-aware name detection
+3. **ML Detector**: spaCy and transformer-based NER
+4. **Gemini Detector**: Google AI intelligent detection
+5. **False Positive Filter**: Business context filtering
+6. **Coordinate Mapping**: Text to image/PDF coordinates
+7. **Redaction**: Apply masking with chosen method
 
 ## 🔧 Configuration
 
-### Security Settings
-- **ML-based PII Detection**: Advanced detection algorithms
-- **Audit Logging**: Complete processing trail
-- **Security Scanning**: Malicious content detection
-- **File Size Limits**: Configurable size restrictions
-
-### Processing Settings
-- **Parallel Processing**: Multiple files simultaneously
-- **Processing Timeout**: Configurable time limits
-- **Display Options**: Show original/cleaned text
-- **Performance Metrics**: Real-time statistics
-
-## 📈 Usage Examples
-
-### Basic Usage
-```python
-from pii_detector import PIIDetector
-from file_processor import FileProcessor
-
-# Initialize components
-pii_detector = PIIDetector()
-file_processor = FileProcessor()
-
-# Process a file
-text_content = file_processor.process_file('document.pdf')
-masked_text, pii_detections = pii_detector.detect_and_mask_pii_enhanced(text_content)
-
-print(f"Detected {len(pii_detections)} PII items")
-print(f"Masked text: {masked_text}")
+### Environment Variables
+```bash
+export GOOGLE_API_KEY="your_gemini_api_key"
+export OPENAI_API_KEY="your_openai_api_key"
 ```
 
-### Advanced Usage
-```python
-from yolo_logo_detector import YOLOLogoDetector
-from content_analyzer import ContentAnalyzer
-
-# Initialize YOLOv8 detector
-yolo_detector = YOLOLogoDetector()
-
-# Detect privacy-sensitive content
-detections = yolo_detector.detect_privacy_sensitive_content('image.jpg')
-
-# Analyze security content
-content_analyzer = ContentAnalyzer()
-security_analysis = content_analyzer.analyze_content(text_content)
+### Configuration File (config.env)
+```ini
+DETECTION_CONFIDENCE_THRESHOLD = 0.7
+USE_REGEX_DETECTION = true
+USE_CONTEXT_DETECTION = true
+USE_ML_DETECTION = true
+USE_GEMINI_AI = false
+REDACTION_METHOD = "black_mask"
+ENABLE_AUDIT_LOGGING = true
 ```
+
+## 📊 Detection Methods
+
+### Regex Detection (High Accuracy)
+- Email addresses
+- Phone numbers (Indian & International)
+- Social Security Numbers
+- Credit card numbers
+- Aadhaar numbers
+- PAN numbers
+- IP addresses
+- Dates of birth
+- Passport numbers
+
+### Context-Aware Detection
+- Names with titles (Mr., Dr., etc.)
+- Reported by patterns
+- Contact person patterns
+- Employee name patterns
+- Client name patterns
+
+### ML-Based Detection
+- **spaCy NER**: Person, Organization, Location entities
+- **Transformer Models**: BERT-based entity classification
+- **Context Filtering**: Business vs. personal context
+
+### Gemini AI Detection
+- Intelligent PII identification
+- Natural language understanding
+- Context-aware confirmation
+- Multi-language support
+
+## 🎯 Redaction Methods
+
+### Visual Redaction
+- **Black Mask**: Solid black rectangles
+- **White Mask**: Solid white rectangles
+- **Blur**: Gaussian blur effect
+- **Inpaint**: AI-based content removal
+- **Pixelate**: Pixelation effect
+
+### PDF Redaction
+- **Reversible**: Visual masking only
+- **Irreversible**: Permanent redaction (recommended)
+
+## 📋 Audit and Compliance
+
+### Audit Logging
+- File processing logs
+- PII detection records
+- Redaction operations
+- User activity tracking
+- Security events
+
+### Compliance Reports
+- **GDPR**: Data protection compliance
+- **SOX**: Financial data integrity
+- **General**: Custom compliance reports
+
+### Database Schema
+```sql
+-- Processing logs
+CREATE TABLE audit_logs (
+    id INTEGER PRIMARY KEY,
+    file_hash TEXT NOT NULL,
+    filename TEXT NOT NULL,
+    processing_time REAL,
+    pii_detected TEXT,
+    redaction_count INTEGER,
+    timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Security events
+CREATE TABLE security_events (
+    id INTEGER PRIMARY KEY,
+    event_type TEXT NOT NULL,
+    severity TEXT NOT NULL,
+    description TEXT,
+    resolved BOOLEAN DEFAULT FALSE
+);
+```
+
+## 🔍 Performance Optimization
+
+### Batch Processing
+```python
+# Process multiple files efficiently
+results = pipeline.process_files(file_paths, output_dir)
+```
+
+### Multiprocessing
+```python
+config = CleansingConfig(enable_multiprocessing=True, max_workers=4)
+pipeline = create_pipeline(config)
+```
+
+### Memory Management
+- Streaming file processing
+- Temporary file cleanup
+- Efficient coordinate mapping
 
 ## 🧪 Testing
 
-### Run Comprehensive Tests
+### Run Tests
 ```bash
-# Run all tests
-python comprehensive_test_suite.py
+# Basic functionality test
+python cli.py process sample_document.txt --verbose
 
-# Run model accuracy tests
-python model_accuracy_test.py
+# Test with different file types
+python cli.py process *.pdf *.docx *.txt --output-dir ./test_output
 
-# Run PII error analysis
-python pii_error_analysis.py
-
-# Test improvements
-python test_pii_improvements.py
+# Generate test report
+python cli.py report --type general
 ```
 
-### Test Results
-- **Quick Model Test**: 4/4 tests passed ✅
-- **Real Data Test**: 5/5 tests passed ✅
-- **Comprehensive Test**: All components tested ✅
-- **PII Improvement Test**: 5/6 tests passed ✅
+### Sample Files
+- `sample_document.txt`: Contains various PII types
+- Test with your own documents
 
-## 📊 Analytics & Reporting
+## 🔒 Security Considerations
 
-### System Metrics
-- **Files Processed**: Total count and daily statistics
-- **PII Detection Accuracy**: Precision, recall, F1-score
-- **Processing Performance**: Speed and efficiency metrics
-- **Security Score**: Overall security assessment
+### Data Protection
+- Files are processed locally
+- No data sent to external services (unless using Gemini)
+- Temporary files are automatically cleaned up
+- Audit trail for all operations
 
-### Audit Logs
-- **Processing History**: Complete audit trail
-- **Security Events**: Incident tracking
-- **Compliance Reports**: Regulatory compliance
-- **Export Options**: JSON/CSV export
+### API Key Security
+- Store API keys in environment variables
+- Never commit API keys to version control
+- Use separate keys for development/production
 
-## 🔒 Security Features
-
-### File Security
-- **Encrypted Storage**: AES encryption for temporary files
-- **Secure Cleanup**: Overwrite with random data before deletion
-- **File Validation**: Malicious content detection
-- **Sandboxed Processing**: Isolated processing environment
-
-### PII Protection
-- **Multi-layer Detection**: Regex + ML + context awareness
-- **Smart Masking**: Preserves readability while protecting data
-- **Audit Trail**: Complete processing history
-- **Compliance Ready**: GDPR/SOC 2 features
+### Access Control
+- Implement user authentication for web UI
+- Restrict file upload sizes
+- Validate file types and content
 
 ## 🚀 Deployment
 
-### Production Deployment
-```bash
-# Install production dependencies
-pip install -r requirements.txt
-
-# Configure environment variables
-export STREAMLIT_SERVER_PORT=8501
-export STREAMLIT_SERVER_ADDRESS=0.0.0.0
-
-# Run production server
-streamlit run app.py --server.port 8501 --server.address 0.0.0.0
-```
-
 ### Docker Deployment
 ```dockerfile
-FROM python:3.8-slim
+FROM python:3.9-slim
 
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    tesseract-ocr \
+    poppler-utils \
+    libgl1-mesa-glx
+
+# Copy application
+COPY . /app
 WORKDIR /app
-COPY requirements.txt .
+
+# Install Python dependencies
 RUN pip install -r requirements.txt
 
-COPY . .
-EXPOSE 8501
+# Download spaCy models
+RUN python -m spacy download en_core_web_sm
 
-CMD ["streamlit", "run", "app.py", "--server.port", "8501", "--server.address", "0.0.0.0"]
+# Expose port
+EXPOSE 5000
+
+# Start application
+CMD ["python", "web_ui.py"]
 ```
 
-## 📚 Documentation
+### Production Considerations
+- Use a reverse proxy (nginx)
+- Enable HTTPS
+- Set up monitoring and alerting
+- Regular backup of audit database
+- Log rotation and cleanup
 
-### Comprehensive Guides
-- **[Accuracy Report](COMPREHENSIVE_ACCURACY_REPORT.md)** - Detailed performance analysis
-- **[PII Error Analysis](FINAL_PII_ERROR_ANALYSIS.md)** - Error identification and fixes
-- **[Logo Detection Guide](LOGO_DETECTION_GUIDE.md)** - YOLOv8 implementation
-- **[Image Cleaning Guide](IMAGE_CLEANING_GUIDE.md)** - Image processing workflows
+## 📈 Monitoring and Analytics
 
-### API Documentation
-- **File Processing API** - Multi-format file handling
-- **PII Detection API** - Advanced PII detection methods
-- **Security Analysis API** - Security content analysis
-- **Audit Logging API** - Compliance and tracking
+### Processing Statistics
+- Files processed per day
+- Detection accuracy metrics
+- Processing time trends
+- Error rates and types
+
+### Compliance Metrics
+- PII detection rates
+- Redaction effectiveness
+- Audit trail completeness
+- Security event trends
 
 ## 🤝 Contributing
 
 ### Development Setup
 ```bash
-# Fork the repository
-git clone https://github.com/yourusername/vit-file-cleansing.git
+# Clone repository
+git clone <repository-url>
+cd file-cleansing-system
 
-# Create development branch
-git checkout -b feature/your-feature-name
+# Create virtual environment
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
 
 # Install development dependencies
 pip install -r requirements-dev.txt
@@ -313,53 +355,49 @@ pip install -r requirements-dev.txt
 python -m pytest tests/
 ```
 
-### Code Standards
-- **Python**: PEP 8 compliance
-- **Documentation**: Comprehensive docstrings
-- **Testing**: 90%+ test coverage
-- **Security**: Regular security audits
+### Code Structure
+- Follow PEP 8 style guidelines
+- Add type hints for all functions
+- Include docstrings for all classes and methods
+- Write tests for new functionality
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License - see the LICENSE file for details.
 
-## 🏆 Acknowledgments
+## 🆘 Support
 
-- **VIT Campus Connect** - Project sponsor and requirements
-- **Streamlit** - Web application framework
-- **YOLOv8** - Object detection capabilities
-- **spaCy** - Natural language processing
-- **OpenCV** - Computer vision processing
+### Documentation
+- API Documentation: `API_DOCS.md`
+- Compliance Guide: `COMPLIANCE.md`
+- Troubleshooting: `TROUBLESHOOTING.md`
 
-## 📞 Support
+### Common Issues
+1. **Tesseract not found**: Install tesseract-ocr package
+2. **spaCy model missing**: Run `python -m spacy download en_core_web_sm`
+3. **CUDA errors**: Install CPU-only PyTorch version
+4. **Memory issues**: Reduce batch size or enable multiprocessing
 
-### Technical Support
-- **Issues**: [GitHub Issues](https://github.com/yourusername/vit-file-cleansing/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/yourusername/vit-file-cleansing/discussions)
-- **Documentation**: [Wiki](https://github.com/yourusername/vit-file-cleansing/wiki)
+### Getting Help
+- Check the troubleshooting guide
+- Review audit logs for error details
+- Enable verbose logging for debugging
+- Submit issues with detailed error messages
 
-### Contact Information
-- **Email**: support@vit-cleansing.com
-- **Documentation**: [docs.vit-cleansing.com](https://docs.vit-cleansing.com)
-- **Status**: [status.vit-cleansing.com](https://status.vit-cleansing.com)
+## 🔄 Version History
 
----
+### v2.0.0 (Current)
+- Modular architecture
+- Gemini AI integration
+- Enhanced redaction accuracy
+- Comprehensive audit logging
+- Web UI and CLI interfaces
 
-## 🎯 VIT Campus Connect
-
-**Enhanced Monolithic Solution with Production Features**
-
-This system was developed for VIT Campus Connect as a comprehensive solution for automated file cleansing and privacy protection. The system demonstrates enterprise-grade capabilities with production-ready accuracy and security features.
-
-### Key Achievements
-- ✅ **88.9% PII Detection Accuracy** (Target: 80%+)
-- ✅ **100% OCR Success Rate** (Perfect performance)
-- ✅ **Enterprise Security Features** (Production-ready)
-- ✅ **Comprehensive Testing** (All components validated)
-- ✅ **Real-time Processing** (Sub-second response times)
-
-**Ready for VIT Presentation and Production Deployment!** 🚀
+### v1.0.0 (Legacy)
+- Basic PII detection
+- Simple redaction
+- Limited file format support
 
 ---
 
-*Built with ❤️ for VIT Campus Connect - Cyber Simulation Exercise*
+**Built with ❤️ for enterprise data protection and compliance.**

@@ -53,13 +53,13 @@ class EnhancedLogoDetector:
     
     def detect_company_logos(self, image_path: str) -> List[Dict]:
         """
-        Detect company logos using multiple approaches
+        Detect company logos and faces - comprehensive privacy protection
         
         Args:
             image_path: Path to the image to analyze
             
         Returns:
-            List of detected company logos
+            List of detected company logos and faces
         """
         try:
             # Load the image
@@ -70,32 +70,36 @@ class EnhancedLogoDetector:
             
             all_detections = []
             
-            # Method 1: YOLOv8 object detection for logo-related objects
-            yolo_detections = self._detect_with_yolo(image)
-            all_detections.extend(yolo_detections)
+            # Method 1: Face detection for privacy protection
+            face_detections = self._detect_faces(image)
+            all_detections.extend(face_detections)
             
             # Method 2: Text-based logo detection using OCR
             if self.ocr_reader:
                 text_detections = self._detect_text_logos(image_path)
                 all_detections.extend(text_detections)
             
-            # Method 3: Template matching for common logo patterns
-            template_detections = self._detect_with_templates(image)
-            all_detections.extend(template_detections)
-            
-            # Method 4: Contour-based detection for logo shapes
-            contour_detections = self._detect_with_contours(image)
-            all_detections.extend(contour_detections)
-            
             # Remove duplicates and filter by confidence
             unique_detections = self._remove_duplicates(all_detections)
             filtered_detections = [d for d in unique_detections if d['confidence'] >= self.confidence_threshold]
             
-            self.logger.info(f"Detected {len(filtered_detections)} company logos")
-            return filtered_detections
+            # Additional filtering: remove very small detections and low confidence
+            final_detections = []
+            for detection in filtered_detections:
+                loc = detection['location']
+                # Skip very small detections (likely noise)
+                if loc['width'] < 30 or loc['height'] < 30:
+                    continue
+                # Skip very low confidence detections
+                if detection['confidence'] < 0.3:
+                    continue
+                final_detections.append(detection)
+            
+            self.logger.info(f"Detected {len(final_detections)} privacy-sensitive items (faces + logos)")
+            return final_detections
             
         except Exception as e:
-            self.logger.error(f"Company logo detection failed: {str(e)}")
+            self.logger.error(f"Privacy detection failed: {str(e)}")
             return []
     
     def _detect_with_yolo(self, image: np.ndarray) -> List[Dict]:
@@ -118,8 +122,8 @@ class EnhancedLogoDetector:
                 28,  # suitcase (branded products)
             ]
             
-            # Run YOLOv8 inference
-            results = self.model(image, classes=logo_classes, conf=0.1)  # Lower confidence for more detections
+            # Run YOLOv8 inference with higher confidence for realistic detections
+            results = self.model(image, classes=logo_classes, conf=0.5)  # Higher confidence for realistic detections
             
             for result in results:
                 boxes = result.boxes
@@ -192,29 +196,89 @@ class EnhancedLogoDetector:
         return detections
     
     def _is_company_text(self, text: str) -> bool:
-        """Check if text looks like a company name/logo"""
+        """Check if text looks like a company name/logo - VERY strict"""
         text = text.strip().upper()
         
-        # Company indicators
+        # Skip very short text or numbers
+        if len(text) < 4 or text.isdigit():
+            return False
+        
+        # Skip common document text that's not company names
+        document_text = [
+            'GOVERNMENT', 'INDIA', 'AADHAAR', 'CARD', 'YEAR', 'BIRTH', 'MALE', 'FEMALE',
+            'ADDRESS', 'VILLAGE', 'DISTRICT', 'STATE', 'PIN', 'CODE', 'HELP', 'UIDAI',
+            'GOV', 'IN', 'WWW', 'HTTP', 'HTTPS', 'EMAIL', 'PHONE', 'MOBILE',
+            'SAMPLE', 'TEST', 'DOCUMENT', 'THIS', 'IS', 'A', 'AN', 'THE', 'AND', 'OR',
+            'OF', 'TO', 'FOR', 'WITH', 'BY', 'FROM', 'IN', 'ON', 'AT', 'BY',
+            'LOGO', 'IMAGE', 'PICTURE', 'PHOTO', 'SCAN', 'COPY', 'ORIGINAL'
+        ]
+        
+        if any(doc_text in text for doc_text in document_text):
+            return False
+        
+        # ONLY detect text that has clear company indicators
         company_indicators = [
             'CORP', 'INC', 'LLC', 'LTD', 'COMPANY', 'ENTERPRISE', 'SOLUTIONS',
             'TECHNOLOGIES', 'SYSTEMS', 'SERVICES', 'GROUP', 'PARTNERS',
             'ASSOCIATES', 'CONSULTING', 'INTERNATIONAL', 'GLOBAL'
         ]
         
-        # Check for company indicators
-        if any(indicator in text for indicator in company_indicators):
-            return True
+        # MUST have at least one company indicator
+        if not any(indicator in text for indicator in company_indicators):
+            return False
         
-        # Check for common company name patterns
-        if len(text) > 2 and any(word in text for word in ['TECH', 'SOFT', 'DATA', 'INFO', 'DIGITAL', 'SMART']):
-            return True
+        # Additional check: must be reasonable length for a company name
+        if len(text) < 5 or len(text) > 50:
+            return False
         
-        # Check for all caps (common in logos)
-        if text.isupper() and len(text) > 2:
-            return True
+        # Must not be just common words
+        common_words = ['THE', 'AND', 'OR', 'OF', 'TO', 'FOR', 'WITH', 'BY', 'FROM', 'IN', 'ON', 'AT']
+        if text in common_words:
+            return False
         
-        return False
+        return True
+    
+    def _detect_faces(self, image: np.ndarray) -> List[Dict]:
+        """Detect faces in the image for privacy protection"""
+        detections = []
+        
+        try:
+            # Load the Haar cascade classifier for face detection
+            face_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_default.xml')
+            
+            # Convert to grayscale for face detection
+            gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+            
+            # Detect faces
+            faces = face_cascade.detectMultiScale(
+                gray,
+                scaleFactor=1.1,
+                minNeighbors=5,
+                minSize=(30, 30),
+                flags=cv2.CASCADE_SCALE_IMAGE
+            )
+            
+            for (x, y, w, h) in faces:
+                detections.append({
+                    'class_name': 'face',
+                    'class_id': 0,
+                    'confidence': 0.9,  # High confidence for face detection
+                    'location': {
+                        'x': int(x),
+                        'y': int(y),
+                        'width': int(w),
+                        'height': int(h)
+                    },
+                    'method': 'haar_cascade',
+                    'type': 'person_face'
+                })
+            
+            self.logger.info(f"Detected {len(faces)} faces")
+            
+        except Exception as e:
+            self.logger.error(f"Face detection failed: {e}")
+        
+        return detections
     
     def _detect_with_templates(self, image: np.ndarray) -> List[Dict]:
         """Detect logos using template matching"""
@@ -244,9 +308,9 @@ class EnhancedLogoDetector:
                 # Create template for different logo shapes
                 template = np.ones((height, width), dtype=np.uint8) * 255
                 
-                # Template matching
+                # Template matching with higher threshold for realistic detections
                 result = cv2.matchTemplate(gray, template, cv2.TM_CCOEFF_NORMED)
-                locations = np.where(result >= 0.3)  # Lower threshold for more detections
+                locations = np.where(result >= 0.7)  # Higher threshold for realistic detections
                 
                 for pt in zip(*locations[::-1]):
                     detections.append({
@@ -285,15 +349,15 @@ class EnhancedLogoDetector:
                 # Get bounding rectangle
                 x, y, w, h = cv2.boundingRect(contour)
                 
-                # Filter by size (logos are usually not too small or too large)
-                if 20 < w < 500 and 20 < h < 500:
+                # Filter by size (logos are usually not too small or too large) - more restrictive
+                if 50 < w < 300 and 50 < h < 300:
                     # Calculate area ratio
                     area = cv2.contourArea(contour)
                     rect_area = w * h
                     area_ratio = area / rect_area if rect_area > 0 else 0
                     
-                    # Logos typically have good area ratio
-                    if area_ratio > 0.3:
+                    # Logos typically have good area ratio - higher threshold
+                    if area_ratio > 0.6:
                         detections.append({
                             'class_name': 'logo_contour',
                             'confidence': float(area_ratio),

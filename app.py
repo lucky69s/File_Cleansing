@@ -3,12 +3,108 @@ import os
 import tempfile
 import json
 import time
-from file_processor import FileProcessor
-from pii_detector import PIIDetector
-from content_analyzer import ContentAnalyzer
+import warnings
+warnings.filterwarnings("ignore")
+
+# Core imports - use modular system
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'src'))
+
+from src.pipeline import FileCleansingPipeline, CleansingConfig, create_pipeline
+from src.detectors import OCRDetector, GeminiDetector
+
+# Enhanced imports with error handling
+try:
 from yolo_logo_detector import YOLOLogoDetector
+    YOLO_AVAILABLE = True
+except ImportError:
+    YOLO_AVAILABLE = False
+    print("⚠️ YOLO detector not available")
+
+try:
 from enhanced_logo_detector import EnhancedLogoDetector
+    ENHANCED_LOGO_AVAILABLE = True
+except ImportError:
+    ENHANCED_LOGO_AVAILABLE = False
+    print("⚠️ Enhanced logo detector not available")
+
+try:
 from enhanced_text_detector import EnhancedTextDetector
+    ENHANCED_TEXT_AVAILABLE = True
+except ImportError:
+    ENHANCED_TEXT_AVAILABLE = False
+    print("⚠️ Enhanced text detector not available")
+
+# LLM imports
+try:
+    import openai
+    OPENAI_AVAILABLE = True
+except ImportError:
+    OPENAI_AVAILABLE = False
+    print("⚠️ OpenAI not available")
+
+try:
+    from transformers import pipeline, AutoTokenizer, AutoModelForTokenClassification
+    import torch
+    TRANSFORMERS_AVAILABLE = True
+except ImportError:
+    TRANSFORMERS_AVAILABLE = False
+    print("⚠️ Transformers not available")
+
+# Enhanced LLM detector
+try:
+    from llm_enhanced_pii_detector import LLMEnhancedPIIDetector
+    LLM_DETECTOR_AVAILABLE = True
+except ImportError:
+    LLM_DETECTOR_AVAILABLE = False
+    print("⚠️ LLM Enhanced PII Detector not available")
+
+# LLM Content Analyzer
+try:
+    from llm_content_analyzer import LLMContentAnalyzer
+    LLM_ANALYZER_AVAILABLE = True
+except ImportError:
+    LLM_ANALYZER_AVAILABLE = False
+    print("⚠️ LLM Content Analyzer not available")
+
+# Free LLM alternatives (no API keys required)
+try:
+    from free_llm_detector import FreeLLMPIIDetector
+    FREE_LLM_DETECTOR_AVAILABLE = True
+except ImportError:
+    FREE_LLM_DETECTOR_AVAILABLE = False
+    print("⚠️ Free LLM Detector not available")
+
+try:
+    from free_content_analyzer import FreeContentAnalyzer
+    FREE_ANALYZER_AVAILABLE = True
+except ImportError:
+    FREE_ANALYZER_AVAILABLE = False
+    print("⚠️ Free Content Analyzer not available")
+
+# Google AI integration
+try:
+    from google_ai_detector import GoogleAIDetector
+    GOOGLE_AI_AVAILABLE = True
+except ImportError:
+    GOOGLE_AI_AVAILABLE = False
+    print("⚠️ Google AI Detector not available")
+
+# PDF Logo Masking integration
+try:
+    from pdf_logo_masker import PDFLogoMasker
+    PDF_LOGO_MASKER_AVAILABLE = True
+except ImportError:
+    PDF_LOGO_MASKER_AVAILABLE = False
+    print("⚠️ PDF Logo Masker not available")
+
+# PowerPoint Logo Masking integration
+try:
+    from powerpoint_logo_masker import PowerPointLogoMasker
+    POWERPOINT_LOGO_MASKER_AVAILABLE = True
+except ImportError:
+    POWERPOINT_LOGO_MASKER_AVAILABLE = False
+    print("⚠️ PowerPoint Logo Masker not available")
 
 def main():
     st.set_page_config(
@@ -236,15 +332,112 @@ def main():
     </div>
     """, unsafe_allow_html=True)
     
-    # Initialize components in session state
-    if 'file_processor' not in st.session_state:
-        st.session_state.file_processor = FileProcessor()
-    if 'pii_detector' not in st.session_state:
-        st.session_state.pii_detector = PIIDetector()
-    if 'content_analyzer' not in st.session_state:
-        st.session_state.content_analyzer = ContentAnalyzer()
-    if 'enhanced_logo_detector' not in st.session_state:
+    # Initialize modular pipeline in session state
+    if 'pipeline' not in st.session_state:
+        try:
+            config = CleansingConfig(
+                use_regex=True,
+                use_context=True,
+                use_ml=True,
+                use_ocr=True,
+                use_gemini=False,  # Will be enabled if API key provided
+                confidence_threshold=0.7,
+                enable_audit_logging=True
+            )
+            st.session_state.pipeline = create_pipeline(config)
+            st.success("✅ Modular pipeline initialized")
+        except Exception as e:
+            st.error(f"❌ Pipeline initialization failed: {e}")
+            st.session_state.pipeline = None
+    
+    # Initialize enhanced detectors with error handling
+    if 'enhanced_logo_detector' not in st.session_state and ENHANCED_LOGO_AVAILABLE:
+        try:
         st.session_state.enhanced_logo_detector = EnhancedLogoDetector(confidence_threshold=0.5)
+        except Exception as e:
+            st.warning(f"Enhanced logo detector failed to initialize: {e}")
+            # Note: Cannot modify global variable here, just skip initialization
+    
+    # Initialize LLM-enhanced PII detector
+    if 'llm_pii_detector' not in st.session_state and LLM_DETECTOR_AVAILABLE:
+        try:
+            # Get OpenAI API key from environment or user input
+            openai_api_key = os.getenv('OPENAI_API_KEY')
+            if not openai_api_key:
+                openai_api_key = st.secrets.get('OPENAI_API_KEY', '')
+            
+            st.session_state.llm_pii_detector = LLMEnhancedPIIDetector(
+                openai_api_key=openai_api_key,
+                model_name="gpt-3.5-turbo"
+            )
+        except Exception as e:
+            st.warning(f"LLM PII detector failed to initialize: {e}")
+            # Note: Cannot modify global variable here, just skip initialization
+    
+    # Initialize LLM content analyzer
+    if 'llm_content_analyzer' not in st.session_state and LLM_ANALYZER_AVAILABLE:
+        try:
+            # Get OpenAI API key from environment or user input
+            openai_api_key = os.getenv('OPENAI_API_KEY')
+            if not openai_api_key:
+                openai_api_key = st.secrets.get('OPENAI_API_KEY', '')
+            
+            st.session_state.llm_content_analyzer = LLMContentAnalyzer(
+                openai_api_key=openai_api_key,
+                model_name="gpt-3.5-turbo"
+            )
+        except Exception as e:
+            st.warning(f"LLM content analyzer failed to initialize: {e}")
+            # Note: Cannot modify global variable here, just skip initialization
+    
+    # Initialize FREE LLM alternatives (no API keys required)
+    if 'free_llm_detector' not in st.session_state and FREE_LLM_DETECTOR_AVAILABLE:
+        try:
+            st.session_state.free_llm_detector = FreeLLMPIIDetector()
+            st.success("✅ Free LLM PII Detector initialized (no API key required)")
+        except Exception as e:
+            st.warning(f"Free LLM detector failed to initialize: {e}")
+            # Note: Cannot modify global variable here, just skip initialization
+    
+    if 'free_content_analyzer' not in st.session_state and FREE_ANALYZER_AVAILABLE:
+        try:
+            st.session_state.free_content_analyzer = FreeContentAnalyzer()
+            st.success("✅ Free Content Analyzer initialized (no API key required)")
+        except Exception as e:
+            st.warning(f"Free content analyzer failed to initialize: {e}")
+            # Note: Cannot modify global variable here, just skip initialization
+    
+    # Initialize Google AI detector
+    if 'google_ai_detector' not in st.session_state and GOOGLE_AI_AVAILABLE:
+        try:
+            # Get Google API key from environment or user input
+            google_api_key = os.getenv('GOOGLE_API_KEY')
+            if not google_api_key:
+                google_api_key = st.secrets.get('GOOGLE_API_KEY', 'AIzaSyA-bfeTNr1KmfiBSOGxLCIimt36Of_Q8B0')
+            
+            st.session_state.google_ai_detector = GoogleAIDetector(api_key=google_api_key)
+            st.success("✅ Google AI Detector initialized (Gemini Pro)")
+        except Exception as e:
+            st.warning(f"Google AI detector failed to initialize: {e}")
+            # Note: Cannot modify global variable here, just skip initialization
+    
+    # Initialize PDF Logo Masker
+    if 'pdf_logo_masker' not in st.session_state and PDF_LOGO_MASKER_AVAILABLE:
+        try:
+            st.session_state.pdf_logo_masker = PDFLogoMasker(confidence_threshold=0.6)
+            st.success("✅ PDF Logo Masker initialized")
+        except Exception as e:
+            st.warning(f"PDF Logo Masker failed to initialize: {e}")
+            # Note: Cannot modify global variable here, just skip initialization
+    
+    # Initialize PowerPoint Logo Masker
+    if 'powerpoint_logo_masker' not in st.session_state and POWERPOINT_LOGO_MASKER_AVAILABLE:
+        try:
+            st.session_state.powerpoint_logo_masker = PowerPointLogoMasker(confidence_threshold=0.6)
+            st.success("✅ PowerPoint Logo Masker initialized")
+        except Exception as e:
+            st.warning(f"PowerPoint Logo Masker failed to initialize: {e}")
+            # Note: Cannot modify global variable here, just skip initialization
     
     # Get components from session state
     file_processor = st.session_state.file_processor
@@ -275,6 +468,87 @@ def main():
         value=0.5,
             step=0.1
         )
+        
+        # LLM Configuration
+        st.markdown("### 🤖 LLM Configuration")
+        
+        # Free LLM Options (No API Key Required)
+        if FREE_LLM_DETECTOR_AVAILABLE:
+            st.success("✅ FREE LLM detection available (no API key required)")
+            st.info("🆓 Using open-source models: spaCy, Transformers, Sentence Transformers")
+        else:
+            st.warning("⚠️ Free LLM detection not available")
+            st.info("Install: `pip install transformers spacy sentence-transformers`")
+        
+        # Paid LLM Options (API Key Required)
+        if LLM_DETECTOR_AVAILABLE:
+            st.markdown("#### 💰 Premium LLM Options (API Key Required)")
+            
+            # OpenAI API Key input
+            openai_key = st.text_input(
+                "OpenAI API Key (optional)",
+                type="password",
+                help="Enter your OpenAI API key for enhanced LLM detection"
+            )
+        
+        # Logo Masking Configuration
+        st.markdown("### 🎭 Logo Masking")
+        
+        # Logo masking options
+        enable_logo_masking = st.checkbox(
+            "Enable Logo Masking",
+            value=True,
+            help="Automatically detect and mask logos in PDF and PowerPoint documents"
+        )
+        
+        if enable_logo_masking:
+            # Masking method selection
+            masking_method = st.selectbox(
+                "Logo Masking Method:",
+                ["blur", "black_box", "white_box", "pixelate"],
+                help="Choose how to mask detected logos"
+            )
+            
+            # Confidence threshold
+            logo_confidence = st.slider(
+                "Logo Detection Confidence:",
+                min_value=0.1,
+                max_value=1.0,
+                value=0.6,
+                step=0.1,
+                help="Higher values = more strict logo detection"
+            )
+            
+            st.success("✅ Logo masking enabled")
+            st.markdown("**What gets masked:**")
+            st.markdown("• Company logos")
+            st.markdown("• Brand images") 
+            st.markdown("• Corporate graphics")
+            st.markdown("• Watermarks")
+            st.markdown("• **Supports**: PDF, PPTX, PPT files")
+        else:
+            st.info("ℹ️ Logo masking disabled")
+            
+            if openai_key and 'llm_pii_detector' in st.session_state:
+                try:
+                    st.session_state.llm_pii_detector.openai_api_key = openai_key
+                    st.session_state.llm_pii_detector.openai_available = True
+                    st.success("✅ OpenAI API key configured")
+                except Exception as e:
+                    st.error(f"Failed to configure API key: {e}")
+            
+            # Model selection
+            model_choice = st.selectbox(
+                "LLM Model",
+                options=["gpt-3.5-turbo", "gpt-4", "gpt-4-turbo"],
+                index=0,
+                help="Choose the LLM model for enhanced detection"
+            )
+            
+            if 'llm_pii_detector' in st.session_state:
+                st.session_state.llm_pii_detector.model_name = model_choice
+        else:
+            st.info("💡 For premium features, install: `pip install openai`")
         
         # Simple status indicator
         if 'processing_status' not in st.session_state:
@@ -311,14 +585,16 @@ def main():
         # Process files button
         if st.button("Process Files", type="primary"):
             st.session_state.processing_status = "processing"
-            st.rerun()
         
         # Process files when button is clicked
         if st.session_state.processing_status == "processing":
+            st.info("🚀 Starting file processing...")
             with st.spinner("Processing files..."):
                 results = []
                 
                 for uploaded_file in uploaded_files:
+                    st.info(f"📄 Processing: {uploaded_file.name}")
+                    
                     # Save uploaded file temporarily
                     with tempfile.NamedTemporaryFile(delete=False, suffix=f".{uploaded_file.name.split('.')[-1]}") as tmp_file:
                         tmp_file.write(uploaded_file.getvalue())
@@ -328,58 +604,84 @@ def main():
                         # Get file extension first
                         file_extension = os.path.splitext(uploaded_file.name)[1].lower()
                         
-                        # Extract text from file
-                        extracted_text = file_processor.process_file(tmp_path)
+                        # Validate file extension
+                        supported_extensions = ['.pdf', '.docx', '.txt', '.png', '.jpg', '.jpeg', '.xlsx', '.pptx']
+                        if file_extension not in supported_extensions:
+                            st.warning(f"⚠️ Unsupported file type: {file_extension}. Skipping {uploaded_file.name}")
+                            continue
                         
-                        # Initialize result
-                        result = {
+                        # Use modular pipeline for processing
+                        if st.session_state.pipeline:
+                            # Update pipeline configuration with user settings
+                            gemini_api_key = st.session_state.get('gemini_api_key', '')
+                            use_gemini = st.session_state.get('use_gemini', False) and bool(gemini_api_key)
+                            
+                            st.session_state.pipeline.update_config(
+                                confidence_threshold=confidence_threshold,
+                                redaction_method=masking_method,
+                                use_gemini=use_gemini,
+                                gemini_api_key=gemini_api_key if use_gemini else None
+                            )
+                            
+                            # Process file
+                            result = st.session_state.pipeline.process_file(
+                                tmp_path,
+                                user_id='web_user',
+                                ip_address='127.0.0.1',
+                                user_agent='streamlit_web_ui'
+                            )
+                            
+                            if result.success:
+                                st.success(f"✅ {uploaded_file.name} processed successfully")
+                                
+                                # Store result for display
+                                processing_result = {
+                                    'filename': uploaded_file.name,
+                                    'success': True,
+                                    'masked_text': result.masked_text,
+                                    'pii_detections': result.pii_detections or [],
+                                    'logo_detections': result.logo_detections or [],
+                                    'redaction_count': result.redaction_count,
+                                    'processing_time': result.processing_time,
+                                    'processed_file': result.processed_file
+                                }
+                                
+                                results.append(processing_result)
+                            else:
+                                st.error(f"❌ Processing failed for {uploaded_file.name}: {result.error_message}")
+                                results.append({
+                                    'filename': uploaded_file.name,
+                                    'success': False,
+                                    'error': result.error_message
+                                })
+                        else:
+                            st.error("❌ Pipeline not initialized")
+                            results.append({
+                                'filename': uploaded_file.name,
+                                'success': False,
+                                'error': 'Pipeline not initialized'
+                            })
+                    
+                    except Exception as e:
+                        st.error(f"❌ Error processing {uploaded_file.name}: {str(e)}")
+                        results.append({
                             'filename': uploaded_file.name,
-                            'original_text': extracted_text,
-                            'cleaned_text': extracted_text,
-                            'pii_detected': {},
-                            'analysis': {},
-                            'logo_detections': [],
-                            'processed_image_path': None
-                        }
-                        
-                        # Process text if available
-                        if extracted_text:
-                            # Detect and mask PII
-                            cleaned_text, pii_found = pii_detector.detect_and_mask_pii_enhanced(extracted_text)
-                            result['cleaned_text'] = cleaned_text
-                            result['pii_detected'] = pii_found
-                            
-                            # Analyze content
-                            analysis = content_analyzer.analyze_content(cleaned_text)
-                            result['analysis'] = analysis
-                            
-                            # Special handling for PDF files - create masked PDF
-                            if file_extension == '.pdf' and pii_found:
-                                with st.spinner("Creating masked PDF..."):
-                                    pdf_result = file_processor.process_pdf_with_masking(
-                                        tmp_path, 
-                                        pii_detector, 
-                                        masking_method=masking_method
-                                    )
-                                    
-                                    if pdf_result.get('success') and pdf_result.get('masked_pdf_path'):
-                                        result['masked_pdf_path'] = pdf_result['masked_pdf_path']
-                                        result['masked_items_count'] = pdf_result.get('masked_items_count', 0)
-                                        st.success(f"✅ PDF masked: {result['masked_items_count']} sensitive items protected")
-                        
-                        # Enhanced logo processing for PDFs - detect company logos
-                        if file_extension == '.pdf':
-                            with st.spinner("Detecting company logos in PDF..."):
-                                # For PDFs, we'll extract images and process them
-                                try:
-                                    import fitz  # PyMuPDF
-                                    doc = fitz.open(tmp_path)
-                                    pdf_detections = []
-                                    
-                                    for page_num in range(len(doc)):
-                                        page = doc.load_page(page_num)
-                                        pix = page.get_pixmap()
-                                        img_data = pix.tobytes("png")
+                            'success': False,
+                            'error': str(e)
+                        })
+                    
+                    finally:
+                        # Clean up temporary file
+                        if os.path.exists(tmp_path):
+                            os.unlink(tmp_path)
+                
+                # Display results
+                if results:
+                    st.session_state.processing_status = "ready"
+                    st.success(f"✅ Processing completed! {len(results)} file(s) processed successfully.")
+                    display_results(results)
+                else:
+                    st.warning("⚠️ No results to display. Processing may have failed.")
                                         
                                         # Save temporary image
                                         temp_img_path = f"temp_pdf_page_{page_num}.png"
@@ -427,12 +729,34 @@ def main():
                         # Process images for privacy-sensitive content detection
                         if file_extension in ['.png', '.jpg', '.jpeg', '.bmp', '.tiff']:
                             with st.spinner(f"Detecting faces, logos, and personal data in {uploaded_file.name}..."):
+                                # Check if YOLO detector is available
+                                if 'yolo_detector' not in st.session_state:
+                                    st.warning("⚠️ YOLO detector not available. Skipping object detection.")
+                                    result['logo_detections'] = []
+                                else:
+                                    try:
                                 # Update confidence threshold
                                 st.session_state.yolo_detector.confidence_threshold = confidence_threshold
                                 
-                                # Detect company logos using enhanced detector
-                                logo_detections = st.session_state.yolo_detector.detect_company_logos(tmp_path)
-                                result['logo_detections'] = logo_detections
+                                # Detect privacy-sensitive content (faces and logos)
+                                    privacy_detections = st.session_state.yolo_detector.detect_company_logos(tmp_path)
+                                    result['logo_detections'] = privacy_detections
+                                    except Exception as e:
+                                        st.error(f"❌ Object detection failed for {uploaded_file.name}: {str(e)}")
+                                        result['logo_detections'] = []
+                                    
+                                    # Count different types of detections
+                                    faces = [d for d in result['logo_detections'] if d.get('type') == 'person_face']
+                                    logos = [d for d in result['logo_detections'] if d.get('type') == 'company_logo']
+                                    
+                                    if faces and logos:
+                                        st.info(f"🔍 Privacy detection completed: {len(faces)} faces and {len(logos)} company logos found")
+                                    elif faces:
+                                        st.info(f"🔍 Privacy detection completed: {len(faces)} faces found")
+                                    elif logos:
+                                        st.info(f"🔍 Privacy detection completed: {len(logos)} company logos found")
+                                    else:
+                                        st.info(f"🔍 Privacy detection completed: No privacy-sensitive content found")
                                 
                                 # Extract text from image using OCR
                                 import cv2
@@ -554,13 +878,16 @@ def main():
                 # Display results
                 if results:
                     st.session_state.processing_status = "ready"
+                    st.success(f"✅ Processing completed! {len(results)} file(s) processed successfully.")
                     display_results(results)
+                else:
+                    st.warning("⚠️ No results to display. Processing may have failed.")
     
     # Simple instructions
     if not uploaded_files:
         st.markdown("### Instructions")
-    st.markdown("""
-    1. **Upload Files**: Use the sidebar to upload files (PDF, DOCX, TXT, images, XLSX, PPTX)
+        st.markdown("""
+        1. **Upload Files**: Use the sidebar to upload files (PDF, DOCX, TXT, images, XLSX, PPTX)
         2. **Configure**: Choose masking method and detection sensitivity
         3. **Process**: Click 'Process Files' to start automated cleansing
         4. **Download**: Export cleaned data and reports
@@ -572,7 +899,7 @@ def main():
         - **Object Detection**: Detect faces, logos, and sensitive content in images
         - **Multi-Format Support**: Process various document and image formats
         - **Privacy Protection**: Multiple masking methods available
-    """)
+        """)
 
 def display_results(results):
     st.markdown("### Processing Results")
@@ -618,11 +945,11 @@ def display_results(results):
                     st.success(f"{len(result['logo_detections'])} privacy-sensitive objects detected")
                     
                     # Group by privacy type
-                    faces = [d for d in result['logo_detections'] if d.get('privacy_type') == 'face']
-                    company_logos = [d for d in result['logo_detections'] if d.get('privacy_type') == 'company_logo']
-                    screen_logos = [d for d in result['logo_detections'] if d.get('privacy_type') == 'screen_logo']
-                    license_plates = [d for d in result['logo_detections'] if d.get('privacy_type') == 'license_plate']
-                    others = [d for d in result['logo_detections'] if d.get('privacy_type') == 'other']
+                    faces = [d for d in result['logo_detections'] if d.get('type') == 'person_face']
+                    company_logos = [d for d in result['logo_detections'] if d.get('type') == 'company_logo']
+                    screen_logos = [d for d in result['logo_detections'] if d.get('type') == 'screen_logo']
+                    license_plates = [d for d in result['logo_detections'] if d.get('type') == 'license_plate']
+                    others = [d for d in result['logo_detections'] if d.get('type') not in ['person_face', 'company_logo', 'screen_logo', 'license_plate']]
                     
                     if faces:
                         st.write(f"Faces: {len(faces)}")
@@ -637,8 +964,122 @@ def display_results(results):
                 else:
                     st.success("No privacy-sensitive content detected")
             
-            # Content Analysis section
-            if result['analysis']:
+            # LLM Analysis section
+            if result.get('llm_analysis'):
+                st.markdown("**🤖 LLM Content Analysis**")
+                llm_analysis = result['llm_analysis']
+                
+                if 'risk_level' in llm_analysis:
+                    risk_color = {
+                        'Low': '🟢',
+                        'Medium': '🟡', 
+                        'High': '🔴'
+                    }.get(llm_analysis['risk_level'], '⚪')
+                    st.write(f"**Risk Level:** {risk_color} {llm_analysis['risk_level']}")
+                
+                if 'sensitive_types' in llm_analysis:
+                    st.write(f"**Sensitive Information:** {llm_analysis['sensitive_types']}")
+                
+                if 'recommendations' in llm_analysis:
+                    st.write(f"**Recommendations:** {llm_analysis['recommendations']}")
+                
+                if 'summary' in llm_analysis:
+                    st.write(f"**Summary:** {llm_analysis['summary']}")
+            
+            # Detection Summary section
+            if result.get('detection_summary'):
+                st.markdown("**📊 Detection Summary**")
+                summary = result['detection_summary']
+                
+                col1, col2, col3 = st.columns(3)
+                with col1:
+                    st.metric("Total Detections", summary.get('total_detections', 0))
+                with col2:
+                    st.metric("High Confidence", summary.get('by_confidence', {}).get('high', 0))
+                with col3:
+                    st.metric("LLM Detections", summary.get('by_method', {}).get('llm', 0))
+                
+                # Show detection methods
+                if 'by_method' in summary:
+                    st.write("**Detection Methods:**")
+                    for method, count in summary['by_method'].items():
+                        st.write(f"- {method}: {count}")
+            
+            # LLM Content Analysis section
+            if result.get('llm_content_analysis'):
+                st.markdown("**🤖 LLM Content Analysis**")
+                llm_analysis = result['llm_content_analysis']
+                
+                # Display key metrics
+                col1, col2, col3 = st.columns(3)
+                with col1:
+                    if 'word_count' in llm_analysis:
+                        st.metric("Word Count", llm_analysis['word_count'])
+                with col2:
+                    if 'readability_score' in llm_analysis:
+                        st.metric("Readability", f"{llm_analysis['readability_score']:.1f}/100")
+                with col3:
+                    if 'sentiment' in llm_analysis:
+                        sentiment_emoji = {
+                            'POSITIVE': '😊',
+                            'NEGATIVE': '😞',
+                            'NEUTRAL': '😐'
+                        }.get(llm_analysis['sentiment'], '❓')
+                        st.metric("Sentiment", f"{sentiment_emoji} {llm_analysis['sentiment']}")
+                
+                # Display content type and topics
+                if 'content_type' in llm_analysis:
+                    st.write(f"**Content Type:** {llm_analysis['content_type']}")
+                
+                if 'topics' in llm_analysis:
+                    st.write(f"**Key Topics:** {llm_analysis['topics']}")
+                
+                if 'classification_level' in llm_analysis:
+                    classification_color = {
+                        'Public': '🟢',
+                        'Internal': '🟡',
+                        'Confidential': '🟠',
+                        'Restricted': '🔴'
+                    }.get(llm_analysis['classification_level'], '⚪')
+                    st.write(f"**Classification:** {classification_color} {llm_analysis['classification_level']}")
+            
+            # Content Summary section
+            if result.get('content_summary'):
+                st.markdown("**📝 Content Summary**")
+                st.write(result['content_summary'])
+            
+            # Key Insights section
+            if result.get('key_insights'):
+                st.markdown("**💡 Key Insights**")
+                for insight in result['key_insights']:
+                    st.write(f"• {insight}")
+            
+            # Privacy Risk Assessment section
+            if result.get('privacy_risk_assessment'):
+                st.markdown("**🔒 Privacy Risk Assessment**")
+                risk_assessment = result['privacy_risk_assessment']
+                
+                if 'risk_level' in risk_assessment:
+                    risk_color = {
+                        'Low': '🟢',
+                        'Medium': '🟡',
+                        'High': '🟠',
+                        'Critical': '🔴'
+                    }.get(risk_assessment['risk_level'], '⚪')
+                    st.write(f"**Risk Level:** {risk_color} {risk_assessment['risk_level']}")
+                
+                if 'risk_factors' in risk_assessment:
+                    st.write("**Risk Factors:**")
+                    for factor in risk_assessment['risk_factors']:
+                        st.write(f"• {factor}")
+                
+                if 'mitigation_strategies' in risk_assessment:
+                    st.write("**Mitigation Strategies:**")
+                    for strategy in risk_assessment['mitigation_strategies']:
+                        st.write(f"• {strategy}")
+            
+            # Traditional Content Analysis section (fallback)
+            if result.get('analysis'):
                 st.markdown("**Content Analysis**")
                 for category, items in result['analysis'].items():
                     if items:
@@ -671,11 +1112,11 @@ def display_results(results):
                         st.write(f"Confidence: {region['confidence']:.2f}")
                         st.write(f"Location: ({region['location']['x']}, {region['location']['y']})")
                         st.write(f"Size: {region['location']['width']} x {region['location']['height']}")
-                            
-                            if region.get('pii_detections'):
-                                st.write("**PII Detected:**")
-                                for pii in region['pii_detections']:
-                                    st.write(f"- {pii['type']}: {pii['text']}")
+                        
+                        if region.get('pii_detections'):
+                            st.write("**PII Detected:**")
+                            for pii in region['pii_detections']:
+                                st.write(f"- {pii['type']}: {pii['text']}")
                         st.markdown("---")
             
             # Show image PII detection results
