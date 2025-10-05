@@ -260,7 +260,7 @@ if uploaded_files and uploaded_files[0] is not None:
                                                     key=f"pdf_{file_name}"
                                                 )
                                     
-                                    elif 'cleansed_excel' in file_results['output_files']:
+                                    if 'cleansed_excel' in file_results['output_files']:
                                         excel_path = file_results['output_files']['cleansed_excel']
                                         if os.path.exists(excel_path):
                                             with open(excel_path, 'rb') as f:
@@ -272,7 +272,7 @@ if uploaded_files and uploaded_files[0] is not None:
                                                     key=f"excel_{file_name}"
                                                 )
                                     
-                                    elif 'cleansed_pptx' in file_results['output_files']:
+                                    if 'cleansed_pptx' in file_results['output_files']:
                                         pptx_path = file_results['output_files']['cleansed_pptx']
                                         if os.path.exists(pptx_path):
                                             with open(pptx_path, 'rb') as f:
@@ -307,7 +307,7 @@ if uploaded_files and uploaded_files[0] is not None:
                                             key=f"pdf_single"
                                         )
                             
-                            elif 'cleansed_excel' in results['output_files']:
+                            if 'cleansed_excel' in results['output_files']:
                                 excel_path = results['output_files']['cleansed_excel']
                                 if os.path.exists(excel_path):
                                     with open(excel_path, 'rb') as f:
@@ -319,7 +319,7 @@ if uploaded_files and uploaded_files[0] is not None:
                                             key=f"excel_single"
                                         )
                             
-                            elif 'cleansed_pptx' in results['output_files']:
+                            if 'cleansed_pptx' in results['output_files']:
                                 pptx_path = results['output_files']['cleansed_pptx']
                                 if os.path.exists(pptx_path):
                                     with open(pptx_path, 'rb') as f:
