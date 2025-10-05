@@ -141,8 +141,8 @@ class ComprehensiveFileProcessor:
         if self.gemini_api_key:
             genai.configure(api_key=self.gemini_api_key)
             try:
-                # Try different model names in order of preference
-                model_names = ['gemini-1.5-flash', 'gemini-1.5-pro', 'gemini-pro', 'models/gemini-1.5-flash', 'models/gemini-pro']
+                # Try different model names in order of preference (updated to current API)
+                model_names = ['models/gemini-2.5-flash', 'models/gemini-2.5-pro', 'models/gemini-flash-latest', 'models/gemini-pro-latest', 'models/gemini-2.0-flash']
                 self.gemini_model = None
                 
                 for model_name in model_names:

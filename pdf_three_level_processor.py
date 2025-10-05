@@ -43,8 +43,8 @@ class PDFThreeLevelProcessor:
         if self.gemini_api_key:
             genai.configure(api_key=self.gemini_api_key)
             try:
-                # Try different model names in order of preference
-                model_names = ['gemini-1.5-flash', 'gemini-1.5-pro', 'gemini-pro', 'models/gemini-1.5-flash', 'models/gemini-pro']
+                # Try different model names in order of preference (updated to current API)
+                model_names = ['models/gemini-2.5-flash', 'models/gemini-2.5-pro', 'models/gemini-flash-latest', 'models/gemini-pro-latest', 'models/gemini-2.0-flash']
                 self.gemini_model = None
                 
                 for model_name in model_names:
@@ -146,7 +146,7 @@ class PDFThreeLevelProcessor:
         try:
             prompt = f"""
             Analyze the following text and identify all Personally Identifiable Information (PII). 
-            Return ONLY a JSON object with the following structure:
+            Return ONLY a JSON object with the following structure (no markdown formatting, no code blocks):
             {{
                 "names": ["list of person names"],
                 "emails": ["list of email addresses"],
@@ -161,11 +161,19 @@ class PDFThreeLevelProcessor:
             Text to analyze:
             {text}
             
-            Return only the JSON object, no additional text.
+            Return only the JSON object, no additional text or formatting.
             """
             
             response = self.gemini_model.generate_content(prompt)
-            result = json.loads(response.text.strip())
+            response_text = response.text.strip()
+            
+            # Clean up response text to extract JSON
+            if '```json' in response_text:
+                response_text = response_text.split('```json')[1].split('```')[0].strip()
+            elif '```' in response_text:
+                response_text = response_text.split('```')[1].split('```')[0].strip()
+            
+            result = json.loads(response_text)
             
             # Filter out empty categories
             return {k: v for k, v in result.items() if v}
