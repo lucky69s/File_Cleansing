@@ -1,0 +1,289 @@
+--- PAGE_0 ---
+MERGER AGREEMENT
+
+Effective Date: October 1, 2025
+
+Parties:
+
+1. Aegis CyberTech Solutions Pvt. Ltd. ("Aegis"), a private limited company
+incorporated under the laws of India, having its registered office at
+Bengaluru, Karnataka, India. (Company no. and fictional identifiers included for demo
+purposes only.)
+
+2. BlueShield [REDACTED_CLIENT]. ("BlueShield"), a company incorporated under the laws of
+India, having its registered office at 88 Ocean Avenue, Mumbai, Maharashtra, India.
+
+Status: THIS DOCUMENT IS A FICTIONAL SAMPLE CREATED FOR DEMONSTRATION,
+TRAINING, AND DESIGN PURPOSES. IT IS NOT A REAL OR LEGALLY BINDING
+CONTRACT AND MUST NOT BE USED TO MISREPRESENT ANY REAL COMPANY OR
+TRANSACTION. DO NOT RELY ON THIS FOR LEGAL OR FINANCIAL DECISIONS.
+ALWAYS SEEK QUALIFIED LEGAL, TAX, AND FINANCIAL ADVICE.
+
+TABLE OF CONTENTS
+
+--- PAGE_1 ---
+10.
+
+11.
+
+12.
+
+13.
+
+14.
+
+15.
+
+16.
+
+17.
+
+18.
+
+19.
+
+Recitals
+Definitions
+Structure of the Transaction
+Consideration and Exchange Ratio
+Closing Date and Conditions Precedent
+Representations and Warranties
+o 6.1 Representations of Aegis
+o 6.2 Representations of BlueShield
+© 6.3 Survival
+Covenants and Interim Conduct
+Employee, Benefits and HR Matters
+Intellectual Property and Technology Transfer
+Data Protection, Privacy and Security
+Confidentiality and Public Announcements
+Transition Services and Integration
+Tax Matters
+Indemnification and Claims Procedure
+Limitation of Liability
+Termination
+Governing Law and Dispute Resolution
+Miscellaneous
+
+Schedules and Exhibits
+
+--- PAGE_2 ---
+1. RECITALS
+
+WHEREAS Aegis is engaged in providing endpoint security solutions, managed detection
+services, and enterprise cybersecurity consulting; and
+
+WHEREAS BlueShield is engaged in large-scale data analytics, security operations center
+(SOC) automation, and threat-hunting analytics; and
+
+WHEREAS the Parties believe that a combination of their complementary businesses will
+create enhanced market offerings and shareholder value; and
+
+WHEREAS the Parties have agreed to merge pursuant to the terms and conditions set forth
+in this Merger Agreement (the "Agreement").
+
+NOW, THEREFORE, in consideration of the mutual covenants and agreements set forth
+below, and for other good and valuable consideration, the Parties hereby agree as follows.
+
+2. DEFINITIONS
+
+For purposes of this Agreement, the following capitalized terms have the meanings set forth
+below:
+
+e "Affiliate" means, with respect to any Person, any other Person that, directly or
+indirectly, controls, is controlled by, or is under common control with such Person.
+
+e "Agreement" means this Merger Agreement, including all Schedules and Exhibits
+
+attached hereto. a
+
+e "Business" means the combined cybersecurity and analytics activities conducted by
+the Parties as of the Effective Date and defined more fully in Schedule 1 (Business
+Description).
+
+e "Closing" means the consummation of the transactions contemplated by this
+Agreement.
+
+e "Closing Date" means the date on which the Closing occurs, as set forth in Section
+5.
+
+e “Excluded Liabilities" means liabilities described in Schedule 2.
+e “Intellectual Property" or "IP" means patents, trademarks, service marks, trade
+names, copyrights, domain names, trade secrets, software (source code and object
+
+code), know-how, and all other intellectual property rights.
+
+e "Material Adverse Effect" means any change, event, occurrence, or circumstance
+that, individually or in the aggregate, has a material adverse effect on the business,
+
+--- PAGE_3 ---
+assets, condition (financial or otherwise), liabilities, or results of operations of the
+relevant Party, subject to customary carve-outs (e.g., general economic conditions,
+industry-wide changes, acts of war/natural disasters).
+
+(Additional definitions appear in the Schedules.)
+
+3. STRUCTURE OF THE TRANSACTION
+
+3 nn erger (the "Merger’)
+whereby Aegis will be merged into BlueShield (or into a newly formed intermediate holding
+company, as mutually agreed), and Aegis will cease to exist as a separate legal entity. The
+combined business will operate under a single brand name to be mutually agreed at Closing
+("CombinedCo").
+
+eee
+and Aegis will own equity in CombinedCo in proportion to the Exchange Ratio set forth in
+Section 4.
+
+3.3 Board and Management. The post-Closing board will consist of nine (9) directors: five
+(5) nominated by BlueShield, three (3) nominated by Aegis, and one (1) independent director
+mutually agreed. The CEO of BlueShield is designated to serve as CEO of CombinedCo and
+the founder of Aegis is designated Chief Technology Officer (CTO) for an initial transition
+period of 24 months.
+
+4. CONSIDERATION AND EXCHANGE RAT
+
+4 EE onsideration, Aegis shareholders shall receive 0.85 newly
+
+issued shares of BlueShield (or CombinedCo equivalent) for each outstanding share of
+Aegis (the "Exchange Ratio"). Fractional shares will be settled in cash using the average
+closing price of BlueShield shares for the 10 trading days preceding the Closing Date.
+
+Orr
+equity awards in Aegis and BlueShield will be subject to conversion, assumption, or
+replacement according to the terms set forth in Schedule 3 (Equity Roll-Over and Treatment
+of Awards).
+
+4.3 Escrow / Holdback. Consideration equal to 7.5% of the aggregate merger consideration
+will be held in escrow for a period of
+obligations, claim payments, and any purchase price adjustments.
+
+4.4 Payment Mechanics. All share issuances will comply with applicable corporate and
+securities laws, and the Parties will make all required filings with regulators.
+
+--- PAGE_4 ---
+5. CLOSING DATE AND CONDITIONS PRECEDENT
+5.1 Closing Date. The Closing shall occur within [ED ate,
+
+or on such other date as mutually agreed by the Parties in writing (the "Closing Date").
+
+5.2 Conditions to Each Party's Obligation. The obligations of each Party to consummate
+the transactions are subject to the satisfaction (or waiver in writing) of customary conditions
+precedent including, without limitation:
+
+e Receipt of all required third-party consents and governmental approvals
+(antitrust/competition filings where applicable);
+
+e The representations and warranties of the other Party being true and correct at
+Closing except for de minimis or specifically carved matters;
+
+e No Material Adverse Effect having occurred since the Effective Date;
+e Alldeliverables set forth in Schedule 4 (Closing Deliverables) received.
+5
+
+notifications or filings under applicable competition/antitrust laws and will use commercially
+reasonable efforts to obtain any approvals.
+
+6. REPRESENTATIONS AND WARRANTIES
+
+(The following are extensive sample clauses tailored for a detailed fictitious
+agreement — they are illustrative only.)
+
+6 ee
+
+Aegis represents and warrants to BlueShield that, as of the Effective Date and as of the
+Closing Date (unless otherwise stated):
+
+(a) Organization and Good Standing. Aegis is duly incorporated and in good standing
+under applicable law; it has full corporate power and authority to own its assets and to
+conduct its business as currently conducted.
+
+(b) Capitalization. The authorized eee :,
+
+and convertible securities of Aegis are set forth in Schedule 5 (Capitalization).
+
+(c) Authority; No Conflicts. This Agreement has been duly authorized by Aegis; execution
+and performance do not violate organizational documents or material agreements.
+
+--- PAGE_5 ---
+(d) Financial Statements. Aegis has delivered to BlueShield the audited financial
+statements for the prior fiscal years and unaudited interim financials. Those statements fairly
+present Aegis's financial position in accordance with Indian GAAP / IFRS as specified.
+
+(e) Material Contracts. Schedule [ian
+
+contracts. Aegis is not in material default under any such contract.
+
+(f) Compliance. Aegis is in material compliance with applicable laws, including data
+protection and export control laws relevant to its business.
+
+(g) Intellectual Property. Aegis owns or validly licenses the IP necessary to operate its
+business and there are no pending claims challenging ownership of such IP other than as
+disclosed in Schedule 7.
+
+(h) Litigation. There are no material pending or threatened claims, suits, or proceedings
+against Aegis not disclosed in Schedule 8.
+
+(i) Taxes. All tax returns required to be filed have been filed; taxes due have been paid,
+except for amounts properly contested and reserves disclosed in financial statements.
+
+(Additional customary reps — environmental matters, insurance, employee benefits, etc. —
+are included in the full text.)
+
+6
+
+BlueShield makes mirror representations with respect to its organization, capitalization,
+financials, material contracts, compliance, IP ownership or licensing, litigation, taxes, and
+other matters. The precise schedules referencing BlueShield-specific disclosures are
+attached as Schedules 9-14.
+
+6.3 SURVIVAL
+
+All representations and warranties in this Agreement shall survive the Closing for a period of
+18 months, except for fundamental representations (e.g., title, organization, authority) which
+
+Pp
+
+7. COVENANTS AND INTERIM CONDUCT
+
+0 <tc
+and the Closing Date it will use commercially reasonable efforts to (a) operate its business in
+the ordinary course; (b) preserve relationships with customers, suppliers, and employees;
+and (c) refrain from undertaking actions that would reasonably be expected to cause a
+Material Adverse Effect.
+
+--- PAGE_6 ---
+7.2 No-Shop / Exclusivity. Aegis and BlueShield agree to a customary no-shop covenant
+
+prohibiting soliciting alternative proposals for a period of EEE fiduciary out
+provisions.
+
+7
+
+and employees for due diligence and regulatory review.
+
+8. EMPLOYEE, BENEFITS AND HR MATTERS
+es entified in Schedule Ie
+
+offered continued employment by CombinedCo under terms to be negotiated. Retention
+bonuses are contemplated and outlined in Schedule 17 (Retention Plan - Fictional).
+
+Se’! follow the
+combined company's integration plan and comply with applicable labor laws. Termination
+liabilities existing prior to Closing are to be handled as disclosed.
+
+Se
+
+with applicable privacy laws, using appropriate notices and lawful bases for processing.
+
+9. INTELLECTUAL PROPERTY AND TECHNOLOGY
+TRANSFER
+9.1 IP Assignment. At Closing, each Party will assign, transfer, and deliver to CombinedCo
+
+(or BlueShield, as applicable) all right, title and interest in and to the IP necessary to operate
+the Business free and clear of liens, except as otherwise disclosed.
+
+ee
+and the corresponding compliance records are attached in Schedule 18. Parties will
+remediate any OSS license non-compliances prior to Closing.
+
+9.3 **Source C

@@ -42,8 +42,12 @@ class PDFThreeLevelProcessor:
         """Setup Gemini AI for PII detection"""
         if self.gemini_api_key:
             genai.configure(api_key=self.gemini_api_key)
-            self.gemini_model = genai.GenerativeModel('gemini-pro')
-            logger.info("Gemini AI configured successfully")
+            try:
+                self.gemini_model = genai.GenerativeModel('gemini-1.5-flash')
+                logger.info("Gemini AI configured successfully")
+            except Exception as e:
+                logger.warning(f"Failed to configure Gemini model: {e}")
+                self.gemini_model = None
         else:
             logger.warning("Gemini API key not provided. PII detection will use fallback method.")
             self.gemini_model = None
@@ -51,10 +55,24 @@ class PDFThreeLevelProcessor:
     def setup_yolo(self):
         """Setup YOLO model for logo detection"""
         try:
+            # Import torch and set proper device handling
+            import torch
+            import os
+            
+            # Set environment variables to avoid torch class registration issues
+            os.environ['TORCH_HOME'] = os.path.expanduser('~/.torch')
+            os.environ['ULTRALYTICS_OFFLINE'] = '1'
+            
+            # Force CPU usage to avoid CUDA-related torch class issues
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+            
+            # Load YOLO model with explicit device specification
             self.yolo_model = YOLO('yolov8n.pt')
             logger.info("YOLO model loaded successfully")
         except Exception as e:
             logger.error(f"Failed to load YOLO model: {e}")
+            logger.warning("Continuing without YOLO model - logo detection will be disabled")
             self.yolo_model = None
     
     def extract_text_with_ocr(self, pdf_path: str) -> Dict[int, str]:
@@ -248,11 +266,9 @@ class PDFThreeLevelProcessor:
                         rect = fitz.Rect(bbox[0], bbox[1], bbox[2], bbox[3])
                         page.add_redact_annot(rect, fill=(0, 0, 0))  # Black fill
                 
-                # Mask PII text (simplified - would need more sophisticated text masking)
+                # Mask PII text with enhanced coordinate mapping
                 if page_num in pii_data:
-                    # This is a simplified approach - in practice, you'd need to
-                    # map text positions to PDF coordinates for precise masking
-                    pass
+                    self._mask_pii_text_on_page(page, pii_data[page_num])
                 
                 page.apply_redactions()
             
@@ -263,6 +279,43 @@ class PDFThreeLevelProcessor:
             
         except Exception as e:
             logger.error(f"Failed to create masked PDF: {e}")
+    
+    def _mask_pii_text_on_page(self, page, pii_data: Dict[str, List[str]]):
+        """
+        Mask PII text on a PDF page by finding text instances and applying redaction
+        
+        Args:
+            page: PyMuPDF page object
+            pii_data: Dictionary of PII types and detected values
+        """
+        try:
+            # Get all text instances on the page with their coordinates
+            text_instances = page.get_text("dict")
+            
+            for pii_type, pii_values in pii_data.items():
+                for pii_value in pii_values:
+                    # Find text instances that match this PII value
+                    for block in text_instances.get("blocks", []):
+                        if "lines" in block:
+                            for line in block["lines"]:
+                                for span in line["spans"]:
+                                    text = span["text"]
+                                    
+                                    # Check if this span contains the PII value
+                                    if pii_value.lower() in text.lower():
+                                        # Get the bounding box for this span
+                                        bbox = span["bbox"]  # [x0, y0, x1, y1]
+                                        
+                                        # Create redaction rectangle
+                                        rect = fitz.Rect(bbox[0], bbox[1], bbox[2], bbox[3])
+                                        
+                                        # Add redaction annotation with black fill
+                                        page.add_redact_annot(rect, fill=(0, 0, 0))
+                                        
+                                        logger.debug(f"Masked {pii_type}: {pii_value} at {bbox}")
+            
+        except Exception as e:
+            logger.error(f"Failed to mask PII text on page: {e}")
     
     def process_pdf_complete(self, pdf_path: str, output_dir: str = None) -> Dict[str, Any]:
         """

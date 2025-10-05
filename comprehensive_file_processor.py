@@ -92,8 +92,12 @@ class ComprehensiveFileProcessor:
         """Setup Gemini AI for enhanced analysis"""
         if self.gemini_api_key:
             genai.configure(api_key=self.gemini_api_key)
-            self.gemini_model = genai.GenerativeModel('gemini-pro')
-            logger.info("Gemini AI configured for security analysis")
+            try:
+                self.gemini_model = genai.GenerativeModel('gemini-1.5-flash')
+                logger.info("Gemini AI configured for security analysis")
+            except Exception as e:
+                logger.warning(f"Failed to configure Gemini model: {e}")
+                self.gemini_model = None
         else:
             logger.warning("Gemini API key not provided. Using fallback analysis methods.")
             self.gemini_model = None
@@ -101,10 +105,24 @@ class ComprehensiveFileProcessor:
     def setup_yolo(self):
         """Setup YOLO model for logo detection"""
         try:
+            # Import torch and set proper device handling
+            import torch
+            import os
+            
+            # Set environment variables to avoid torch class registration issues
+            os.environ['TORCH_HOME'] = os.path.expanduser('~/.torch')
+            os.environ['ULTRALYTICS_OFFLINE'] = '1'
+            
+            # Force CPU usage to avoid CUDA-related torch class issues
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+            
+            # Load YOLO model with explicit device specification
             self.yolo_model = YOLO('yolov8n.pt')
             logger.info("YOLO model loaded for logo detection")
         except Exception as e:
             logger.error(f"Failed to load YOLO model: {e}")
+            logger.warning("Continuing without YOLO model - logo detection will be disabled")
             self.yolo_model = None
     
     def process_zip_file(self, zip_path: str, output_dir: str = None) -> Dict[str, Any]:
@@ -436,33 +454,48 @@ class ComprehensiveFileProcessor:
             return {'error': str(e)}
     
     def process_excel_file(self, excel_path: str, output_dir: str) -> Dict[str, Any]:
-        """Process Excel files"""
+        """Process Excel files with enhanced PII detection and cell-by-cell masking"""
         logger.info(f"Processing Excel: {excel_path}")
         
         try:
-            df = pd.read_excel(excel_path)
+            # Read Excel file with all sheets
+            excel_file = pd.ExcelFile(excel_path)
             results = {
                 'content_extracted': {},
                 'pii_detected': {},
                 'logos_detected': {},
                 'security_elements': {},
                 'cleansed_content': {},
-                'output_files': {}
+                'output_files': {},
+                'sheets_processed': []
             }
             
-            # Convert DataFrame to text
-            excel_text = df.to_string()
-            results['content_extracted']['main'] = excel_text
-            
-            # PII detection
-            pii_detected = self.detect_pii_with_gemini(excel_text)
-            if pii_detected:
-                results['pii_detected']['main'] = pii_detected
-            
-            # Security analysis
-            security_elements = self.analyze_security_content(excel_text)
-            if security_elements:
-                results['security_elements']['main'] = security_elements
+            # Process each sheet
+            for sheet_name in excel_file.sheet_names:
+                logger.info(f"Processing sheet: {sheet_name}")
+                df = pd.read_excel(excel_path, sheet_name=sheet_name)
+                
+                # Convert DataFrame to text for analysis
+                excel_text = df.to_string()
+                results['content_extracted'][sheet_name] = excel_text
+                
+                # Enhanced PII detection
+                pii_detected = self.detect_pii_with_gemini(excel_text)
+                if pii_detected:
+                    results['pii_detected'][sheet_name] = pii_detected
+                
+                # Security analysis
+                security_elements = self.analyze_security_content(excel_text)
+                if security_elements:
+                    results['security_elements'][sheet_name] = security_elements
+                
+                # Store sheet info
+                results['sheets_processed'].append({
+                    'name': sheet_name,
+                    'rows': len(df),
+                    'columns': len(df.columns),
+                    'columns_list': df.columns.tolist()
+                })
             
             # Generate cleansed content
             results['cleansed_content'] = self.generate_cleansed_content(results)
@@ -482,7 +515,7 @@ class ComprehensiveFileProcessor:
             with open(results['output_files']['cleansed_text'], 'w') as f:
                 f.write(results['cleansed_content'])
             
-            # Create cleansed Excel
+            # Create cleansed Excel with cell-by-cell masking
             self.create_cleansed_excel(excel_path, results, results['output_files']['cleansed_excel'])
             
             # Save analysis report
@@ -724,6 +757,10 @@ class ComprehensiveFileProcessor:
                         rect = fitz.Rect(bbox[0], bbox[1], bbox[2], bbox[3])
                         page.add_redact_annot(rect, fill=(0, 0, 0))  # Black fill
                 
+                # Mask PII if detected
+                if f'page_{page_num}' in results.get('pii_detected', {}):
+                    self._mask_pii_text_on_page(page, results['pii_detected'][f'page_{page_num}'])
+                
                 page.apply_redactions()
             
             pdf_document.save(output_pdf_path)
@@ -734,36 +771,216 @@ class ComprehensiveFileProcessor:
         except Exception as e:
             logger.error(f"Failed to create cleansed PDF: {e}")
     
-    def create_cleansed_excel(self, original_excel_path: str, results: Dict[str, Any], output_excel_path: str):
-        """Create a cleansed Excel file with PII masked"""
+    def _mask_pii_text_on_page(self, page, pii_data: Dict[str, List[str]]):
+        """
+        Mask PII text on a PDF page by finding text instances and applying redaction
+        
+        Args:
+            page: PyMuPDF page object
+            pii_data: Dictionary of PII types and detected values
+        """
         try:
-            df = pd.read_excel(original_excel_path)
+            # Get all text instances on the page with their coordinates
+            text_instances = page.get_text("dict")
             
-            # Apply PII masking to DataFrame
-            if 'main' in results.get('pii_detected', {}):
-                pii_data = results['pii_detected']['main']
-                
-                # Mask emails
-                if 'emails' in pii_data:
-                    for email in pii_data['emails']:
-                        df = df.replace(email, '[REDACTED_EMAIL]')
-                
-                # Mask names
-                if 'names' in pii_data:
-                    for name in pii_data['names']:
-                        df = df.replace(name, '[REDACTED_NAME]')
-                
-                # Mask phones
-                if 'phones' in pii_data:
-                    for phone in pii_data['phones']:
-                        df = df.replace(phone, '[REDACTED_PHONE]')
+            for pii_type, pii_values in pii_data.items():
+                for pii_value in pii_values:
+                    # Find text instances that match this PII value
+                    for block in text_instances.get("blocks", []):
+                        if "lines" in block:
+                            for line in block["lines"]:
+                                for span in line["spans"]:
+                                    text = span["text"]
+                                    
+                                    # Check if this span contains the PII value
+                                    if pii_value.lower() in text.lower():
+                                        # Get the bounding box for this span
+                                        bbox = span["bbox"]  # [x0, y0, x1, y1]
+                                        
+                                        # Create redaction rectangle
+                                        rect = fitz.Rect(bbox[0], bbox[1], bbox[2], bbox[3])
+                                        
+                                        # Add redaction annotation with black fill
+                                        page.add_redact_annot(rect, fill=(0, 0, 0))
+                                        
+                                        logger.debug(f"Masked {pii_type}: {pii_value} at {bbox}")
             
-            # Save cleansed Excel
-            df.to_excel(output_excel_path, index=False)
+        except Exception as e:
+            logger.error(f"Failed to mask PII text on page: {e}")
+    
+    def create_cleansed_excel(self, original_excel_path: str, results: Dict[str, Any], output_excel_path: str):
+        """Create a cleansed Excel file with comprehensive PII masking"""
+        try:
+            from openpyxl import load_workbook
+            import re
+            
+            # Load the original Excel file
+            wb = load_workbook(original_excel_path)
+            
+            # Process each sheet
+            for sheet_name in wb.sheetnames:
+                ws = wb[sheet_name]
+                
+                # Get PII data for this sheet
+                sheet_pii = results.get('pii_detected', {}).get(sheet_name, {})
+                
+                # Process each cell
+                for row in ws.iter_rows():
+                    for cell in row:
+                        if cell.value is not None:
+                            original_value = str(cell.value)
+                            masked_value = self._mask_cell_content(original_value, sheet_pii)
+                            
+                            if masked_value != original_value:
+                                cell.value = masked_value
+                                logger.debug(f"Masked cell {cell.coordinate}: {original_value} -> {masked_value}")
+            
+            # Save the cleansed Excel file
+            wb.save(output_excel_path)
             logger.info(f"Cleansed Excel saved to: {output_excel_path}")
             
         except Exception as e:
             logger.error(f"Failed to create cleansed Excel: {e}")
+            # Fallback to pandas method
+            self._create_cleansed_excel_fallback(original_excel_path, results, output_excel_path)
+    
+    def _mask_cell_content(self, cell_value: str, sheet_pii: Dict[str, List[str]]) -> str:
+        """Mask PII content in a single cell"""
+        import re
+        
+        masked_value = cell_value
+        
+        # Define masking patterns for different PII types
+        masking_patterns = {
+            'emails': r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b',
+            'phones': r'\b(?:\+?1[-.\s]?)?\(?[0-9]{3}\)?[-.\s]?[0-9]{3}[-.\s]?[0-9]{4}\b',
+            'ip_address': r'\b(?:[0-9]{1,3}\.){3}[0-9]{1,3}\b',
+            'ip_address_v6': r'\b(?:[0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}\b',
+            'mac_address': r'\b(?:[0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2}\b',
+            'ssn': r'\b\d{3}-?\d{2}-?\d{4}\b',
+            'credit_card': r'\b\d{4}[-\s]?\d{4}[-\s]?\d{4}[-\s]?\d{4}\b',
+            'aadhaar': r'\b\d{4}[-\s]?\d{4}[-\s]?\d{4}\b',
+            'address': r'\b\d+\s+[A-Za-z\s]+(?:Street|St|Avenue|Ave|Road|Rd|Drive|Dr|Lane|Ln|Boulevard|Blvd|Place|Pl|Court|Ct|Way|Circle|Cir|Parkway|Pkwy)\b',
+            'zip_code': r'\b\d{5}(?:-\d{4})?\b',
+            'employee_id': r'\b(?:EMP|Employee|ID)[\s#:]*[A-Za-z0-9]{3,12}\b',
+            'account_number': r'\b(?:Account|Acct|Acc)[\s#:]*\d{8,16}\b',
+            'bank_routing': r'\b\d{9}\b',
+            'financial_amount': r'\$\d{1,3}(?:,\d{3})*(?:\.\d{2})?\b',
+            'tax_id': r'\b(?:Tax|TIN|EIN)[\s#:]*\d{2}-\d{7}\b',
+            'driver_license': r'\b[A-Z]\d{7,8}\b',
+            'vin_number': r'\b[A-HJ-NPR-Z0-9]{17}\b',
+            'medical_record': r'\b(?:MRN|Medical|Record)[\s#:]*[A-Za-z0-9]{6,12}\b',
+            'patient_id': r'\b(?:Patient|PID)[\s#:]*[A-Za-z0-9]{6,12}\b'
+        }
+        
+        # Mask different PII types
+        for pii_type, pattern in masking_patterns.items():
+            matches = re.finditer(pattern, masked_value, re.IGNORECASE)
+            for match in reversed(list(matches)):  # Reverse to maintain positions
+                if pii_type == 'emails':
+                    masked_value = masked_value[:match.start()] + '[REDACTED_EMAIL]' + masked_value[match.end():]
+                elif pii_type in ['phones', 'phone_us', 'phone_international']:
+                    masked_value = masked_value[:match.start()] + '[REDACTED_PHONE]' + masked_value[match.end():]
+                elif pii_type in ['ip_address', 'ip_address_v6', 'mac_address']:
+                    masked_value = masked_value[:match.start()] + '[REDACTED_IP]' + masked_value[match.end():]
+                elif pii_type in ['ssn', 'social_security']:
+                    masked_value = masked_value[:match.start()] + '[REDACTED_SSN]' + masked_value[match.end():]
+                elif pii_type == 'credit_card':
+                    masked_value = masked_value[:match.start()] + '[REDACTED_CC]' + masked_value[match.end():]
+                elif pii_type == 'aadhaar':
+                    masked_value = masked_value[:match.start()] + '[REDACTED_AADHAAR]' + masked_value[match.end():]
+                elif pii_type in ['address', 'address_extended']:
+                    masked_value = masked_value[:match.start()] + '[REDACTED_ADDRESS]' + masked_value[match.end():]
+                elif pii_type == 'zip_code':
+                    masked_value = masked_value[:match.start()] + '[REDACTED_ZIP]' + masked_value[match.end():]
+                elif pii_type in ['employee_id', 'account_number', 'bank_routing', 'tax_id', 'driver_license', 'vin_number', 'medical_record', 'patient_id']:
+                    masked_value = masked_value[:match.start()] + '[REDACTED_ID]' + masked_value[match.end():]
+                elif pii_type == 'financial_amount':
+                    masked_value = masked_value[:match.start()] + '[REDACTED_AMOUNT]' + masked_value[match.end():]
+        
+        # Mask names using enhanced patterns
+        name_patterns = {
+            'full_name': r'\b[A-Z][a-z]+\s+[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?\b',
+            'last_first': r'\b[A-Z][a-z]+,\s*[A-Z][a-z]+\b',
+            'name_with_middle': r'\b[A-Z][a-z]+\s+[A-Z]\.\s+[A-Z][a-z]+\b',
+            'title_name': r'\b(?:Mr|Mrs|Ms|Dr|Prof|Rev)\.?\s+[A-Z][a-z]+\s+[A-Z][a-z]+\b'
+        }
+        
+        for pattern_name, pattern in name_patterns.items():
+            matches = re.finditer(pattern, masked_value, re.IGNORECASE)
+            for match in reversed(list(matches)):
+                # Check if this looks like a real name (not a company name)
+                name_text = match.group()
+                if self._is_likely_person_name(name_text):
+                    masked_value = masked_value[:match.start()] + '[REDACTED_NAME]' + masked_value[match.end():]
+        
+        return masked_value
+    
+    def _is_likely_person_name(self, text: str) -> bool:
+        """Determine if text is likely a person's name rather than a company name"""
+        # Common company suffixes to exclude
+        company_suffixes = ['Inc', 'Corp', 'LLC', 'Ltd', 'Company', 'Co', 'Corporation', 'Limited', 'Group', 'Associates', 'Partners']
+        
+        # Check if text contains company suffixes
+        for suffix in company_suffixes:
+            if suffix.lower() in text.lower():
+                return False
+        
+        # Check if it's a simple two-word pattern (likely person name)
+        words = text.split()
+        if len(words) == 2:
+            return True
+        
+        # Check if it has a middle initial
+        if len(words) == 3 and len(words[1]) == 2 and words[1].endswith('.'):
+            return True
+        
+        return False
+    
+    def _create_cleansed_excel_fallback(self, original_excel_path: str, results: Dict[str, Any], output_excel_path: str):
+        """Fallback method using pandas for Excel cleansing"""
+        try:
+            excel_file = pd.ExcelFile(original_excel_path)
+            
+            with pd.ExcelWriter(output_excel_path, engine='openpyxl') as writer:
+                for sheet_name in excel_file.sheet_names:
+                    df = pd.read_excel(original_excel_path, sheet_name=sheet_name)
+                    
+                    # Apply PII masking to DataFrame
+                    sheet_pii = results.get('pii_detected', {}).get(sheet_name, {})
+                    
+                    # Mask emails
+                    if 'emails' in sheet_pii:
+                        for email in sheet_pii['emails']:
+                            df = df.replace(email, '[REDACTED_EMAIL]')
+                    
+                    # Mask names
+                    if 'names' in sheet_pii:
+                        for name in sheet_pii['names']:
+                            df = df.replace(name, '[REDACTED_NAME]')
+                    
+                    # Mask phones
+                    if 'phones' in sheet_pii:
+                        for phone in sheet_pii['phones']:
+                            df = df.replace(phone, '[REDACTED_PHONE]')
+                    
+                    # Mask addresses
+                    if 'addresses' in sheet_pii:
+                        for address in sheet_pii['addresses']:
+                            df = df.replace(address, '[REDACTED_ADDRESS]')
+                    
+                    # Mask IP addresses
+                    if 'ip_addresses' in sheet_pii:
+                        for ip in sheet_pii['ip_addresses']:
+                            df = df.replace(ip, '[REDACTED_IP]')
+                    
+                    # Write to Excel
+                    df.to_excel(writer, sheet_name=sheet_name, index=False)
+            
+            logger.info(f"Cleansed Excel (fallback) saved to: {output_excel_path}")
+            
+        except Exception as e:
+            logger.error(f"Fallback Excel cleansing failed: {e}")
     
     def create_cleansed_powerpoint(self, original_pptx_path: str, results: Dict[str, Any], output_pptx_path: str):
         """Create a cleansed PowerPoint file with PII masked"""
