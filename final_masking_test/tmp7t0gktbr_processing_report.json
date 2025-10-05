@@ -1,0 +1,62 @@
+{
+  "page_texts": {
+    "0": "CONFIDENTIAL EMPLOYEE RECORD\n\nPERSONAL INFORMATION:\n\nFull Name: John Michael Smith\n\nEmail Address: john.smith@company.com\n\nPhone Number: (555) 123-4567\n\nSocial Security Number: 123-45-6789\n\nDate of Birth: 01/15/1985\n\nHome Address: 123 Main Street, Anytown, NY 12345\n\nFINANCIAL INFORMATION:\n\nBank Account: 1234567890\n\nCredit Card: 4532-1234-5678-9012\nRouting Number: 021000021\nSalary: $75,000.00\n\nCLIENT INFORMATION:\n\nCompany Name: Acme Corporation Inc.\n\nContact Person: Jane Elizabeth Doe\n\nClient Email: jane.doe@acme.com\n\nClient Phone: (555) 987-6543\n\nClient Address: 456 Business Ave, City, CA 90210\n\nTECHNICAL INFORMATION:\nEmployee ID: EMP123456\nDatabase: user_db_123\n\nServer: server.company.com\nMAC Address: 00:1B:44:11:3A:B7\nIP Address: 192.168.1.100\n\nThis document contains sensitive information that should be masked\nbefore sharing with external parties or for compliance purposes."
+  },
+  "pii_detected": {
+    "0": {
+      "names": [
+        "John Michael Smith",
+        "Jane Elizabeth Doe"
+      ],
+      "emails": [
+        "john.smith@company.com",
+        "jane.doe@acme.com"
+      ],
+      "phones": [
+        "(555) 123-4567",
+        "(555) 987-6543"
+      ],
+      "addresses": [
+        "123 Main Street, Anytown, NY 12345",
+        "456 Business Ave, City, CA 90210"
+      ],
+      "ssn": [
+        "123-45-6789"
+      ],
+      "credit_cards": [
+        "4532-1234-5678-9012"
+      ],
+      "dates_of_birth": [
+        "01/15/1985"
+      ],
+      "other_pii": [
+        "1234567890",
+        "021000021",
+        "$75,000.00",
+        "EMP123456",
+        "00:1B:44:11:3A:B7",
+        "192.168.1.100"
+      ]
+    }
+  },
+  "logos_detected": {
+    "0": []
+  },
+  "processing_summary": {
+    "ocr": {
+      "status": "completed",
+      "pages_processed": 1,
+      "total_characters": 888
+    },
+    "pii_detection": {
+      "status": "completed",
+      "pages_with_pii": 1,
+      "total_pii_items": 17
+    },
+    "logo_detection": {
+      "status": "completed",
+      "pages_with_logos": 1,
+      "total_logos": 0
+    }
+  }
+}

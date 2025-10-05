@@ -168,7 +168,7 @@ class RegexPIIDetector(PIIDetectorBase):
 class GeminiVerifier:
     """Gemini-powered verification for PII and logo detections"""
     
-    def __init__(self, api_key: str = None, model_name: str = 'gemini-pro'):
+    def __init__(self, api_key: str = None, model_name: str = 'gemini-2.5-flash'):
         """
         Initialize Gemini verifier
         

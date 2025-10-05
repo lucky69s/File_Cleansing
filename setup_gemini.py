@@ -48,9 +48,8 @@ def setup_gemini_api():
     model_names = [
         'gemini-1.5-flash',
         'gemini-1.5-pro', 
-        'gemini-pro',
         'models/gemini-1.5-flash',
-        'models/gemini-pro'
+        'models/gemini-1.5-pro'
     ]
     
     working_model = None
