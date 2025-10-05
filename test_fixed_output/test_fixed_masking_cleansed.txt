@@ -1,6 +1,0 @@
---- SHEET1 ---
-               Name1               Name2            Name3
-0     [REDACTED_NAME]       [REDACTED_NAME]       [REDACTED_NAME]
-1        [REDACTED_NAME]     [REDACTED_NAME]       [REDACTED_NAME]
-2  [REDACTED_NAME]       [REDACTED_NAME]     [REDACTED_NAME]
-3       [REDACTED_NAME]  [REDACTED_NAME]  [REDACTED_NAME]

@@ -1,0 +1,5 @@
+--- SHEET1 ---
+         Date  Name
+0  2024-01-01  [REDACTED_NAME]
+1  2024-12-31  [REDACTED_NAME]
+2  2023-06-15   [REDACTED_NAME]

@@ -1,0 +1,16 @@
+{
+  "content_extracted": {
+    "slide_0": "Network Topology Diagram\nInternal Team Reviews and Updates",
+    "slide_1": "",
+    "slide_2": "Revision History"
+  },
+  "pii_detected": {},
+  "logos_detected": {},
+  "security_elements": {},
+  "cleansed_content": "--- SLIDE_0 ---\nNetwork Topology Diagram\nInternal Team Reviews and Updates\n\n--- SLIDE_2 ---\nRevision History",
+  "output_files": {
+    "cleansed_text": "web_output/tmp45lvgch1_cleansed.txt",
+    "cleansed_pptx": "web_output/tmp45lvgch1_cleansed.pptx",
+    "analysis_report": "web_output/tmp45lvgch1_analysis.json"
+  }
+}

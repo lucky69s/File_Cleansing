@@ -1,2 +1,0 @@
---- MAIN ---
-IAM Policy: Allow users to access resources. Firewall Rule: Permit HTTP traffic on port 80

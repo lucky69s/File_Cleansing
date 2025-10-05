@@ -1,0 +1,31 @@
+{
+  "file_type": "image",
+  "original_name": "tmpnm5j0wa_.jpg",
+  "processing_timestamp": "2025-10-05 19:56:42",
+  "content_extracted": {
+    "main": "\u00a5 bia ug \u00a9 \u00b0\n\ni\n\nAten Pogamagt\n\n+ ican eS od\nve teem\nStone\nBi geosiecom\none\nGD Mscemptrecabon\n1B teaecomposttecem)\nGrosses\nprec)\nseston\n> son\n\u2018Sone\note\n\nwesceniese wc\n\nssa casacnise"
+  },
+  "pii_detected": {
+    "main": {
+      "names": [
+        "Aten Pogamagt",
+        "Stone"
+      ],
+      "emails": [
+        "geosiecom",
+        "teaecomposttecem"
+      ],
+      "client_names": [
+        "GD Mscemptrecabon"
+      ]
+    }
+  },
+  "logos_detected": {},
+  "security_elements": {},
+  "cleansed_content": "--- MAIN ---\n\u00a5 bia ug \u00a9 \u00b0\n\ni\n\n[REDACTED_NAME]\n\n+ ican eS od\nve teem\n[REDACTED_NAME]\nBi [REDACTED_EMAIL]\none\n[REDACTED_CLIENT]\n1B [REDACTED_EMAIL])\nGrosses\nprec)\nseston\n> son\n\u2018Sone\note\n\nwesceniese wc\n\nssa casacnise",
+  "output_files": {
+    "cleansed_text": "web_output/tmpnm5j0wa__cleansed.txt",
+    "analysis_report": "web_output/tmpnm5j0wa__analysis.json",
+    "masked_image": "web_output/tmpnm5j0wa__masked.jpg"
+  }
+}

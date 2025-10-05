@@ -1,0 +1,17 @@
+{
+  "file_type": "image",
+  "original_name": "tmpgriengaf.png",
+  "processing_timestamp": "2025-10-05 19:29:20",
+  "content_extracted": {
+    "main": "Server Room Confidential\nArchive\n\n+ | |\n\nRestroom\n\nHallway\nBreak Room | Recaption\n\nEmergency\nExit\n\nLi\n\nRESTRICTED\n\n==> Path of access\n\n[D] EMERGENCY EXIT 8 SECURITYCAMERA SECURITY"
+  },
+  "pii_detected": {},
+  "logos_detected": {},
+  "security_elements": {},
+  "cleansed_content": "--- MAIN ---\nServer Room Confidential\nArchive\n\n+ | |\n\nRestroom\n\nHallway\nBreak Room | Recaption\n\nEmergency\nExit\n\nLi\n\nRESTRICTED\n\n==> Path of access\n\n[D] EMERGENCY EXIT 8 SECURITYCAMERA SECURITY",
+  "output_files": {
+    "cleansed_text": "web_output/tmpgriengaf_cleansed.txt",
+    "analysis_report": "web_output/tmpgriengaf_analysis.json",
+    "masked_image": "web_output/tmpgriengaf_masked.jpg"
+  }
+}

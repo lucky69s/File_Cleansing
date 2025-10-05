@@ -1,0 +1,6 @@
+--- SHEET1 ---
+             User           Role     Permissions Department                 Email
+0        [REDACTED_NAME]          Admin     Full Access         IT     [REDACTED_EMAIL]
+1      [REDACTED_NAME]           User       Read Only         HR   [REDACTED_EMAIL]
+2  [REDACTED_EMAIL]  Administrator    Admin Access         IT        [REDACTED_EMAIL]
+3     [REDACTED_NAME]        Manager  Manager Access    Finance  [REDACTED_EMAIL]

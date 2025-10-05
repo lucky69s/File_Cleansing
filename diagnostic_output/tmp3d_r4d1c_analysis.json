@@ -1,0 +1,33 @@
+{
+  "content_extracted": {
+    "Sheet1": "         Date  Name\n0  2024-01-01  John\n1  2024-12-31  Jane\n2  2023-06-15   Bob"
+  },
+  "pii_detected": {
+    "Sheet1": {
+      "names": [
+        "John",
+        "Jane",
+        "Bob"
+      ]
+    }
+  },
+  "logos_detected": {},
+  "security_elements": {},
+  "cleansed_content": "--- SHEET1 ---\n         Date  Name\n0  2024-01-01  [REDACTED_NAME]\n1  2024-12-31  [REDACTED_NAME]\n2  2023-06-15   [REDACTED_NAME]",
+  "output_files": {
+    "cleansed_text": "diagnostic_output/tmp3d_r4d1c_cleansed.txt",
+    "cleansed_excel": "diagnostic_output/tmp3d_r4d1c_cleansed.xlsx",
+    "analysis_report": "diagnostic_output/tmp3d_r4d1c_analysis.json"
+  },
+  "sheets_processed": [
+    {
+      "name": "Sheet1",
+      "rows": 3,
+      "columns": 2,
+      "columns_list": [
+        "Date",
+        "Name"
+      ]
+    }
+  ]
+}

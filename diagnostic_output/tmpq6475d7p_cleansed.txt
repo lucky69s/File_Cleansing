@@ -1,0 +1,5 @@
+--- SHEET1 ---
+      Special  Numbers
+0    [REDACTED]  123.000
+1   [REDACTED_CLIENT]  456.789
+2  [REDACTED_CLIENT] -999.000

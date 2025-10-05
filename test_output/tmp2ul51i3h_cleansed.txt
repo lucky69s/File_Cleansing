@@ -1,2 +1,0 @@
---- MAIN ---
-This is a sample document with PII: [REDACTED_NAME], [REDACTED_EMAIL], [REDACTED_PHONE]

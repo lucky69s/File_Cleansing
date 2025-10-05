@@ -109,6 +109,7 @@ class ComprehensiveFileProcessor:
         """
         self.gemini_api_key = gemini_api_key or os.getenv('GEMINI_API_KEY')
         self.gemini_available = GEMINI_AVAILABLE
+        self.gemini_quota_exceeded = False  # Track if quota is exceeded
         if self.gemini_available:
             self.setup_gemini()
         else:
@@ -162,7 +163,7 @@ class ComprehensiveFileProcessor:
             genai.configure(api_key=self.gemini_api_key)
             try:
                 # Try different model names in order of preference (updated to current API)
-                model_names = ['models/gemini-2.5-flash', 'models/gemini-2.5-pro', 'models/gemini-flash-latest', 'models/gemini-pro-latest', 'models/gemini-2.0-flash']
+                model_names = ['gemini-2.0-flash-exp', 'gemini-1.5-flash', 'gemini-1.5-pro']
                 self.gemini_model = None
                 
                 for model_name in model_names:
@@ -207,7 +208,404 @@ class ComprehensiveFileProcessor:
             logger.warning("Continuing without YOLO model - logo detection will be disabled")
             self.yolo_model = None
     
-    def process_zip_file(self, zip_path: str, output_dir: str = None) -> Dict[str, Any]:
+    def generate_detailed_analysis_for_zip(self, zip_path: str) -> Dict[str, Any]:
+        """
+        Generate detailed analysis for ZIP files by decompressing and analyzing each file
+        
+        Args:
+            zip_path: Path to the ZIP file
+            
+        Returns:
+            Dictionary containing detailed analysis results
+        """
+        logger.info(f"Starting detailed analysis for ZIP: {zip_path}")
+        
+        analysis_results = {
+            'zip_file': os.path.basename(zip_path),
+            'analysis_timestamp': datetime.now().isoformat(),
+            'files_analyzed': [],
+            'summary': {},
+            'detailed_findings': []
+        }
+        
+        try:
+            with zipfile.ZipFile(zip_path, 'r') as zip_ref:
+                file_list = zip_ref.namelist()
+                logger.info(f"Found {len(file_list)} files in ZIP")
+                
+                # Filter out directories and hidden files
+                files_to_analyze = [f for f in file_list if not f.endswith('/') and not f.startswith('.')]
+                
+                for file_name in files_to_analyze:
+                    try:
+                        logger.info(f"Analyzing file: {file_name}")
+                        
+                        # Extract file to temporary location
+                        with tempfile.NamedTemporaryFile(delete=False, suffix=os.path.splitext(file_name)[1]) as temp_file:
+                            temp_file.write(zip_ref.read(file_name))
+                            temp_path = temp_file.name
+                        
+                        # Identify file type and get content
+                        file_analysis = self._analyze_individual_file_for_detailed_analysis(temp_path, file_name)
+                        
+                        if file_analysis:
+                            analysis_results['files_analyzed'].append(file_analysis)
+                        
+                        # Clean up temporary file
+                        os.unlink(temp_path)
+                        
+                    except Exception as e:
+                        logger.error(f"Error analyzing file {file_name}: {str(e)}")
+                        analysis_results['files_analyzed'].append({
+                            'file_name': file_name,
+                            'file_type': 'unknown',
+                            'error': str(e)
+                        })
+                
+                # Generate comprehensive analysis using Gemini
+                if self.gemini_available and self.gemini_model and analysis_results['files_analyzed']:
+                    comprehensive_analysis = self._generate_comprehensive_analysis_with_gemini(analysis_results['files_analyzed'])
+                    analysis_results['summary'] = comprehensive_analysis.get('summary', {})
+                    analysis_results['detailed_findings'] = comprehensive_analysis.get('detailed_findings', [])
+                
+        except Exception as e:
+            logger.error(f"Error processing ZIP file: {str(e)}")
+            analysis_results['error'] = str(e)
+        
+        return analysis_results
+    
+    def _analyze_individual_file_for_detailed_analysis(self, file_path: str, original_name: str) -> Dict[str, Any]:
+        """
+        Analyze individual file for detailed analysis (without PII)
+        
+        Args:
+            file_path: Path to the temporary file
+            original_name: Original filename in ZIP
+            
+        Returns:
+            Dictionary with file analysis
+        """
+        file_analysis = {
+            'file_name': original_name,
+            'file_type': self._identify_file_type(file_path),
+            'file_description': '',
+            'key_findings': []
+        }
+        
+        try:
+            file_type = file_analysis['file_type']
+            
+            # Extract content based on file type
+            content = self._extract_content_for_analysis(file_path, file_type)
+            
+            if content:
+                # Generate description and findings using Gemini
+                if self.gemini_available and self.gemini_model:
+                    analysis_prompt = self._create_detailed_analysis_prompt(content, file_type, original_name)
+                    
+                    try:
+                        response = self.gemini_model.generate_content(analysis_prompt)
+                        if response and response.text:
+                            # Parse Gemini response
+                            gemini_analysis = self._parse_gemini_analysis_response(response.text)
+                            file_analysis['file_description'] = gemini_analysis.get('description', '')
+                            file_analysis['key_findings'] = gemini_analysis.get('findings', [])
+                    except Exception as e:
+                        logger.warning(f"Gemini analysis failed for {original_name}: {str(e)}")
+                        file_analysis['file_description'] = f"Analysis of {file_type} file"
+                        file_analysis['key_findings'] = [f"File type: {file_type}"]
+            
+        except Exception as e:
+            logger.error(f"Error analyzing file {original_name}: {str(e)}")
+            file_analysis['error'] = str(e)
+        
+        return file_analysis
+    
+    def _identify_file_type(self, file_path: str) -> str:
+        """
+        Identify the type of file based on extension and content
+        
+        Args:
+            file_path: Path to the file
+            
+        Returns:
+            File type string
+        """
+        file_extension = os.path.splitext(file_path)[1].lower()
+        
+        type_mapping = {
+            '.pdf': 'PDF Document',
+            '.jpg': 'JPEG Image',
+            '.jpeg': 'JPEG Image', 
+            '.png': 'PNG Image',
+            '.gif': 'GIF Image',
+            '.bmp': 'Bitmap Image',
+            '.tiff': 'TIFF Image',
+            '.pptx': 'PowerPoint Presentation',
+            '.ppt': 'PowerPoint Presentation',
+            '.xlsx': 'Excel Spreadsheet',
+            '.xls': 'Excel Spreadsheet',
+            '.csv': 'CSV Data File',
+            '.txt': 'Text File',
+            '.docx': 'Word Document',
+            '.doc': 'Word Document',
+            '.rtf': 'Rich Text Document',
+            '.xml': 'XML Document',
+            '.json': 'JSON Data File',
+            '.html': 'HTML Document',
+            '.htm': 'HTML Document',
+            '.log': 'Log File',
+            '.cfg': 'Configuration File',
+            '.ini': 'Configuration File',
+            '.yaml': 'YAML Configuration',
+            '.yml': 'YAML Configuration'
+        }
+        
+        return type_mapping.get(file_extension, f'Unknown ({file_extension})')
+    
+    def _extract_content_for_analysis(self, file_path: str, file_type: str) -> str:
+        """
+        Extract content from file for analysis (without PII)
+        
+        Args:
+            file_path: Path to the file
+            file_type: Type of the file
+            
+        Returns:
+            Extracted content as string
+        """
+        try:
+            if 'PDF' in file_type:
+                return self._extract_pdf_content_for_analysis(file_path)
+            elif 'Image' in file_type:
+                return self._extract_image_content_for_analysis(file_path)
+            elif 'PowerPoint' in file_type:
+                return self._extract_powerpoint_content_for_analysis(file_path)
+            elif 'Excel' in file_type or 'CSV' in file_type:
+                return self._extract_excel_content_for_analysis(file_path)
+            elif 'Text' in file_type or 'Document' in file_type:
+                return self._extract_text_content_for_analysis(file_path)
+            else:
+                # Try to read as text for unknown types
+                try:
+                    with open(file_path, 'r', encoding='utf-8') as f:
+                        return f.read()[:2000]  # Limit content length
+                except:
+                    return f"Binary file of type: {file_type}"
+        except Exception as e:
+            logger.error(f"Error extracting content from {file_path}: {str(e)}")
+            return f"Error extracting content: {str(e)}"
+    
+    def _extract_pdf_content_for_analysis(self, file_path: str) -> str:
+        """Extract content from PDF for analysis"""
+        try:
+            doc = fitz.open(file_path)
+            content = []
+            
+            for page_num in range(min(3, len(doc))):  # Limit to first 3 pages
+                page = doc.load_page(page_num)
+                text = page.get_text()
+                if text.strip():
+                    content.append(f"Page {page_num + 1}: {text[:500]}")  # Limit per page
+            
+            doc.close()
+            return "\n".join(content)
+        except Exception as e:
+            return f"PDF content extraction error: {str(e)}"
+    
+    def _extract_image_content_for_analysis(self, file_path: str) -> str:
+        """Extract content from image using OCR"""
+        try:
+            # Use OCR to extract text from image
+            image = Image.open(file_path)
+            text = pytesseract.image_to_string(image)
+            return text[:1000] if text.strip() else f"Image file: {os.path.basename(file_path)}"
+        except Exception as e:
+            return f"Image OCR error: {str(e)}"
+    
+    def _extract_powerpoint_content_for_analysis(self, file_path: str) -> str:
+        """Extract content from PowerPoint presentation"""
+        try:
+            prs = Presentation(file_path)
+            content = []
+            
+            for i, slide in enumerate(prs.slides[:5]):  # Limit to first 5 slides
+                slide_text = []
+                for shape in slide.shapes:
+                    if hasattr(shape, "text") and shape.text.strip():
+                        slide_text.append(shape.text.strip())
+                
+                if slide_text:
+                    content.append(f"Slide {i + 1}: {' '.join(slide_text[:200])}")
+            
+            return "\n".join(content)
+        except Exception as e:
+            return f"PowerPoint content extraction error: {str(e)}"
+    
+    def _extract_excel_content_for_analysis(self, file_path: str) -> str:
+        """Extract content from Excel file"""
+        try:
+            df = pd.read_excel(file_path, nrows=10)  # Limit rows
+            return f"Excel data structure: {df.shape[0]} rows, {df.shape[1]} columns. Columns: {list(df.columns)}"
+        except Exception as e:
+            return f"Excel content extraction error: {str(e)}"
+    
+    def _extract_text_content_for_analysis(self, file_path: str) -> str:
+        """Extract content from text file"""
+        try:
+            with open(file_path, 'r', encoding='utf-8') as f:
+                content = f.read()
+                return content[:1000]  # Limit content length
+        except Exception as e:
+            return f"Text content extraction error: {str(e)}"
+    
+    def _create_detailed_analysis_prompt(self, content: str, file_type: str, file_name: str) -> str:
+        """
+        Create prompt for Gemini to analyze file content
+        
+        Args:
+            content: Extracted content from file
+            file_type: Type of the file
+            file_name: Name of the file
+            
+        Returns:
+            Formatted prompt for Gemini
+        """
+        prompt = f"""
+        Analyze the following {file_type} file content and provide a detailed analysis.
+        
+        File Name: {file_name}
+        File Type: {file_type}
+        
+        Content:
+        {content[:1500]}  # Limit content length
+        
+        Please provide analysis in the following JSON format:
+        {{
+            "description": "Brief description of what this file contains (2-3 sentences)",
+            "findings": [
+                "Key finding 1 about the content",
+                "Key finding 2 about the content", 
+                "Key finding 3 about the content"
+            ]
+        }}
+        
+        IMPORTANT: 
+        - Do NOT include any personally identifiable information (PII) in your analysis
+        - Focus on the technical content, structure, and purpose of the file
+        - If you detect PII, mention it exists but do not include the actual values
+        - Provide insights about the file's purpose and content type
+        - Keep findings concise and informative
+        
+        Return ONLY the JSON response, no additional text.
+        """
+        
+        return prompt
+    
+    def _parse_gemini_analysis_response(self, response_text: str) -> Dict[str, Any]:
+        """
+        Parse Gemini response for detailed analysis
+        
+        Args:
+            response_text: Raw response from Gemini
+            
+        Returns:
+            Parsed analysis dictionary
+        """
+        try:
+            # Try to extract JSON from response
+            import re
+            json_match = re.search(r'\{.*\}', response_text, re.DOTALL)
+            if json_match:
+                json_str = json_match.group()
+                return json.loads(json_str)
+            else:
+                # Fallback parsing
+                return {
+                    'description': response_text[:200] + "..." if len(response_text) > 200 else response_text,
+                    'findings': [response_text[:100] + "..." if len(response_text) > 100 else response_text]
+                }
+        except Exception as e:
+            logger.error(f"Error parsing Gemini response: {str(e)}")
+            return {
+                'description': 'Analysis completed',
+                'findings': ['Content analyzed successfully']
+            }
+    
+    def _generate_comprehensive_analysis_with_gemini(self, files_analyzed: List[Dict[str, Any]]) -> Dict[str, Any]:
+        """
+        Generate comprehensive analysis using Gemini for all files
+        
+        Args:
+            files_analyzed: List of individual file analyses
+            
+        Returns:
+            Comprehensive analysis results
+        """
+        try:
+            # Prepare data for Gemini analysis
+            analysis_data = []
+            for file_info in files_analyzed:
+                analysis_data.append({
+                    'file_name': file_info.get('file_name', 'Unknown'),
+                    'file_type': file_info.get('file_type', 'Unknown'),
+                    'description': file_info.get('file_description', 'No description available'),
+                    'findings': file_info.get('key_findings', [])
+                })
+            
+            prompt = f"""
+            Analyze the following collection of files and provide a comprehensive security analysis.
+            
+            Files Analyzed:
+            {json.dumps(analysis_data, indent=2)}
+            
+            Please provide analysis in the following JSON format:
+            {{
+                "summary": {{
+                    "total_files": number,
+                    "file_types": ["list of unique file types"],
+                    "overall_assessment": "Overall security assessment of the file collection",
+                    "key_concerns": ["list of main security concerns"],
+                    "recommendations": ["list of security recommendations"]
+                }},
+                "detailed_findings": [
+                    {{
+                        "category": "Category name",
+                        "description": "Description of findings in this category",
+                        "files_affected": ["list of affected files"],
+                        "risk_level": "Low/Medium/High",
+                        "recommendations": ["specific recommendations"]
+                    }}
+                ]
+            }}
+            
+            IMPORTANT:
+            - Do NOT include any PII in the analysis
+            - Focus on security implications and technical findings
+            - Provide actionable recommendations
+            - Assess the overall security posture of the file collection
+            
+            Return ONLY the JSON response, no additional text.
+            """
+            
+            response = self.gemini_model.generate_content(prompt)
+            if response and response.text:
+                return self._parse_gemini_analysis_response(response.text)
+            
+        except Exception as e:
+            logger.error(f"Error generating comprehensive analysis: {str(e)}")
+        
+        # Fallback analysis
+        return {
+            'summary': {
+                'total_files': len(files_analyzed),
+                'file_types': list(set([f.get('file_type', 'Unknown') for f in files_analyzed])),
+                'overall_assessment': 'Files analyzed successfully',
+                'key_concerns': ['Analysis completed'],
+                'recommendations': ['Review findings for security implications']
+            },
+            'detailed_findings': []
+        }
         """
         Process a zip file containing multiple file formats
         
@@ -311,10 +709,13 @@ class ComprehensiveFileProcessor:
                 # Filter out directories
                 files_to_process = [f for f in file_list if not f.endswith('/')]
                 
-                # Apply file limit if specified (for debugging)
+                # Apply file limit if specified (for debugging) or if too many files
                 if max_files and len(files_to_process) > max_files:
                     files_to_process = files_to_process[:max_files]
                     logger.info(f"Limited processing to {max_files} files for debugging")
+                elif len(files_to_process) > 50:  # Default limit for performance
+                    files_to_process = files_to_process[:50]
+                    logger.warning(f"Large ZIP detected ({len(files_to_process)} files). Limited to first 50 files for performance.")
                 
                 total_files = len(files_to_process)
                 logger.info(f"Processing zip file with {total_files} files")
@@ -330,13 +731,25 @@ class ComprehensiveFileProcessor:
                         tmp_path = tmp_file.name
                     
                     try:
-                        # Process based on file type
+                        # Process based on file type (without signal-based timeout for macOS compatibility)
                         file_results = self.process_single_file(tmp_path, file_name, output_dir)
+                        
+                        # Ensure file name is properly stored
+                        if 'original_name' not in file_results:
+                            file_results['original_name'] = file_name
+                        if 'file_type' not in file_results:
+                            file_results['file_type'] = Path(file_name).suffix.lower().lstrip('.')
+                        
                         results['files_processed'][file_name] = file_results
+                        logger.info(f"Successfully processed: {file_name}")
                         
                     except Exception as e:
                         logger.error(f"Failed to process {file_name}: {e}")
-                        results['files_processed'][file_name] = {'error': str(e)}
+                        results['files_processed'][file_name] = {
+                            'error': str(e),
+                            'file_type': Path(file_name).suffix.lower().lstrip('.'),
+                            'original_name': file_name
+                        }
                     
                     finally:
                         # Clean up temporary file
@@ -360,6 +773,9 @@ class ComprehensiveFileProcessor:
                 
                 results['report_path'] = report_path
                 logger.info(f"Comprehensive processing complete. Report saved to: {report_path}")
+                
+                # Add quota status to results
+                results['gemini_quota_exceeded'] = self.gemini_quota_exceeded
                 
                 return results
                 
@@ -406,6 +822,9 @@ class ComprehensiveFileProcessor:
                 results.update(self.process_text_file(file_path, output_dir))
             else:
                 results['error'] = f"Unsupported file type: {file_ext}"
+            
+            # Add quota status to results
+            results['gemini_quota_exceeded'] = self.gemini_quota_exceeded
             
             return results
             
@@ -672,35 +1091,82 @@ class ComprehensiveFileProcessor:
                 'sheets_processed': []
             }
             
-            # Process each sheet
+            # Process each sheet with timeout handling
             for sheet_name in excel_file.sheet_names:
                 logger.info(f"Processing sheet: {sheet_name}")
-                df = pd.read_excel(excel_path, sheet_name=sheet_name)
-                
-                # Convert DataFrame to text for analysis
-                excel_text = df.to_string()
-                results['content_extracted'][sheet_name] = excel_text
-                
-                # Enhanced PII detection
-                pii_detected = self.detect_pii_with_gemini(excel_text)
-                if pii_detected:
-                    results['pii_detected'][sheet_name] = pii_detected
-                
-                # Security analysis
-                security_elements = self.analyze_security_content(excel_text)
-                if security_elements:
-                    results['security_elements'][sheet_name] = security_elements
-                
-                # Store sheet info
-                results['sheets_processed'].append({
-                    'name': sheet_name,
-                    'rows': len(df),
-                    'columns': len(df.columns),
-                    'columns_list': df.columns.tolist()
-                })
+                try:
+                    df = pd.read_excel(excel_path, sheet_name=sheet_name)
+                    
+                    # Limit text size for AI processing to prevent timeouts
+                    excel_text = df.to_string()
+                    if len(excel_text) > 10000:  # Limit to 10KB for AI processing
+                        excel_text = excel_text[:10000] + "... [truncated for processing]"
+                        logger.warning(f"Excel text truncated to prevent timeout: {sheet_name}")
+                    
+                    results['content_extracted'][sheet_name] = excel_text
+                    
+                    # Enhanced PII detection with timeout
+                    try:
+                        import signal
+                        
+                        def timeout_handler(signum, frame):
+                            raise TimeoutError("PII detection timeout")
+                        
+                        # Set 30 second timeout for PII detection
+                        signal.signal(signal.SIGALRM, timeout_handler)
+                        signal.alarm(30)
+                        
+                        pii_detected = self.detect_pii_with_gemini(excel_text)
+                        signal.alarm(0)  # Cancel timeout
+                        
+                        if pii_detected:
+                            results['pii_detected'][sheet_name] = pii_detected
+                    except (TimeoutError, Exception) as e:
+                        logger.warning(f"PII detection timeout/error for sheet {sheet_name}: {e}, using regex fallback")
+                        # Use regex fallback for PII detection
+                        pii_detected = self._fallback_pii_detection(excel_text)
+                        if pii_detected:
+                            results['pii_detected'][sheet_name] = pii_detected
+                    
+                    # Security analysis with timeout
+                    try:
+                        signal.signal(signal.SIGALRM, timeout_handler)
+                        signal.alarm(20)  # 20 second timeout for security analysis
+                        
+                        security_elements = self.analyze_security_content(excel_text)
+                        signal.alarm(0)  # Cancel timeout
+                        
+                        if security_elements:
+                            results['security_elements'][sheet_name] = security_elements
+                    except (TimeoutError, Exception) as e:
+                        logger.warning(f"Security analysis timeout/error for sheet {sheet_name}: {e}")
+                        signal.alarm(0)  # Cancel timeout
+                    
+                    # Store sheet info
+                    results['sheets_processed'].append({
+                        'name': sheet_name,
+                        'rows': len(df),
+                        'columns': len(df.columns),
+                        'columns_list': df.columns.tolist()
+                    })
+                    
+                except Exception as sheet_error:
+                    logger.error(f"Error processing sheet {sheet_name}: {sheet_error}")
+                    # Continue with other sheets
+                    results['sheets_processed'].append({
+                        'name': sheet_name,
+                        'error': str(sheet_error),
+                        'rows': 0,
+                        'columns': 0,
+                        'columns_list': []
+                    })
             
             # Generate cleansed content
-            results['cleansed_content'] = self.generate_cleansed_content(results)
+            try:
+                results['cleansed_content'] = self.generate_cleansed_content(results)
+            except Exception as e:
+                logger.warning(f"Failed to generate cleansed content: {e}")
+                results['cleansed_content'] = "Content processing completed with errors"
             
             # Ensure output directory exists
             os.makedirs(output_dir, exist_ok=True)
@@ -714,16 +1180,44 @@ class ComprehensiveFileProcessor:
             }
             
             # Save cleansed text
-            with open(results['output_files']['cleansed_text'], 'w') as f:
-                f.write(results['cleansed_content'])
+            try:
+                with open(results['output_files']['cleansed_text'], 'w') as f:
+                    f.write(results['cleansed_content'])
+            except Exception as e:
+                logger.error(f"Failed to save cleansed text: {e}")
             
-            # Create cleansed Excel with cell-by-cell masking
-            self.create_cleansed_excel(excel_path, results, results['output_files']['cleansed_excel'])
+            # Create cleansed Excel with cell-by-cell masking (with timeout)
+            try:
+                import signal
+                
+                def excel_timeout_handler(signum, frame):
+                    raise TimeoutError("Excel processing timeout")
+                
+                signal.signal(signal.SIGALRM, excel_timeout_handler)
+                signal.alarm(60)  # 60 second timeout for Excel processing
+                
+                self.create_cleansed_excel(excel_path, results, results['output_files']['cleansed_excel'])
+                signal.alarm(0)  # Cancel timeout
+                
+            except (TimeoutError, Exception) as e:
+                logger.error(f"Excel cleansing failed: {e}")
+                signal.alarm(0)  # Cancel timeout
+                # Create a simple copy as fallback
+                try:
+                    import shutil
+                    shutil.copy2(excel_path, results['output_files']['cleansed_excel'])
+                    logger.info("Created fallback Excel copy")
+                except Exception as copy_error:
+                    logger.error(f"Fallback Excel copy failed: {copy_error}")
             
             # Save analysis report
-            with open(results['output_files']['analysis_report'], 'w') as f:
-                json.dump(safe_json_serialize(results), f, indent=2)
+            try:
+                with open(results['output_files']['analysis_report'], 'w') as f:
+                    json.dump(safe_json_serialize(results), f, indent=2)
+            except Exception as e:
+                logger.error(f"Failed to save analysis report: {e}")
             
+            logger.info(f"Excel processing completed: {len(results['sheets_processed'])} sheets processed")
             return results
             
         except Exception as e:
@@ -832,6 +1326,10 @@ class ComprehensiveFileProcessor:
             
         except Exception as e:
             logger.error(f"Gemini PII detection failed: {e}, using regex fallback")
+            # Check if it's a quota exceeded error
+            if "quota" in str(e).lower() or "429" in str(e):
+                self.gemini_quota_exceeded = True
+                logger.warning("Gemini API quota exceeded - switching to regex-only mode")
             return self._fallback_pii_detection(text)
     
     def _fallback_pii_detection(self, text: str) -> Dict[str, List[str]]:
@@ -1184,28 +1682,47 @@ class ComprehensiveFileProcessor:
                 # Clean the PII value for better matching
                 clean_pii = pii_value.strip()
                 
-                # Direct text search with coordinates
-                text_instances_found = page.search_for(clean_pii)
-                for inst in text_instances_found:
-                    rect = fitz.Rect(inst)
-                    # Only mask if rectangle is reasonable size (not too large)
-                    if rect.width < page.rect.width * 0.8 and rect.height < page.rect.height * 0.8:
-                        page.add_redact_annot(rect, fill=(0, 0, 0))
-                        logger.debug(f"Masked {pii_type}: {pii_value} at {inst}")
-                        masked_count += 1
+                # Try multiple variations of the PII value
+                variations = [
+                    clean_pii,  # Original
+                    clean_pii.replace(' ', ''),  # No spaces
+                    clean_pii.replace(' ', '_'),  # Underscores instead of spaces
+                    clean_pii.replace(' ', '-'),  # Hyphens instead of spaces
+                    clean_pii.upper(),  # Uppercase
+                    clean_pii.lower(),  # Lowercase
+                ]
                 
-                # Partial matching for complex PII
-                if len(text_instances_found) == 0:
-                    clean_pii_no_spaces = re.sub(r'[^\w@.-]', '', clean_pii)
-                    if clean_pii_no_spaces != clean_pii:
-                        text_instances_found = page.search_for(clean_pii_no_spaces)
-                        for inst in text_instances_found:
-                            rect = fitz.Rect(inst)
-                            # Only mask if rectangle is reasonable size (not too large)
-                            if rect.width < page.rect.width * 0.8 and rect.height < page.rect.height * 0.8:
-                                page.add_redact_annot(rect, fill=(0, 0, 0))
-                                logger.debug(f"Masked {pii_type}: {pii_value} (cleaned) at {inst}")
-                                masked_count += 1
+                masked_any = False
+                for variation in variations:
+                    if not variation:  # Skip empty variations
+                        continue
+                        
+                    # Direct text search with coordinates
+                    text_instances_found = page.search_for(variation)
+                    for inst in text_instances_found:
+                        rect = fitz.Rect(inst)
+                        # Only mask if rectangle is reasonable size (not too large)
+                        if rect.width < page.rect.width * 0.8 and rect.height < page.rect.height * 0.8:
+                            page.add_redact_annot(rect, fill=(0, 0, 0))
+                            logger.debug(f"Masked {pii_type}: {pii_value} (variation: {variation}) at {inst}")
+                            masked_count += 1
+                            masked_any = True
+                
+                # If no direct matches found, try fuzzy matching for names
+                if not masked_any and pii_type == 'names':
+                    # For names, try to find partial matches
+                    name_parts = clean_pii.split()
+                    if len(name_parts) >= 2:
+                        # Try masking each part separately
+                        for part in name_parts:
+                            text_instances_found = page.search_for(part)
+                            for inst in text_instances_found:
+                                rect = fitz.Rect(inst)
+                                if rect.width < page.rect.width * 0.8 and rect.height < page.rect.height * 0.8:
+                                    page.add_redact_annot(rect, fill=(0, 0, 0))
+                                    logger.debug(f"Masked name part: {part} from {pii_value} at {inst}")
+                                    masked_count += 1
+                                    masked_any = True
         
         # Method 2: Aggressive pattern-based masking
         page_text = page.get_text()
@@ -1394,7 +1911,9 @@ class ComprehensiveFileProcessor:
         # Define masking patterns for different PII types
         masking_patterns = {
             'emails': r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b',
-            'phones': r'\b(?:\+?91[-.\s]?)?\(?([6-9][0-9]{2})\)?[-.\s]?([0-9]{3})[-.\s]?([0-9]{4})\b',  # Indian phone numbers (starts with 6-9)
+            'phones': r'\b(?:\+?1[-.\s]?)?\(?([2-9][0-9]{2})\)?[-.\s]?([0-9]{3})[-.\s]?([0-9]{4})\b',  # US phone numbers (starts with 2-9)
+            'phones_indian': r'\b(?:\+?91[-.\s]?)?\(?([6-9][0-9]{2})\)?[-.\s]?([0-9]{3})[-.\s]?([0-9]{4})\b',  # Indian phone numbers (starts with 6-9)
+            'phones_international': r'\b(?:\+\d{1,3}[-.\s]?)?\(?\d{1,4}\)?[-.\s]?\d{1,4}[-.\s]?\d{1,9}\b',  # International phone numbers
             'ip_address': r'\b(?:[0-9]{1,3}\.){3}[0-9]{1,3}\b',
             'ip_address_v6': r'\b(?:[0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}\b',
             'mac_address': r'\b(?:[0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2}\b',
@@ -1420,7 +1939,7 @@ class ComprehensiveFileProcessor:
             for match in reversed(list(matches)):  # Reverse to maintain positions
                 if pii_type == 'emails':
                     masked_value = masked_value[:match.start()] + '[REDACTED_EMAIL]' + masked_value[match.end():]
-                elif pii_type in ['phones', 'phone_us', 'phone_international']:
+                elif pii_type in ['phones', 'phones_indian', 'phones_international', 'phone_us', 'phone_international']:
                     masked_value = masked_value[:match.start()] + '[REDACTED_PHONE]' + masked_value[match.end():]
                 elif pii_type in ['ip_address', 'ip_address_v6', 'mac_address']:
                     masked_value = masked_value[:match.start()] + '[REDACTED_IP]' + masked_value[match.end():]

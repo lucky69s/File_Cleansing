@@ -1,0 +1,34 @@
+--- PAGE_0 ---
+CONFIDENTIAL DOCUMENT - BEFORE MASKING
+=== PERSONAL INFORMATION ===
+Full Name: [REDACTED_NAME]
+Email Address: [REDACTED_EMAIL]
+Phone Number: [REDACTED_PHONE]
+Social Security Number: [REDACTED]
+Date of Birth: [REDACTED]
+Address: [REDACTED_ADDRESS]
+=== FINANCIAL INFORMATION ===
+[REDACTED]
+Credit Card: [REDACTED]
+[REDACTED]
+Amount: $50,000.00
+=== CLIENT INFORMATION ===
+Company Name: [REDACTED_CLIENT]
+Contact Person: [REDACTED_NAME]
+Client Email: [REDACTED_EMAIL]
+Client Phone: [REDACTED_PHONE]
+Client Address: [REDACTED_ADDRESS]
+=== EMPLOYEE RECORDS ===
+[REDACTED]
+Department: Engineering
+Manager: [REDACTED_NAME]
+Manager Email: [REDACTED_EMAIL]
+Manager Phone: [REDACTED_PHONE]
+=== TECHNICAL INFORMATION ===
+[REDACTED]
+[REDACTED]
+Server: server.company.com
+[REDACTED]
+=== ADDITIONAL NOTES ===
+This document contains sensitive information that should be masked
+before sharing with external parties or for compliance purposes.
