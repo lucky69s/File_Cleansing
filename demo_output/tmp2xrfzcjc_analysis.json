@@ -1,0 +1,23 @@
+{
+  "content_extracted": {
+    "main": "             User           Role     Permissions Department                 Email\n0        John Doe          Admin     Full Access         IT     john.doe@acme.com\n1      Jane Smith           User       Read Only         HR   jane.smith@acme.com\n2  admin@acme.com  Administrator    Admin Access         IT        admin@acme.com\n3     Bob Johnson        Manager  Manager Access    Finance  bob.johnson@acme.com"
+  },
+  "pii_detected": {
+    "main": {
+      "emails": [
+        "john.doe@acme.com",
+        "jane.smith@acme.com",
+        "admin@acme.com",
+        "admin@acme.com",
+        "bob.johnson@acme.com"
+      ]
+    }
+  },
+  "logos_detected": {},
+  "security_elements": {},
+  "cleansed_content": "--- MAIN ---\n             User           Role     Permissions Department                 Email\n0        John Doe          Admin     Full Access         IT     [REDACTED_EMAIL]\n1      Jane Smith           User       Read Only         HR   [REDACTED_EMAIL]\n2  [REDACTED_EMAIL]  Administrator    Admin Access         IT        [REDACTED_EMAIL]\n3     Bob Johnson        Manager  Manager Access    Finance  [REDACTED_EMAIL]",
+  "output_files": {
+    "cleansed_text": "demo_output/tmp2xrfzcjc_cleansed.txt",
+    "analysis_report": "demo_output/tmp2xrfzcjc_analysis.json"
+  }
+}
