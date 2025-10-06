@@ -1,0 +1,23 @@
+{
+  "file_type": "image",
+  "original_name": "tmpdcef2tpk.png",
+  "processing_timestamp": "2025-10-06 06:14:44",
+  "content_extracted": {
+    "main": "o\n\nCheck for a Duo Push\n\nVerify it's you by approving the notification...\n\nSent to \"Android!\" (+++-++- 1311)\n\nom &\nOther options\n\nNeed help?"
+  },
+  "pii_detected": {
+    "main": {
+      "names": [
+        "Duo Push"
+      ]
+    }
+  },
+  "logos_detected": {},
+  "security_elements": {},
+  "cleansed_content": "--- MAIN ---\no\n\nCheck for a [REDACTED_NAME]\n\nVerify it's you by approving the notification...\n\nSent to \"Android!\" (+++-++- 1311)\n\nom &\nOther options\n\nNeed help?",
+  "output_files": {
+    "cleansed_text": "web_output/tmpdcef2tpk_cleansed.txt",
+    "analysis_report": "web_output/tmpdcef2tpk_analysis.json",
+    "masked_image": "web_output/tmpdcef2tpk_masked.jpg"
+  }
+}

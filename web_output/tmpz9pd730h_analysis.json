@@ -1,0 +1,27 @@
+{
+  "content_extracted": {
+    "slide_0": "Network Topology Diagram\nInternal Team Reviews and Updates",
+    "slide_1": "",
+    "slide_2": "Revision History"
+  },
+  "pii_detected": {
+    "slide_0": {
+      "pii_data": {},
+      "document_type": "Technical Diagram",
+      "content_description": "A high-level description indicating this is a network topology diagram. It also indicates internal team review and updates occur on it. It is likely a visual representation of a network's structure, potentially showing devices, connections, and data flow."
+    },
+    "slide_2": {
+      "pii_data": {},
+      "document_type": "Business Document",
+      "content_description": "This is a minimal document consisting only of the title 'Revision History'. It suggests a log of changes made to a document or project."
+    }
+  },
+  "logos_detected": {},
+  "security_elements": {},
+  "cleansed_content": "--- SLIDE_0 ---\nNetwork Topology Diagram\nInternal Team Reviews and Updates\n\n--- SLIDE_2 ---\nRevision History",
+  "output_files": {
+    "cleansed_text": "web_output/tmpz9pd730h_cleansed.txt",
+    "cleansed_pptx": "web_output/tmpz9pd730h_cleansed.pptx",
+    "analysis_report": "web_output/tmpz9pd730h_analysis.json"
+  }
+}

@@ -1,0 +1,617 @@
+{
+  "input_file": "/var/folders/n0/w612pjwj0qg1fp2v8_2xr2jr0000gn/T/tmpvonwkkew.zip",
+  "processing_timestamp": "2025-10-06T06:16:25.219905",
+  "files_processed": {
+    "Files/File_001.png": {
+      "original_name": "tmppp09qgy0.png",
+      "file_type": "image",
+      "processing_timestamp": "2025-10-06 06:16:25",
+      "content_extracted": {
+        "main": "a |\n\u2014\nO.\na:\n= 3\nLu\n\u2014J5\nLu"
+      },
+      "pii_detected": {},
+      "logos_detected": {
+        "main": [
+          {
+            "bbox": [
+              163,
+              423,
+              375,
+              760
+            ],
+            "confidence": 0.5058731436729431,
+            "class": "logo"
+          }
+        ]
+      },
+      "security_elements": {},
+      "cleansed_content": "--- MAIN ---\na |\n\u2014\nO.\na:\n= 3\nLu\n\u2014J5\nLu",
+      "output_files": {
+        "cleansed_text": "web_output/tmppp09qgy0_cleansed.txt",
+        "analysis_report": "web_output/tmppp09qgy0_analysis.json",
+        "masked_image": "web_output/tmppp09qgy0_masked.jpg"
+      },
+      "gemini_quota_exceeded": false
+    },
+    "Files/File_002.png": {
+      "original_name": "tmpxmyxwb4v.png",
+      "file_type": "image",
+      "processing_timestamp": "2025-10-06 06:16:29",
+      "content_extracted": {
+        "main": ""
+      },
+      "pii_detected": {},
+      "logos_detected": {
+        "main": [
+          {
+            "bbox": [
+              409,
+              30,
+              850,
+              479
+            ],
+            "confidence": 0.7899103760719299,
+            "class": "logo"
+          }
+        ]
+      },
+      "security_elements": {},
+      "cleansed_content": "",
+      "output_files": {
+        "cleansed_text": "web_output/tmpxmyxwb4v_cleansed.txt",
+        "analysis_report": "web_output/tmpxmyxwb4v_analysis.json",
+        "masked_image": "web_output/tmpxmyxwb4v_masked.jpg"
+      },
+      "gemini_quota_exceeded": false
+    },
+    "Files/File_003.png": {
+      "original_name": "tmp450nctl3.png",
+      "file_type": "image",
+      "processing_timestamp": "2025-10-06 06:16:29",
+      "content_extracted": {
+        "main": "VISITORS LOG BOOK - PLEASE SIGN IN |MoNTH: march YEAR: 2023\n\nREASON FOR VISIT\n\n=\n\n12203/23| \u2014 Kate Hopkins Sales Demo\n02 |22/03/23 | Kelly Van Stom Meeting James ttodden|"
+      },
+      "pii_detected": {
+        "main": {
+          "names": [
+            "Kate Hopkins",
+            "Kelly Van Stom",
+            "James ttodden"
+          ]
+        }
+      },
+      "logos_detected": {
+        "main": [
+          {
+            "bbox": [
+              518,
+              285,
+              816,
+              495
+            ],
+            "confidence": 0.7889165282249451,
+            "class": "logo"
+          },
+          {
+            "bbox": [
+              511,
+              230,
+              656,
+              499
+            ],
+            "confidence": 0.6003186106681824,
+            "class": "logo"
+          }
+        ]
+      },
+      "security_elements": {},
+      "cleansed_content": "--- MAIN ---\nVISITORS LOG BOOK - PLEASE SIGN IN |MoNTH: march YEAR: 2023\n\nREASON FOR VISIT\n\n=\n\n12203/23| \u2014 [REDACTED_NAME] Sales Demo\n02 |22/03/23 | [REDACTED_NAME] Meeting [REDACTED_NAME]|",
+      "output_files": {
+        "cleansed_text": "web_output/tmp450nctl3_cleansed.txt",
+        "analysis_report": "web_output/tmp450nctl3_analysis.json",
+        "masked_image": "web_output/tmp450nctl3_masked.jpg"
+      },
+      "gemini_quota_exceeded": false
+    },
+    "Files/File_004.png": {
+      "original_name": "tmp65qd79kt.png",
+      "file_type": "image",
+      "processing_timestamp": "2025-10-06 06:16:31",
+      "content_extracted": {
+        "main": "CERTIFICATE OF\nData Destruction\n\nThis certifies that the following data and associated digital files have\nbeen permanently destroyed in compliance with data protection\nregulations and security standards:\n\nType of Data Destroyed:\nConfidential client data, backup files, and encrypted records\n\nQuantity Destroyed:\n1,000 GB of data\n\nDestruction Method:\nSecure data wiping and physical destruction of storage devices\n\nThe above data has been irreversibly destroyed to\nprevent unauthorized access and ensure compliance\nwith privacy laws.\n\nJavier Jacobs\n\nData Security Officer"
+      },
+      "pii_detected": {
+        "main": {
+          "names": [
+            "Javier Jacobs"
+          ]
+        }
+      },
+      "logos_detected": {},
+      "security_elements": {},
+      "cleansed_content": "--- MAIN ---\nCERTIFICATE OF\nData Destruction\n\nThis certifies that the following data and associated digital files have\nbeen permanently destroyed in compliance with data protection\nregulations and security standards:\n\nType of Data Destroyed:\nConfidential client data, backup files, and encrypted records\n\nQuantity Destroyed:\n1,000 GB of data\n\nDestruction Method:\nSecure data wiping and physical destruction of storage devices\n\nThe above data has been irreversibly destroyed to\nprevent unauthorized access and ensure compliance\nwith privacy laws.\n\n[REDACTED_NAME]\n\nData Security Officer",
+      "output_files": {
+        "cleansed_text": "web_output/tmp65qd79kt_cleansed.txt",
+        "analysis_report": "web_output/tmp65qd79kt_analysis.json",
+        "masked_image": "web_output/tmp65qd79kt_masked.jpg"
+      },
+      "gemini_quota_exceeded": false
+    },
+    "Files/File_005.png": {
+      "original_name": "tmpbasf4k_m.png",
+      "file_type": "image",
+      "processing_timestamp": "2025-10-06 06:16:33",
+      "content_extracted": {
+        "main": "INTERNET DMZ TRUSTED PRIVILEGED\n\nRemote Employee]\n\nMobile Devices\n\na\n\nUntrusted Client\n\nMainframe"
+      },
+      "pii_detected": {},
+      "logos_detected": {},
+      "security_elements": {},
+      "cleansed_content": "--- MAIN ---\nINTERNET DMZ TRUSTED PRIVILEGED\n\nRemote Employee]\n\nMobile Devices\n\na\n\nUntrusted Client\n\nMainframe",
+      "output_files": {
+        "cleansed_text": "web_output/tmpbasf4k_m_cleansed.txt",
+        "analysis_report": "web_output/tmpbasf4k_m_analysis.json",
+        "masked_image": "web_output/tmpbasf4k_m_masked.jpg"
+      },
+      "gemini_quota_exceeded": false
+    },
+    "Files/File_006.jpg": {
+      "original_name": "tmpkn_vurl8.jpg",
+      "file_type": "image",
+      "processing_timestamp": "2025-10-06 06:16:34",
+      "content_extracted": {
+        "main": "\u00a5 bia ug \u00a9 \u00b0\n\ni\n\nAten Pogamagt\n\n+ ican eS od\nve teem\nStone\nBi geosiecom\none\nGD Mscemptrecabon\n1B teaecomposttecem)\nGrosses\nprec)\nseston\n> son\n\u2018Sone\note\n\nwesceniese wc\n\nssa casacnise"
+      },
+      "pii_detected": {},
+      "logos_detected": {},
+      "security_elements": {},
+      "cleansed_content": "--- MAIN ---\n\u00a5 bia ug \u00a9 \u00b0\n\ni\n\nAten Pogamagt\n\n+ ican eS od\nve teem\nStone\nBi geosiecom\none\nGD Mscemptrecabon\n1B teaecomposttecem)\nGrosses\nprec)\nseston\n> son\n\u2018Sone\note\n\nwesceniese wc\n\nssa casacnise",
+      "output_files": {
+        "cleansed_text": "web_output/tmpkn_vurl8_cleansed.txt",
+        "analysis_report": "web_output/tmpkn_vurl8_analysis.json",
+        "masked_image": "web_output/tmpkn_vurl8_masked.jpg"
+      },
+      "gemini_quota_exceeded": false
+    },
+    "Files/File_007.png": {
+      "original_name": "tmpl5c695sq.png",
+      "file_type": "image",
+      "processing_timestamp": "2025-10-06 06:16:35",
+      "content_extracted": {
+        "main": "Server Room Confidential\nArchive\n\n+ | |\n\nRestroom\n\nHallway\nBreak Room | Recaption\n\nEmergency\nExit\n\nLi\n\nRESTRICTED\n\n==> Path of access\n\n[D] EMERGENCY EXIT 8 SECURITYCAMERA SECURITY"
+      },
+      "pii_detected": {},
+      "logos_detected": {},
+      "security_elements": {},
+      "cleansed_content": "--- MAIN ---\nServer Room Confidential\nArchive\n\n+ | |\n\nRestroom\n\nHallway\nBreak Room | Recaption\n\nEmergency\nExit\n\nLi\n\nRESTRICTED\n\n==> Path of access\n\n[D] EMERGENCY EXIT 8 SECURITYCAMERA SECURITY",
+      "output_files": {
+        "cleansed_text": "web_output/tmpl5c695sq_cleansed.txt",
+        "analysis_report": "web_output/tmpl5c695sq_analysis.json",
+        "masked_image": "web_output/tmpl5c695sq_masked.jpg"
+      },
+      "gemini_quota_exceeded": false
+    },
+    "Files/File_008.xlsx": {
+      "original_name": "Files/File_008.xlsx",
+      "file_type": ".xlsx",
+      "processing_timestamp": "2025-10-06T06:16:37.305694",
+      "content_extracted": {
+        "Sheet1": "     Employee Full Name Employee ID Date of In-Person Verification Verified By (RA Name) RA Signature / Initials Authorized By (Supervisor)                    Supervisor Email Date of Authorization Token Serial Number Token Issuance Date\n0   Christopher Francis    EMP93203                     2025-06-13           Adriana Lee                      AL               Emily Santos             smithvirginia@gmail.com            2025-06-10         HT-90386-AL          2025-06-13\n1      Margaret Salazar    EMP32537                     2025-06-29        Steven Gilbert                      SG            Jessica Sanders             nathanielhill@yahoo.com            2025-06-28         HT-91521-AL          2025-06-29\n2           Tammy Hardy    EMP99952                     2025-06-01        Alicia Coleman                      AC           Micheal Shaw Jr.         jonathanalvarez@hotmail.com            2025-05-29         HT-91367-AL          2025-06-01\n3           Nicole Wade    EMP89956                     2025-06-01        Dorothy Morgan                      DM           Heather Trujillo                  hector31@black.com            2025-05-29         HT-97226-AL          2025-06-01\n4             Dawn Wong    EMP95067                     2025-06-01         Jasmine Bates                      JB            Jennifer Nelson              gonzalesdavid@hall.biz            2025-05-31         HT-96190-AL          2025-06-01\n5      Hannah Rodriguez    EMP55065                     2025-06-29          Ryan Vazquez                      RV          Michael Contreras            zgilbert@smith-mccoy.biz            2025-06-28         HT-95865-AL          2025-06-29\n6        Laurie Clayton    EMP36328                     2025-06-24          Amanda Kelly                      AK               Courtney Lee                   gharris@yates.com            2025-06-23         HT-98976-AL          2025-06-24\n7         Mark Melendez    EMP71600                     2025-06-02        Timothy Moreno                      TM            Brandi Gonzalez                 markbaker@jones.com            2025-05-30         HT-94852-AL          2025-06-02\n8         Connie Rogers    EMP53733                     2025-06-09       Rebecca Coleman                      RC                     Guy Yu                 linda01@hotmail.com            2025-06-06         HT-93290-AL          2025-06-09\n9          Robert Russo    EMP83247                     2025-06-24         Daisy Barrera                      DB               Amy Campbell                  mwilson@clarke.org            2025-06-22         HT-92160-AL          2025-06-24\n10        Taylor Miller    EMP95081                     2025-06-19      Mrs. Tina Thomas                     MTT          Christopher Jones                 amber36@hotmail.com            2025-06-16         HT-95215-AL          2025-06-19\n11       David Schwartz    EMP61218                     2025-06-21      Alfred Donaldson                      AD              Brianna Evans                   rachel68@bell.com            2025-06-19         HT-91017-AL          2025-06-21\n12        George Lucero    EMP33145                     2025-06-22    Allison Washington                      AW              Holly Coleman                  tonya73@steele.com            2025-06-20         HT-90967-AL          2025-06-22\n13            Roy Blake    EMP94400                     2025-06-12         Brooke Larson                      BL              James Russell         robertwade@walton-poole.com            2025-06-11         HT-99247-AL          2025-06-12\n14      Trevor Gonzalez    EMP89626                     2025-07-01        Allison Harris                      AH             Taylor Vasquez                 stonesara@yahoo.com            2025-06-29         HT-94058-AL          2025-07-01\n15      Jason Dominguez    EMP65654                     2025-06-19            David Luna                      DL            Darrell Watkins                irodriguez@gmail.com            2025-06-18         HT-97695-AL          2025-06-19\n16      Nicholas Morris    EMP12431                     2025-06-30         William Evans                      WE               Kelli Barker                samantha29@burns.com            2025-06-27         HT-95389-AL          2025-06-30\n17   Charles Joseph DDS    EMP70911                     2025-06-25          Dennis Silva                      DS               Dylan Vaughn                 michael38@gmail.com            2025-06-22         HT-97232-AL          2025-06-25\n18       Sherry Roberts    EMP10345                     2025-06-14    Tiffany Washington                      TW              Joshua Butler                    jose45@yahoo.com            2025-06-13         HT-97928-AL          2025-06-14\n19     Natalie Crawford    EMP18988                     2025-06-14            Susan Hill                      SH                Shawn Moore             doylelindsay@waters.com            2025-06-11         HT-93892-AL          2025-06-14\n20      Lindsay Holland    EMP73399                     2025-06-02         Joseph Gordon                      JG                Larry Perry          espinozadaisy@anderson.biz            2025-05-30         HT-90189-AL          2025-06-02\n21         Patricia Lee    EMP93948                     2025-06-16          Jordan Burns                      JB             Kathryn Howard               jamesdaniels@cain.org            2025-06-13         HT-91341-AL          2025-06-16\n22     Christopher Diaz    EMP66905                     2025-06-04       Michele Johnson                      MJ              Jason Wheeler                  zglenn@mahoney.biz            2025-06-01         HT-90041-AL          2025-06-04\n23         Mary Bonilla    EMP30696                     2025-06-27            Wayne Cole                      WC                 Kayla Bird             mccallanthony@gmail.com            2025-06-24         HT-98324-AL          2025-06-27\n24       Jamie Gonzalez    EMP99106                     2025-06-06       Vanessa Spencer                      VS              Anthony Keith                  lovekelsey@may.com            2025-06-05         HT-99344-AL          2025-06-06\n25        Sandra Thomas    EMP47454                     2025-06-24          Maria Nelson                      MN                Erin French            virginiabryant@gmail.com            2025-06-21         HT-90191-AL          2025-06-24\n26           Sandra Kim    EMP88162                     2025-06-22      Alexandra Burton                      AB             Joseph Huffman        george22@bryant-campbell.com            2025-06-21         HT-94556-AL          2025-06-22\n27      Morgan Williams    EMP82226                     2025-06-21            Jason Gill                      JG                Joan Harris         theresaharrison@hotmail.com            2025-06-18         HT-93653-AL          2025-06-21\n28         Nathan James    EMP93437                     2025-06-13           Tara Bryant                      TB                  Sarah Lee                   karla72@yahoo.com            2025-06-12         HT-98856-AL          2025-06-13\n29     Heather Sullivan    EMP79753                     2025-06-30            James Shaw                      JS              Joshua Barton          benjamin09@klein-woods.com            2025-06-29         HT-99200-AL          2025-06-30\n30  Christopher Johnson    EMP72447                     2025-06-20         Michael Brown                      MB             Donald Rowland             justinnoble@hotmail.com            2025-06-18         HT-91618-AL          2025-06-20\n31        Amanda Taylor    EMP91574                     2025-06-18    Valerie Villanueva                      VV           Ethan Richardson          michael52@rojas-carter.com            2025-06-16         HT-99977-AL          2025-06-18\n32    Mr. Kenneth Lopez    EMP19217                     2025-06-12     Phillip Alexander                      PA               Keith Landry       ejacobs@hernandez-freeman.org            2025-06-11         HT-91961-AL          2025-06-12\n33        James Gilbert    EMP80490                     2025-06-07       William Johnson                      WJ               Alex Skinner              huffsonya@franklin.net            2025-06-04         HT-99258-AL          2025-06-07\n34   Catherine Peterson    EMP43226                     2025-06-17             Adam Byrd                      AB            Jeffrey Sanford       christensenbrittany@yahoo.com            2025-06-16         HT-91982-AL          2025-06-17\n35       Vincent Hughes    EMP44462                     2025-06-09           Daniel Bond                      DB   Mrs. Kathryn Williams MD                  lisa83@hotmail.com            2025-06-06         HT-92635-AL          2025-06-09\n36        Angel Schultz    EMP18054                     2025-06-21          Edward Smith                      ES               Ashley Jones                  qyoung@hotmail.com            2025-06-19         HT-97270-AL          2025-06-21\n37      Brian Zimmerman    EMP44475                     2025-06-17         Juan Thompson                      JT            Tyler Gutierrez                  froberts@yahoo.com            2025-06-16         HT-93754-AL          2025-06-17\n38          Alan Henson    EMP51381                     2025-06-20          Jimmy Martin                      JM        Christopher Sanchez                chenderson@gmail.com            2025-06-17         HT-98697-AL          2025-06-20\n39         Laura Benton    EMP23101                     2025-06-20            Megan Hall                      MH               Andrew Jones                 andreking@floyd.com            2025-06-18         HT-96853-AL          2025-06-20\n40        Carla Krueger    EMP62118                     2025-06-26      Savannah Proctor                      SP             Robert Schmidt                ronald57@andrews.com            2025-06-24         HT-91530-AL          2025-06-26\n41  ... [truncated for processing]"
+      },
+      "pii_detected": {
+        "Sheet1": {
+          "emails": [
+            "smithvirginia@gmail.com",
+            "nathanielhill@yahoo.com",
+            "jonathanalvarez@hotmail.com",
+            "hector31@black.com",
+            "gonzalesdavid@hall.biz",
+            "zgilbert@smith-mccoy.biz",
+            "gharris@yates.com",
+            "markbaker@jones.com",
+            "linda01@hotmail.com",
+            "mwilson@clarke.org",
+            "amber36@hotmail.com",
+            "rachel68@bell.com",
+            "tonya73@steele.com",
+            "robertwade@walton-poole.com",
+            "stonesara@yahoo.com",
+            "irodriguez@gmail.com",
+            "samantha29@burns.com",
+            "michael38@gmail.com",
+            "jose45@yahoo.com",
+            "doylelindsay@waters.com",
+            "espinozadaisy@anderson.biz",
+            "jamesdaniels@cain.org",
+            "zglenn@mahoney.biz",
+            "mccallanthony@gmail.com",
+            "lovekelsey@may.com",
+            "virginiabryant@gmail.com",
+            "george22@bryant-campbell.com",
+            "theresaharrison@hotmail.com",
+            "karla72@yahoo.com",
+            "benjamin09@klein-woods.com",
+            "justinnoble@hotmail.com",
+            "michael52@rojas-carter.com",
+            "ejacobs@hernandez-freeman.org",
+            "huffsonya@franklin.net",
+            "christensenbrittany@yahoo.com",
+            "lisa83@hotmail.com",
+            "qyoung@hotmail.com",
+            "froberts@yahoo.com",
+            "chenderson@gmail.com",
+            "andreking@floyd.com",
+            "ronald57@andrews.com"
+          ],
+          "names": [
+            "Christopher Francis",
+            "Adriana Lee",
+            "Emily Santos",
+            "Margaret Salazar",
+            "Steven Gilbert",
+            "Jessica Sanders",
+            "Tammy Hardy",
+            "Alicia Coleman",
+            "Micheal Shaw",
+            "Nicole Wade",
+            "Dorothy Morgan",
+            "Heather Trujillo",
+            "Dawn Wong",
+            "Jasmine Bates",
+            "Jennifer Nelson",
+            "Hannah Rodriguez",
+            "Ryan Vazquez",
+            "Michael Contreras",
+            "Laurie Clayton",
+            "Amanda Kelly",
+            "Courtney Lee",
+            "Mark Melendez",
+            "Timothy Moreno",
+            "Brandi Gonzalez",
+            "Connie Rogers",
+            "Rebecca Coleman",
+            "Guy Yu",
+            "Robert Russo",
+            "Daisy Barrera",
+            "Amy Campbell",
+            "Taylor Miller",
+            "Tina Thomas",
+            "Christopher Jones",
+            "David Schwartz",
+            "Alfred Donaldson",
+            "Brianna Evans",
+            "George Lucero",
+            "Allison Washington",
+            "Holly Coleman",
+            "Roy Blake",
+            "Brooke Larson",
+            "James Russell",
+            "Trevor Gonzalez",
+            "Allison Harris",
+            "Taylor Vasquez",
+            "Jason Dominguez",
+            "David Luna",
+            "Darrell Watkins",
+            "Nicholas Morris",
+            "William Evans",
+            "Kelli Barker",
+            "Charles Joseph",
+            "Dennis Silva",
+            "Dylan Vaughn",
+            "Sherry Roberts",
+            "Tiffany Washington",
+            "Joshua Butler",
+            "Natalie Crawford",
+            "Susan Hill",
+            "Shawn Moore",
+            "Lindsay Holland",
+            "Joseph Gordon",
+            "Larry Perry",
+            "Patricia Lee",
+            "Jordan Burns",
+            "Kathryn Howard",
+            "Christopher Diaz",
+            "Michele Johnson",
+            "Jason Wheeler",
+            "Mary Bonilla",
+            "Wayne Cole",
+            "Kayla Bird",
+            "Jamie Gonzalez",
+            "Vanessa Spencer",
+            "Anthony Keith",
+            "Sandra Thomas",
+            "Maria Nelson",
+            "Erin French",
+            "Sandra Kim",
+            "Alexandra Burton",
+            "Joseph Huffman",
+            "Morgan Williams",
+            "Jason Gill",
+            "Joan Harris",
+            "Nathan James",
+            "Tara Bryant",
+            "Sarah Lee",
+            "Heather Sullivan",
+            "James Shaw",
+            "Joshua Barton",
+            "Christopher Johnson",
+            "Michael Brown",
+            "Donald Rowland",
+            "Amanda Taylor",
+            "Valerie Villanueva",
+            "Ethan Richardson",
+            "Kenneth Lopez",
+            "Phillip Alexander",
+            "Keith Landry",
+            "James Gilbert",
+            "William Johnson",
+            "Alex Skinner",
+            "Catherine Peterson",
+            "Adam Byrd",
+            "Jeffrey Sanford",
+            "Vincent Hughes",
+            "Daniel Bond",
+            "Kathryn Williams",
+            "Angel Schultz",
+            "Edward Smith",
+            "Ashley Jones",
+            "Brian Zimmerman",
+            "Juan Thompson",
+            "Tyler Gutierrez",
+            "Alan Henson",
+            "Jimmy Martin",
+            "Christopher Sanchez",
+            "Laura Benton",
+            "Megan Hall",
+            "Andrew Jones",
+            "Carla Krueger",
+            "Savannah Proctor",
+            "Robert Schmidt"
+          ]
+        }
+      },
+      "logos_detected": {},
+      "security_elements": {},
+      "cleansed_content": "--- SHEET1 ---\n     Employee Full Name Employee ID Date of In-Person Verification Verified By (RA Name) RA Signature / Initials Authorized By (Supervisor)                    Supervisor Email Date of Authorization Token Serial Number Token Issuance Date\n0   [REDACTED_NAME]    EMP93203                     2025-06-13           [REDACTED_NAME]                      AL               [REDACTED_NAME]             [REDACTED_EMAIL]            2025-06-10         HT-90386-AL          2025-06-13\n1      [REDACTED_NAME]    EMP32537                     2025-06-29        [REDACTED_NAME]                      SG            [REDACTED_NAME]             [REDACTED_EMAIL]            2025-06-28         HT-91521-AL          2025-06-29\n2           [REDACTED_NAME]    EMP99952                     2025-06-01        [REDACTED_NAME]                      AC           [REDACTED_NAME] Jr.         [REDACTED_EMAIL]            2025-05-29         HT-91367-AL          2025-06-01\n3           [REDACTED_NAME]    EMP89956                     2025-06-01        [REDACTED_NAME]                      DM           [REDACTED_NAME]                  [REDACTED_EMAIL]            2025-05-29         HT-97226-AL          2025-06-01\n4             [REDACTED_NAME]    EMP95067                     2025-06-01         [REDACTED_NAME]                      JB            [REDACTED_NAME]              [REDACTED_EMAIL]            2025-05-31         HT-96190-AL          2025-06-01\n5      [REDACTED_NAME]    EMP55065                     2025-06-29          [REDACTED_NAME]                      RV          [REDACTED_NAME]            [REDACTED_EMAIL]            2025-06-28         HT-95865-AL          2025-06-29\n6        [REDACTED_NAME]    EMP36328                     2025-06-24          [REDACTED_NAME]                      AK               [REDACTED_NAME]                   [REDACTED_EMAIL]            2025-06-23         HT-98976-AL          2025-06-24\n7         [REDACTED_NAME]    EMP71600                     2025-06-02        [REDACTED_NAME]                      TM            [REDACTED_NAME]                 [REDACTED_EMAIL]            2025-05-30         HT-94852-AL          2025-06-02\n8         [REDACTED_NAME]    EMP53733                     2025-06-09       [REDACTED_NAME]                      RC                     [REDACTED_NAME]                 [REDACTED_EMAIL]            2025-06-06         HT-93290-AL          2025-06-09\n9          [REDACTED_NAME]    EMP83247                     2025-06-24         [REDACTED_NAME]                      DB               [REDACTED_NAME]                  [REDACTED_EMAIL]            2025-06-22         HT-92160-AL          2025-06-24\n10        [REDACTED_NAME]    EMP95081                     2025-06-19      Mrs. [REDACTED_NAME]                     MTT          [REDACTED_NAME]                 [REDACTED_EMAIL]            2025-06-16         HT-95215-AL          2025-06-19\n11       [REDACTED_NAME]    EMP61218                     2025-06-21      [REDACTED_NAME]                      AD              [REDACTED_NAME]                   [REDACTED_EMAIL]            2025-06-19         HT-91017-AL          2025-06-21\n12        [REDACTED_NAME]    EMP33145                     2025-06-22    [REDACTED_NAME]                      AW              [REDACTED_NAME]                  [REDACTED_EMAIL]            2025-06-20         HT-90967-AL          2025-06-22\n13            [REDACTED_NAME]    EMP94400                     2025-06-12         [REDACTED_NAME]                      BL              [REDACTED_NAME]         [REDACTED_EMAIL]            2025-06-11         HT-99247-AL          2025-06-12\n14      [REDACTED_NAME]    EMP89626                     2025-07-01        [REDACTED_NAME]                      AH             [REDACTED_NAME]                 [REDACTED_EMAIL]            2025-06-29         HT-94058-AL          2025-07-01\n15      [REDACTED_NAME]    EMP65654                     2025-06-19            [REDACTED_NAME]                      DL            [REDACTED_NAME]                [REDACTED_EMAIL]            2025-06-18         HT-97695-AL          2025-06-19\n16      [REDACTED_NAME]    EMP12431                     2025-06-30         [REDACTED_NAME]                      WE               [REDACTED_NAME]                [REDACTED_EMAIL]            2025-06-27         HT-95389-AL          2025-06-30\n17   [REDACTED_NAME] DDS    EMP70911                     2025-06-25          [REDACTED_NAME]                      DS               [REDACTED_NAME]                 [REDACTED_EMAIL]            2025-06-22         HT-97232-AL          2025-06-25\n18       [REDACTED_NAME]    EMP10345                     2025-06-14    [REDACTED_NAME]                      TW              [REDACTED_NAME]                    [REDACTED_EMAIL]            2025-06-13         HT-97928-AL          2025-06-14\n19     [REDACTED_NAME]    EMP18988                     2025-06-14            [REDACTED_NAME]                      SH                [REDACTED_NAME]             [REDACTED_EMAIL]            2025-06-11         HT-93892-AL          2025-06-14\n20      [REDACTED_NAME]    EMP73399                     2025-06-02         [REDACTED_NAME]                      JG                [REDACTED_NAME]          [REDACTED_EMAIL]            2025-05-30         HT-90189-AL          2025-06-02\n21         [REDACTED_NAME]    EMP93948                     2025-06-16          [REDACTED_NAME]                      JB             [REDACTED_NAME]               [REDACTED_EMAIL]            2025-06-13         HT-91341-AL          2025-06-16\n22     [REDACTED_NAME]    EMP66905                     2025-06-04       [REDACTED_NAME]                      MJ              [REDACTED_NAME]                  [REDACTED_EMAIL]            2025-06-01         HT-90041-AL          2025-06-04\n23         [REDACTED_NAME]    EMP30696                     2025-06-27            [REDACTED_NAME]                      WC                 [REDACTED_NAME]             [REDACTED_EMAIL]            2025-06-24         HT-98324-AL          2025-06-27\n24       [REDACTED_NAME]    EMP99106                     2025-06-06       [REDACTED_NAME]                      VS              [REDACTED_NAME]                  [REDACTED_EMAIL]            2025-06-05         HT-99344-AL          2025-06-06\n25        [REDACTED_NAME]    EMP47454                     2025-06-24          [REDACTED_NAME]                      MN                [REDACTED_NAME]            [REDACTED_EMAIL]            2025-06-21         HT-90191-AL          2025-06-24\n26           [REDACTED_NAME]    EMP88162                     2025-06-22      [REDACTED_NAME]                      AB             [REDACTED_NAME]        [REDACTED_EMAIL]            2025-06-21         HT-94556-AL          2025-06-22\n27      [REDACTED_NAME]    EMP82226                     2025-06-21            [REDACTED_NAME]                      JG                [REDACTED_NAME]         [REDACTED_EMAIL]            2025-06-18         HT-93653-AL          2025-06-21\n28         [REDACTED_NAME]    EMP93437                     2025-06-13           [REDACTED_NAME]                      TB                  [REDACTED_NAME]                   [REDACTED_EMAIL]            2025-06-12         HT-98856-AL          2025-06-13\n29     [REDACTED_NAME]    EMP79753                     2025-06-30            [REDACTED_NAME]                      JS              [REDACTED_NAME]          [REDACTED_EMAIL]            2025-06-29         HT-99200-AL          2025-06-30\n30  [REDACTED_NAME]    EMP72447                     2025-06-20         [REDACTED_NAME]                      MB             [REDACTED_NAME]             [REDACTED_EMAIL]            2025-06-18         HT-91618-AL          2025-06-20\n31        [REDACTED_NAME]    EMP91574                     2025-06-18    [REDACTED_NAME]                      VV           [REDACTED_NAME]          [REDACTED_EMAIL]            2025-06-16         HT-99977-AL          2025-06-18\n32    Mr. [REDACTED_NAME]    EMP19217                     2025-06-12     [REDACTED_NAME]                      PA               [REDACTED_NAME]       [REDACTED_EMAIL]            2025-06-11         HT-91961-AL          2025-06-12\n33        [REDACTED_NAME]    EMP80490                     2025-06-07       [REDACTED_NAME]                      WJ               [REDACTED_NAME]              [REDACTED_EMAIL]            2025-06-04         HT-99258-AL          2025-06-07\n34   [REDACTED_NAME]    EMP43226                     2025-06-17             [REDACTED_NAME]                      AB            [REDACTED_NAME]       [REDACTED_EMAIL]            2025-06-16         HT-91982-AL          2025-06-17\n35       [REDACTED_NAME]    EMP44462                     2025-06-09           [REDACTED_NAME]                      DB   Mrs. [REDACTED_NAME] MD                  [REDACTED_EMAIL]            2025-06-06         HT-92635-AL          2025-06-09\n36        [REDACTED_NAME]    EMP18054                     2025-06-21          [REDACTED_NAME]                      ES               [REDACTED_NAME]                  [REDACTED_EMAIL]            2025-06-19         HT-97270-AL          2025-06-21\n37      [REDACTED_NAME]    EMP44475                     2025-06-17         [REDACTED_NAME]                      JT            [REDACTED_NAME]                  [REDACTED_EMAIL]            2025-06-16         HT-93754-AL          2025-06-17\n38          [REDACTED_NAME]    EMP51381                     2025-06-20          [REDACTED_NAME]                      JM        [REDACTED_NAME]                [REDACTED_EMAIL]            2025-06-17         HT-98697-AL          2025-06-20\n39         [REDACTED_NAME]    EMP23101                     2025-06-20            [REDACTED_NAME]                      MH               [REDACTED_NAME]                 [REDACTED_EMAIL]            2025-06-18         HT-96853-AL          2025-06-20\n40        [REDACTED_NAME]    EMP62118                     2025-06-26      [REDACTED_NAME]                      SP             [REDACTED_NAME]                [REDACTED_EMAIL]            2025-06-24         HT-91530-AL          2025-06-26\n41  ... [truncated for processing]",
+      "output_files": {
+        "cleansed_text": "web_output/tmpnz6wqjzv_cleansed.txt",
+        "cleansed_excel": "web_output/tmpnz6wqjzv_cleansed.xlsx",
+        "analysis_report": "web_output/tmpnz6wqjzv_analysis.json"
+      },
+      "sheets_processed": [
+        {
+          "name": "Sheet1",
+          "rows": 100,
+          "columns": 10,
+          "columns_list": [
+            "Employee Full Name",
+            "Employee ID",
+            "Date of In-Person Verification",
+            "Verified By (RA Name)",
+            "RA Signature / Initials",
+            "Authorized By (Supervisor)",
+            "Supervisor Email",
+            "Date of Authorization",
+            "Token Serial Number",
+            "Token Issuance Date"
+          ]
+        }
+      ],
+      "gemini_quota_exceeded": false
+    },
+    "Files/File_009.png": {
+      "original_name": "tmp21yn5txg.png",
+      "file_type": "image",
+      "processing_timestamp": "2025-10-06 06:16:37",
+      "content_extracted": {
+        "main": "\u201cGroupName\": \u201cTest-Group\",\n\u201cPolicyDocument\": {\n\n\u201cStatement\u201d: [\n\nt\n\"Action\": [\n's3:Get*\",\ns3:List\u00ae\n1,\n\u201cResource\u201d: \"*\",\n\"Effect\": \u201cAllow\u201d\n+\n\n\"S3-ReadOnly-Policy\u201d"
+      },
+      "pii_detected": {},
+      "logos_detected": {},
+      "security_elements": {},
+      "cleansed_content": "--- MAIN ---\n\u201cGroupName\": \u201cTest-Group\",\n\u201cPolicyDocument\": {\n\n\u201cStatement\u201d: [\n\nt\n\"Action\": [\n's3:Get*\",\ns3:List\u00ae\n1,\n\u201cResource\u201d: \"*\",\n\"Effect\": \u201cAllow\u201d\n+\n\n\"S3-ReadOnly-Policy\u201d",
+      "output_files": {
+        "cleansed_text": "web_output/tmp21yn5txg_cleansed.txt",
+        "analysis_report": "web_output/tmp21yn5txg_analysis.json",
+        "masked_image": "web_output/tmp21yn5txg_masked.jpg"
+      },
+      "gemini_quota_exceeded": false
+    },
+    "Files/File_010.png": {
+      "original_name": "tmpozugx7g_.png",
+      "file_type": "image",
+      "processing_timestamp": "2025-10-06 06:16:38",
+      "content_extracted": {
+        "main": "Rule name\n\ndefault-\nallow-\ninternal\n\ndefault-\nallow-ssh\n\ndefault-\nallow-rdp\n\ndefault-\nallow-icmp\n\nDirection\n\ningress\n\ningress\n\ningress\n\ningress\n\nPriority\n\n65534\n\n65534\n\n65534\n\n65534\n\nSource ranges\n\n18.128.0.0/9\n\n0.0.0.0/8\n\n0.0.0.0/8\n\n0.0.0.0/8\n\nAction\n\nallow\n\nallow\n\nallow\n\nallow\n\nProtocols and ports\n\ntep:8-65535\nudp :8-65535\nicmp\n\ntep:22\n\ntep:3389\n\nicmp\n\nDescription\n\nPermits incoming\nconnections to VM\ninstances from other\ninstances within the\nsame VPC network.\n\nLets you connect to\n\ninstances with tools\nsuch as ssh, scp, or\nsftp.\n\nLets you connect to\ninstances using the\nMicrosoft Remote\nDesktop Protocol (RDP).\n\nLets you use tools such\nas ping."
+      },
+      "pii_detected": {},
+      "logos_detected": {},
+      "security_elements": {},
+      "cleansed_content": "--- MAIN ---\nRule name\n\ndefault-\nallow-\ninternal\n\ndefault-\nallow-ssh\n\ndefault-\nallow-rdp\n\ndefault-\nallow-icmp\n\nDirection\n\ningress\n\ningress\n\ningress\n\ningress\n\nPriority\n\n65534\n\n65534\n\n65534\n\n65534\n\nSource ranges\n\n18.128.0.0/9\n\n0.0.0.0/8\n\n0.0.0.0/8\n\n0.0.0.0/8\n\nAction\n\nallow\n\nallow\n\nallow\n\nallow\n\nProtocols and ports\n\ntep:8-65535\nudp :8-65535\nicmp\n\ntep:22\n\ntep:3389\n\nicmp\n\nDescription\n\nPermits incoming\nconnections to VM\ninstances from other\ninstances within the\nsame VPC network.\n\nLets you connect to\n\ninstances with tools\nsuch as ssh, scp, or\nsftp.\n\nLets you connect to\ninstances using the\nMicrosoft Remote\nDesktop Protocol (RDP).\n\nLets you use tools such\nas ping.",
+      "output_files": {
+        "cleansed_text": "web_output/tmpozugx7g__cleansed.txt",
+        "analysis_report": "web_output/tmpozugx7g__analysis.json",
+        "masked_image": "web_output/tmpozugx7g__masked.jpg"
+      },
+      "gemini_quota_exceeded": false
+    },
+    "Files/File_011.png": {
+      "original_name": "tmpj6jllpzr.png",
+      "file_type": "image",
+      "processing_timestamp": "2025-10-06 06:16:40",
+      "content_extracted": {
+        "main": "o\n\nCheck for a Duo Push\n\nVerify it's you by approving the notification...\n\nSent to \"Android!\" (+++-++- 1311)\n\nom &\nOther options\n\nNeed help?"
+      },
+      "pii_detected": {
+        "main": {
+          "phones": [
+            "1311"
+          ],
+          "client_names": [
+            "Duo"
+          ],
+          "other_pii": [
+            "+++-++-"
+          ]
+        }
+      },
+      "logos_detected": {},
+      "security_elements": {},
+      "cleansed_content": "--- MAIN ---\no\n\nCheck for a [REDACTED_CLIENT] Push\n\nVerify it's you by approving the notification...\n\nSent to \"Android!\" ([REDACTED] [REDACTED_PHONE])\n\nom &\nOther options\n\nNeed help?",
+      "output_files": {
+        "cleansed_text": "web_output/tmpj6jllpzr_cleansed.txt",
+        "analysis_report": "web_output/tmpj6jllpzr_analysis.json",
+        "masked_image": "web_output/tmpj6jllpzr_masked.jpg"
+      },
+      "gemini_quota_exceeded": false
+    },
+    "Files/File_012.pdf": {
+      "original_name": "Files/File_012.pdf",
+      "file_type": ".pdf",
+      "processing_timestamp": "2025-10-06T06:16:41.430048",
+      "content_extracted": {
+        "page_0": "User Registration and         \nDe-registration Process",
+        "page_1": "UserAccessManagementProcess UserAccessManagementProcess\n1Introduction 2Userregistration\nThe_creationofnewuseraccountsandtheongoingmanagementofsystemaccessare 2.1Registrationprocess\nfundamentaltotheprovisionofeffectiveinformationsecurity.Thisprocessdescribeshow\nuseraccountsandaccessrightsshouldberequestedapproved.createdamended Theprocessofuserregistrationisshowninthediagrambelow:\nreviewedandremovedinasecurewaywhichcomplieswith(OrganizationNamelpolicies.\n\nThiscontrolappliestoallsystems.peopleandprocessesthatconstitutetheorganisations\ninformationsystems.includingboardmembersdirectorsemployeessuppliersandother\nthirdpartieswhohave_accessto(OrganizationNamelsystems.\nThefollowingpoliciesandproceduresarerelevanttothisdocument: /\nAccessControlPolicy\nMobileDevicePolicy NO.\nPasswordPolicy\nves\nFigure/1:Userregistrationprocess\nThisprocessisdescribedinmoredetailintheremainderofthissection.",
+        "page_2": "OrganizationName)maintainsandsupportsawidevarietyofITsystemsandthelevelof 2.4Useraccountcreation\naccessrequiredbyindividualstothesesystemsinordertoperformtheirjobrolewillvary\nwidelyacrosstheorganisation.Althoughthespecificsofhowuseraccountsarecreatedwill Onceanapprovedrequestwithsufficientdetailshasbeenreceivedthe(ITServiceDesk\nalsovaryacrosssystems.thefollowingbasicprocessshouldalwaysbefollowed. willmanagethecreationoftheuseraccount.Useraccountsshouldbecreatedinlinewith\nthestandardsestablishedanddocumentedforthatspecificsystem.Thesewilldetail\nparameterssuchasaccountnameformatinitialprogramcalls.assignedprintersetc.\n2.2Requestingaccess\nAccesstoITsystemsshouldberequestedviathe(ITServiceDesk.Whereonlineor 2.5Allocationofsecretauthenticationinformation\nelectronicformsareavailableforspecificsystemstheseshouldbeused.Inadditionto\nsystem-specificdetailsthefollowingshouldalwaysbegiven: Ifpasswordlessauthenticationisnotbeingusedthe(ITServiceDeskwillsetaninitial\npassword.Thiswillbeastrongpasswordaccordingtopublishedguidelines.Arandom\nName passwordgenerationtoolmaybeusedifavailable.Thepasswordwillbesettoexpireupon\nRole firstlogon.atwhichpointtheuserwilldefineanewonewhichisknownonlytothem.\nDepartment\nContactDetails Ifadditionalauthenticationtoolsareto_beused(suchasamulti-factorauthentication\n@Nameoflinemanager method)orpasswordlessauthenticationisavailabletheappropriateprocedureforthe\nStartdate(andenddateifapplicable) setupoftheseitemsshouldbefollowed.\nForeachsystemtowhichaccessisrequestedfurtherinformationmayberequiredsuchas:\nNameofanexistinguserwhoseaccessshouldbeduplicated(ifnewuseris 2.6Useraccessrightsassignment\nperformingthesameorsimilarrole)\n@Modulesrequired Oncetheuseraccounthasbeencreated.accessrightsmaybeassignedtotheaccount.For\nPayrolloremployeenumber mostsystemsthiswillbeachievedbyplacingtheuseraccountinaspecificgrouporrole\nthatisspecifiedontheapprovedrequest.\nWherepossiblerequestsforaccessshouldbepre-approvedbythesystemownerorline\nmanagerbeforebeingsubmittedtothe(ITServiceDeskviatheapproversemailaddress.\n2.7Informingtheuser\n2.3Accessapprovalorrejection UponsuccessfulcompletionofaccountsetuptheITServiceDeskwillinformtheuserof\ntheaccountnameviaemailalongwithinstructionsregardinghowtosetastrongpassword\nAllrequestsforaccesstoaspecificsystemmustbeapprovedbythesystemowner.Thiswill whenchangingtheinitialonesetbytheITServiceDesk(ifappropriate).Theinitial\nnormallybeamanagerwithintheorganisationwithspecificresponsibilityforthesecurity passwordshouldbecommunicatedbytelephone(orothersecuremethod)directlytothe\nanduseofthatsystem.Insomecircumstances.thesystemownermaydelegateauthorityto userafterverifyingtheusersidentity.Iftheuserisnotavailableamessageshouldbeleft\napproverequeststotheemployeeslinemanagerbutthisfactmustberecordedand forthemtocontactthe(ITServiceDesk.Thepasswordshouldnotbeleftasamessage.\nverifiedonaregularbasis.\nIfaphysicalmethodofmulti-factor(passwordless)authenticationisalsorequired(as\nNouseraccountsshouldbecreatedwithouttherequiredapprovalhavingbeengiven.Inthe opposedtousinganapp)thiswillbesenttotheuserbyinternalorexternalpost.For\neventthatapprovalisrefusedthe(ITServiceDeskwillinformthesubmitteroftherequest. externalmailarecordeddeliveryserviceshouldbeused.Correctreceiptofthetoken\ntogetherwithanyreasongiven.Itisuptotherequestertodiscusstherejectiondirectly shouldbeconfirmedwiththeuserbytheITServiceDesk)beforecommunicatingtheinitial\nwiththesystemownerifrequired. password(unlesspasswordlessauthenticationistobeused).",
+        "page_3": "3Useraccessadjustment Contactdetails\nNameoflinemanager\nFromtimetotimethereisaneedtoamenduseraccessrightsoftenas.aresultofrole Dateadjustmentrequiredfrom\nchangesorpromotions.Thisadjustmentmustbecarriedoutinasecuremannertoensure if oftheaboveit Finke ti changing(such ofrol\nthattheprincipl toutintheAi ControlPolic intained. any eal itemsofinformationare inging asamove roleor\nSENSPEINIBNESSEEOIEITENEACEESSCONENFONDBEANNNS department)thenbotholdandnewdetailsshouldbegiven.\nForeachsystemtowhichaccessisrequestedtobeamended.furtherinformationmaybe\n3.1Accessadjustmentprocess required.suchas:\n. . Nameofanexistinguserwhoseaccessshouldbeduplicated(ifamendeduserwillbe\nTheprocessforuseraccessadjustmentisshownbelow: .\nperformingthesameorsimilarrole)\nModulesrequired\nPayrolloremployeenumber\nStart p) Wherepossible.requestsforadjustmentstoaccessrightsshouldbepre-approvedbythe\nsystemownerorlinemanagerbeforebeingsubmittedtotheITServiceDeskfromthe\napproversemailaddress.\nNo\n3.3Accessapprovalorrejection\nves Allrequestsforadjustmentstoaccessrightstoaspecificsystemmustbeapprovedbythe\nsystemowner.Thiswillnormallybeamanagerwithintheorganisationwithspecific\nresponsibilityforthesecurityanduseofthatsystem.Insomecircumstancesthesystem\nownermaydelegateauthoritytoapproverequeststotheemployeeslinemanagerbutthis\nfactmustberecordedandverifiedonaregularbasis.\nNoaccessrightsshouldbeamendedwithouttherequiredapprovalhavingbeengiven.In\ntheeventthatapprovalisrefused.the(ITServiceDeskwillinformthesubmitterofthe\nrequest.togetherwithanyreasongiven.Itisuptotherequestertodiscusstherejection\nFinish directlywiththesystemownerifrequired.\nFigure2:Accessadjustmentprocess\n3.4Adjustaccessrights\n3.2U djust t st Oncetherequesthasbeenapprovedtherequestshouldbeallocatedtoamemberofthe\n. seraccessadjustmentreque: ITServiceDeskJteamtoassigntheamendedaccessrightstotheaccount.Formost\nRequestsforadjustmentstouseraccesstoITsystemsshouldbesenttothe(ITService ore thiswillbe achieved byplacing theuseraccountinadifferentgrouporroleas\nDeskJ.Whereonlineorelectronicformsareavailableforspecificsystems.theseshouldbe Pe PP equest.\nused.Inadditiontosystem-specificdetailsthefollowingshouldalwaysbegiven:\nName\nRole\nDepartment",
+        "page_4": "3.5Informingtheuser 4_Userderegistration\nUponsuccessfulcompletionoftheadjustmentrequesttheITServiceDeskwillinformthe Whenanemployeeorcontractorleavestheorganisationitisvitalthataccesscontrolsare\nuserviaemail. updatedpromptlytoavoidasituationwhereanunauthorisedpersonretainsaccesstoour\nIfaphysicalmethodofmulti-factor(orpasswordless)authenticationisalsorequired(as vores:\nopposedtousinganapp).thiswillbesenttotheuserbyinternalorexternalpost.For\nexternalmailarecordeddeliveryserviceshouldbeused.Correctreceiptofthetoken\nshouldbeconfirmedwiththeuserbytheITServiceDeskbeforecommunicatingtheinitial 4.1Deregistrationprocess\npassword(unlesspasswordlessauthenticationistobeused).\n\nThiswillbeachievedusingtheprocessbelow:\n\nupon\nleaving\nimmediate\n: Finish\n\nFigure3:Userderegistrotionprocess\n\n4.2_Deregistrationrequest\n\nItistheresponsibilityofusersandtheirmanagerstoinformtheITServiceDeskinatimely\n\nmannerwhenemployeesleavetheorganisationandsonolongerneedaccesstoITsystems.\n\nAsmuchadvancenoticeaspossibleshouldbegiven.Inthosecircumstanceswherean\n\nemployeehasbeeninvoluntarilyterminatedatshortnoticetheITServiceDeskmustbe\n\ninformedbytelephoneimmediately.",
+        "page_5": "4.3Assessurgency 5Managementofprivilegedaccessrights\n\nThe(ITServiceDeskwillassesstheurgencyofthederegistrationrequestbasedonthe Privilegedaccessrightsarethosethatinvolveahigherlevelofsystemaccessthanatypical\n\ninformationprovidedandwilldecidewhethertodisabletheuseraccountstraightawayor user.Thisincludesrootordomainadministratoraccessandvarioustypesofsupervisory\n\ntowaituntiltheuserleavestheorganisation.Ingeneralforunfriendlyterminations accesswithinapplicationsystemsanddatabases.\n\nderegistrationwillbecompletedimmediatelywhereasforvoluntaryresignationsitwillbe\n\ndoneonthedaythepersonleaves. Theprocessformanagingprivilegedaccessrightsisbasicallythesameasforothertypesof\nusersbuttheapprovalandreviewaspectsshouldbetreatedmuchmorerigorously.The\nnumberofpeoplewithsuchrightsshouldbecarefullycontrolledandrightsshouldbe\nremovedassoonastheyarenolongerrequired.\n\n4.4_Disableuseraccount\nThefollowingfactorsshouldbeconsideredbythesystemowneraspartoftheapproval\n\nFormostsystemsthe(ITServiceDeskwilltaketheinitialstepofdisablingtheuseraccount criteriaforsuchrequests:\n\nratherthandeletingit.Thiswillpreventaccessbytheuserbutwillretainallinformation\n\nassociatedwiththeaccountanditsdata. Whydoestheuserneedprivilegedaccessrights\n\nIsthereanalternativewaytoachievethedesiredendresultwithoutgranting\nAtalaterdateandwiththesystemownerspermissiontheaccountmaybedeletedonce privilegedaccessrights\nanyoutstandingissueshavebeenresolved. Doestheuserhavethenecessarytrainingandexpertisetoavoidmistakeswhen\n. . . . ee . usingtheprivilegedaccessrights2\n\nAlluseraccountsassociatedwiththeuserinquestionshouldbedisabledevenifSingleSign Forhowlongaretherightsneeded2\n\nOn(SSO)isinplaceforexampleiftheuserisinFinanceaccessto EntraID andtheFinance\n\nsystem(andanyothersystemstheuserhasanaccounton)shouldbedisabled.Thisis Auserwhorequiresprivilegedaccessrightssuchasdomainadminshouldrequestthata\n\nnecessarytopreventtheaccountbeingusedbysomeonewhostillhasaccesstothe separateuseraccountbecreatedwiththeserights(forexampleJohnSmithAdmin).\n\nnetworkinfuture.AccountsshouldbedisabledinorderofimportancesuchastheFinance Undernocircumstancesshouldthepasswordforthedefaultadminuseraccountbeissued.\n\nsystemaccountbeforeanemailaccount. Iftheneedforaccessistemporaryanexpirydateshouldbesetontheuseraccountwhenit\niscreated.\nWhencreatingsuchaccountsitshouldbeemphasisedtotheuserthattheyareonlyforuse\n\n4.5Retrieveauthenticationtoken whenahigherlevelofpermissionsisneeded.Theirnormalloweraccesslevel.account\nshouldbeusedmostofthetime.\n\nIfthederegistereduserhasanyaccess-relatedhardwaresuchasanauthenticationtoken\n\nthisshouldberetrievedaspartoftheterminationprocessandreturnedtothe(ITService Theneedforaccountstoholdprivilegedaccessrightswillbereviewedaccordingtothe\n\nDesk. standardreviewprocessbutmaybeperformedonamorefrequentbasisdependingonthe\nsensitivityofthesystem(s)involved.",
+        "page_6": "6Accessreviews Thescopeofthereviewshouldbedefinedintermsofthesystemsandnetworksthatwillbe\ncovered.\ne ee ae See willmonsre Rereonnal26e0r Theownersofthesystemsandnetworkstobereviewedshouldbeinformedofthe\nepa ney v intentiontocarryoutareviewsothatadequatetime_canbeallocatedtocompleteitwithin\nthetargettimescale.\nThe(ITDepartmentwillcreatealistingallauthorisedusersofeachsystemtogetherwith\n6.1_Accessreviewprocess theircurrentlevelofaccess.Thisshould.asaminimumstatethefollowinginformation:\n@Nameofsystem\n. Username\nStart eUserroletitle\n( y Userdepartment\n- Useraccountname\nDateofuseraccountcreation\nUserrole(s)assigned\nAdditionalaccessrightsassigned\nAreprivilegedaccessrightsassignedtothisaccount\nWhereappropriatesupportinginformationsuchasthespecificpermissionsassociatedwith\neachroledefinedinthesystemshouldalsobeprovided.\nThereportshouldbeproducedinelectronicform(eitherspreadsheetortextdocument)\nandsecurelyemailedtothesystemowner.\nThelistwillbereviewedbythesystemownerandanyaccountsthatshouldnotbe\nmaintainedwillbeidentified.\nSystemownerswilllooktoidentify:\nPeoplewhoshouldnothaveaccess(forexampleleavers)\nUseraccountswithmoreaccessthanrequiredbytherole\nUseraccountswithincorrectroleallocations\n_Useraccountsthat_donotprovideadequateidentificationsuchasgenericorshared\naccounts\nAnyotherissuesthatdonotcomplywiththeorganisationsaccesscontrolpolicy\nAlistofissuesidentifiedshouldbecompiledbythesystemownerandsenttothe\nInformationSecurityManager.Anyissuesthatappeartobeurgentshouldbeflaggedas\n1 Finish f suchwithoutdelaysothatpromptactionmaybetaken.\nj Actionsidentifiedfromthereviewshouldbeprioritisedandcarriedoutaccordingtotheir\n. . urgency.\nFigure_4:Accessreviewprocess"
+      },
+      "pii_detected": {
+        "page_1": {
+          "client_names": [
+            "OrganizationName"
+          ]
+        },
+        "page_2": {
+          "names": [
+            "Althoughthespecificsofhowuseraccountsarecreatedwill Onceanapprovedrequestwithsufficientdetailshasbeenreceivedthe",
+            "Modulesrequired Oncetheuseraccounthasbeencreated"
+          ]
+        },
+        "page_5": {
+          "names": [
+            "Thisis Auserwhorequiresprivilegedaccessrightssuchasdomainadminshouldrequestthata"
+          ]
+        }
+      },
+      "logos_detected": {},
+      "security_elements": {},
+      "cleansed_content": "--- PAGE_0 ---\nUser Registration and         \nDe-registration Process\n\n--- PAGE_1 ---\nUserAccessManagementProcess UserAccessManagementProcess\n1Introduction 2Userregistration\nThe_creationofnewuseraccountsandtheongoingmanagementofsystemaccessare 2.1Registrationprocess\nfundamentaltotheprovisionofeffectiveinformationsecurity.Thisprocessdescribeshow\nuseraccountsandaccessrightsshouldberequestedapproved.createdamended Theprocessofuserregistrationisshowninthediagrambelow:\nreviewedandremovedinasecurewaywhichcomplieswith([REDACTED_CLIENT]lpolicies.\n\nThiscontrolappliestoallsystems.peopleandprocessesthatconstitutetheorganisations\ninformationsystems.includingboardmembersdirectorsemployeessuppliersandother\nthirdpartieswhohave_accessto([REDACTED_CLIENT]lsystems.\nThefollowingpoliciesandproceduresarerelevanttothisdocument: /\nAccessControlPolicy\nMobileDevicePolicy NO.\nPasswordPolicy\nves\nFigure/1:Userregistrationprocess\nThisprocessisdescribedinmoredetailintheremainderofthissection.\n\n--- PAGE_2 ---\nOrganizationName)maintainsandsupportsawidevarietyofITsystemsandthelevelof 2.4Useraccountcreation\naccessrequiredbyindividualstothesesystemsinordertoperformtheirjobrolewillvary\nwidelyacrosstheorganisation.[REDACTED_NAME](ITServiceDesk\nalsovaryacrosssystems.thefollowingbasicprocessshouldalwaysbefollowed. willmanagethecreationoftheuseraccount.Useraccountsshouldbecreatedinlinewith\nthestandardsestablishedanddocumentedforthatspecificsystem.Thesewilldetail\nparameterssuchasaccountnameformatinitialprogramcalls.assignedprintersetc.\n2.2Requestingaccess\nAccesstoITsystemsshouldberequestedviathe(ITServiceDesk.Whereonlineor 2.5Allocationofsecretauthenticationinformation\nelectronicformsareavailableforspecificsystemstheseshouldbeused.Inadditionto\nsystem-specificdetailsthefollowingshouldalwaysbegiven: Ifpasswordlessauthenticationisnotbeingusedthe(ITServiceDeskwillsetaninitial\npassword.Thiswillbeastrongpasswordaccordingtopublishedguidelines.Arandom\nName passwordgenerationtoolmaybeusedifavailable.Thepasswordwillbesettoexpireupon\nRole firstlogon.atwhichpointtheuserwilldefineanewonewhichisknownonlytothem.\nDepartment\nContactDetails Ifadditionalauthenticationtoolsareto_beused(suchasamulti-factorauthentication\n@Nameoflinemanager method)orpasswordlessauthenticationisavailabletheappropriateprocedureforthe\nStartdate(andenddateifapplicable) setupoftheseitemsshouldbefollowed.\nForeachsystemtowhichaccessisrequestedfurtherinformationmayberequiredsuchas:\nNameofanexistinguserwhoseaccessshouldbeduplicated(ifnewuseris 2.6Useraccessrightsassignment\nperformingthesameorsimilarrole)\n@[REDACTED_NAME].accessrightsmaybeassignedtotheaccount.For\nPayrolloremployeenumber mostsystemsthiswillbeachievedbyplacingtheuseraccountinaspecificgrouporrole\nthatisspecifiedontheapprovedrequest.\nWherepossiblerequestsforaccessshouldbepre-approvedbythesystemownerorline\nmanagerbeforebeingsubmittedtothe(ITServiceDeskviatheapproversemailaddress.\n2.7Informingtheuser\n2.3Accessapprovalorrejection UponsuccessfulcompletionofaccountsetuptheITServiceDeskwillinformtheuserof\ntheaccountnameviaemailalongwithinstructionsregardinghowtosetastrongpassword\nAllrequestsforaccesstoaspecificsystemmustbeapprovedbythesystemowner.Thiswill whenchangingtheinitialonesetbytheITServiceDesk(ifappropriate).Theinitial\nnormallybeamanagerwithintheorganisationwithspecificresponsibilityforthesecurity passwordshouldbecommunicatedbytelephone(orothersecuremethod)directlytothe\nanduseofthatsystem.Insomecircumstances.thesystemownermaydelegateauthorityto userafterverifyingtheusersidentity.Iftheuserisnotavailableamessageshouldbeleft\napproverequeststotheemployeeslinemanagerbutthisfactmustberecordedand forthemtocontactthe(ITServiceDesk.Thepasswordshouldnotbeleftasamessage.\nverifiedonaregularbasis.\nIfaphysicalmethodofmulti-factor(passwordless)authenticationisalsorequired(as\nNouseraccountsshouldbecreatedwithouttherequiredapprovalhavingbeengiven.Inthe opposedtousinganapp)thiswillbesenttotheuserbyinternalorexternalpost.For\neventthatapprovalisrefusedthe(ITServiceDeskwillinformthesubmitteroftherequest. externalmailarecordeddeliveryserviceshouldbeused.Correctreceiptofthetoken\ntogetherwithanyreasongiven.Itisuptotherequestertodiscusstherejectiondirectly shouldbeconfirmedwiththeuserbytheITServiceDesk)beforecommunicatingtheinitial\nwiththesystemownerifrequired. password(unlesspasswordlessauthenticationistobeused).\n\n--- PAGE_3 ---\n3Useraccessadjustment Contactdetails\nNameoflinemanager\nFromtimetotimethereisaneedtoamenduseraccessrightsoftenas.aresultofrole Dateadjustmentrequiredfrom\nchangesorpromotions.Thisadjustmentmustbecarriedoutinasecuremannertoensure if oftheaboveit Finke ti changing(such ofrol\nthattheprincipl toutintheAi ControlPolic intained. any eal itemsofinformationare inging asamove roleor\nSENSPEINIBNESSEEOIEITENEACEESSCONENFONDBEANNNS department)thenbotholdandnewdetailsshouldbegiven.\nForeachsystemtowhichaccessisrequestedtobeamended.furtherinformationmaybe\n3.1Accessadjustmentprocess required.suchas:\n. . Nameofanexistinguserwhoseaccessshouldbeduplicated(ifamendeduserwillbe\nTheprocessforuseraccessadjustmentisshownbelow: .\nperformingthesameorsimilarrole)\nModulesrequired\nPayrolloremployeenumber\nStart p) Wherepossible.requestsforadjustmentstoaccessrightsshouldbepre-approvedbythe\nsystemownerorlinemanagerbeforebeingsubmittedtotheITServiceDeskfromthe\napproversemailaddress.\nNo\n3.3Accessapprovalorrejection\nves Allrequestsforadjustmentstoaccessrightstoaspecificsystemmustbeapprovedbythe\nsystemowner.Thiswillnormallybeamanagerwithintheorganisationwithspecific\nresponsibilityforthesecurityanduseofthatsystem.Insomecircumstancesthesystem\nownermaydelegateauthoritytoapproverequeststotheemployeeslinemanagerbutthis\nfactmustberecordedandverifiedonaregularbasis.\nNoaccessrightsshouldbeamendedwithouttherequiredapprovalhavingbeengiven.In\ntheeventthatapprovalisrefused.the(ITServiceDeskwillinformthesubmitterofthe\nrequest.togetherwithanyreasongiven.Itisuptotherequestertodiscusstherejection\nFinish directlywiththesystemownerifrequired.\nFigure2:Accessadjustmentprocess\n3.4Adjustaccessrights\n3.2U djust t st Oncetherequesthasbeenapprovedtherequestshouldbeallocatedtoamemberofthe\n. seraccessadjustmentreque: ITServiceDeskJteamtoassigntheamendedaccessrightstotheaccount.Formost\nRequestsforadjustmentstouseraccesstoITsystemsshouldbesenttothe(ITService ore thiswillbe achieved byplacing theuseraccountinadifferentgrouporroleas\nDeskJ.Whereonlineorelectronicformsareavailableforspecificsystems.theseshouldbe Pe PP equest.\nused.Inadditiontosystem-specificdetailsthefollowingshouldalwaysbegiven:\nName\nRole\nDepartment\n\n--- PAGE_4 ---\n3.5Informingtheuser 4_Userderegistration\nUponsuccessfulcompletionoftheadjustmentrequesttheITServiceDeskwillinformthe Whenanemployeeorcontractorleavestheorganisationitisvitalthataccesscontrolsare\nuserviaemail. updatedpromptlytoavoidasituationwhereanunauthorisedpersonretainsaccesstoour\nIfaphysicalmethodofmulti-factor(orpasswordless)authenticationisalsorequired(as vores:\nopposedtousinganapp).thiswillbesenttotheuserbyinternalorexternalpost.For\nexternalmailarecordeddeliveryserviceshouldbeused.Correctreceiptofthetoken\nshouldbeconfirmedwiththeuserbytheITServiceDeskbeforecommunicatingtheinitial 4.1Deregistrationprocess\npassword(unlesspasswordlessauthenticationistobeused).\n\nThiswillbeachievedusingtheprocessbelow:\n\nupon\nleaving\nimmediate\n: Finish\n\nFigure3:Userderegistrotionprocess\n\n4.2_Deregistrationrequest\n\nItistheresponsibilityofusersandtheirmanagerstoinformtheITServiceDeskinatimely\n\nmannerwhenemployeesleavetheorganisationandsonolongerneedaccesstoITsystems.\n\nAsmuchadvancenoticeaspossibleshouldbegiven.Inthosecircumstanceswherean\n\nemployeehasbeeninvoluntarilyterminatedatshortnoticetheITServiceDeskmustbe\n\ninformedbytelephoneimmediately.\n\n--- PAGE_5 ---\n4.3Assessurgency 5Managementofprivilegedaccessrights\n\nThe(ITServiceDeskwillassesstheurgencyofthederegistrationrequestbasedonthe Privilegedaccessrightsarethosethatinvolveahigherlevelofsystemaccessthanatypical\n\ninformationprovidedandwilldecidewhethertodisabletheuseraccountstraightawayor user.Thisincludesrootordomainadministratoraccessandvarioustypesofsupervisory\n\ntowaituntiltheuserleavestheorganisation.Ingeneralforunfriendlyterminations accesswithinapplicationsystemsanddatabases.\n\nderegistrationwillbecompletedimmediatelywhereasforvoluntaryresignationsitwillbe\n\ndoneonthedaythepersonleaves. Theprocessformanagingprivilegedaccessrightsisbasicallythesameasforothertypesof\nusersbuttheapprovalandreviewaspectsshouldbetreatedmuchmorerigorously.The\nnumberofpeoplewithsuchrightsshouldbecarefullycontrolledandrightsshouldbe\nremovedassoonastheyarenolongerrequired.\n\n4.4_Disableuseraccount\nThefollowingfactorsshouldbeconsideredbythesystemowneraspartoftheapproval\n\nFormostsystemsthe(ITServiceDeskwilltaketheinitialstepofdisablingtheuseraccount criteriaforsuchrequests:\n\nratherthandeletingit.Thiswillpreventaccessbytheuserbutwillretainallinformation\n\nassociatedwiththeaccountanditsdata. Whydoestheuserneedprivilegedaccessrights\n\nIsthereanalternativewaytoachievethedesiredendresultwithoutgranting\nAtalaterdateandwiththesystemownerspermissiontheaccountmaybedeletedonce privilegedaccessrights\nanyoutstandingissueshavebeenresolved. Doestheuserhavethenecessarytrainingandexpertisetoavoidmistakeswhen\n. . . . ee . usingtheprivilegedaccessrights2\n\nAlluseraccountsassociatedwiththeuserinquestionshouldbedisabledevenifSingleSign Forhowlongaretherightsneeded2\n\nOn(SSO)isinplaceforexampleiftheuserisinFinanceaccessto EntraID andtheFinance\n\nsystem(andanyothersystemstheuserhasanaccounton)shouldbedisabled.[REDACTED_NAME]\n\nnecessarytopreventtheaccountbeingusedbysomeonewhostillhasaccesstothe separateuseraccountbecreatedwiththeserights(forexampleJohnSmithAdmin).\n\nnetworkinfuture.AccountsshouldbedisabledinorderofimportancesuchastheFinance Undernocircumstancesshouldthepasswordforthedefaultadminuseraccountbeissued.\n\nsystemaccountbeforeanemailaccount. Iftheneedforaccessistemporaryanexpirydateshouldbesetontheuseraccountwhenit\niscreated.\nWhencreatingsuchaccountsitshouldbeemphasisedtotheuserthattheyareonlyforuse\n\n4.5Retrieveauthenticationtoken whenahigherlevelofpermissionsisneeded.Theirnormalloweraccesslevel.account\nshouldbeusedmostofthetime.\n\nIfthederegistereduserhasanyaccess-relatedhardwaresuchasanauthenticationtoken\n\nthisshouldberetrievedaspartoftheterminationprocessandreturnedtothe(ITService Theneedforaccountstoholdprivilegedaccessrightswillbereviewedaccordingtothe\n\nDesk. standardreviewprocessbutmaybeperformedonamorefrequentbasisdependingonthe\nsensitivityofthesystem(s)involved.\n\n--- PAGE_6 ---\n6Accessreviews Thescopeofthereviewshouldbedefinedintermsofthesystemsandnetworksthatwillbe\ncovered.\ne ee ae See willmonsre Rereonnal26e0r Theownersofthesystemsandnetworkstobereviewedshouldbeinformedofthe\nepa ney v intentiontocarryoutareviewsothatadequatetime_canbeallocatedtocompleteitwithin\nthetargettimescale.\nThe(ITDepartmentwillcreatealistingallauthorisedusersofeachsystemtogetherwith\n6.1_Accessreviewprocess theircurrentlevelofaccess.Thisshould.asaminimumstatethefollowinginformation:\n@Nameofsystem\n. Username\nStart eUserroletitle\n( y Userdepartment\n- Useraccountname\nDateofuseraccountcreation\nUserrole(s)assigned\nAdditionalaccessrightsassigned\nAreprivilegedaccessrightsassignedtothisaccount\nWhereappropriatesupportinginformationsuchasthespecificpermissionsassociatedwith\neachroledefinedinthesystemshouldalsobeprovided.\nThereportshouldbeproducedinelectronicform(eitherspreadsheetortextdocument)\nandsecurelyemailedtothesystemowner.\nThelistwillbereviewedbythesystemownerandanyaccountsthatshouldnotbe\nmaintainedwillbeidentified.\nSystemownerswilllooktoidentify:\nPeoplewhoshouldnothaveaccess(forexampleleavers)\nUseraccountswithmoreaccessthanrequiredbytherole\nUseraccountswithincorrectroleallocations\n_Useraccountsthat_donotprovideadequateidentificationsuchasgenericorshared\naccounts\nAnyotherissuesthatdonotcomplywiththeorganisationsaccesscontrolpolicy\nAlistofissuesidentifiedshouldbecompiledbythesystemownerandsenttothe\nInformationSecurityManager.Anyissuesthatappeartobeurgentshouldbeflaggedas\n1 Finish f suchwithoutdelaysothatpromptactionmaybetaken.\nj Actionsidentifiedfromthereviewshouldbeprioritisedandcarriedoutaccordingtotheir\n. . urgency.\nFigure_4:Accessreviewprocess",
+      "output_files": {
+        "cleansed_text": "web_output/tmpkjqzqr73_cleansed.txt",
+        "cleansed_pdf": "web_output/tmpkjqzqr73_cleansed.pdf",
+        "analysis_report": "web_output/tmpkjqzqr73_analysis.json"
+      },
+      "gemini_quota_exceeded": true
+    },
+    "Files/File_013.png": {
+      "original_name": "tmpurlsza7a.png",
+      "file_type": "image",
+      "processing_timestamp": "2025-10-06 06:16:55",
+      "content_extracted": {
+        "main": "iam create-role \\\n\n--role-name Test-Role \\\n\n--assume-role-policy-document file://Test-Role-Trust-Policy.json \\\n--max-session-duration 7200\n\nOutput:\n\n\"Role\": {\n\n\u201cTest-Role\",\n\u201cAKIATOSFODNN7EXAMPLE\u2122,\n\n\u2018arn: aw:\n\n\u2018CreateDate\n\nam: :12345678012:role/Test-Role\",\n1823 -@5- 24723: 50: 25+00: 00\"\n\u2018AssumeRolePolicyDocument\": {\n\n\"Version\": \"2012-10-17\",\n\n\"Statement\": [\nt\n\"Sid\n\u201cEffect\n\n\u201cPrincipal\u201d: {\n\"AWS\": \u201carn:aws:iam: :12345678012: root\"\na\n\n\"Action\":\n\n\u201csts: AssumeRole\u201d"
+      },
+      "pii_detected": {
+        "main": {
+          "phones": [
+            "12345678012",
+            "12345678012"
+          ]
+        }
+      },
+      "logos_detected": {},
+      "security_elements": {},
+      "cleansed_content": "--- MAIN ---\niam create-role \\\n\n--role-name Test-Role \\\n\n--assume-role-policy-document file://Test-Role-Trust-Policy.json \\\n--max-session-duration 7200\n\nOutput:\n\n\"Role\": {\n\n\u201cTest-Role\",\n\u201cAKIATOSFODNN7EXAMPLE\u2122,\n\n\u2018arn: aw:\n\n\u2018CreateDate\n\nam: :[REDACTED_PHONE]:role/Test-Role\",\n1823 -@5- 24723: 50: 25+00: 00\"\n\u2018AssumeRolePolicyDocument\": {\n\n\"Version\": \"2012-10-17\",\n\n\"Statement\": [\nt\n\"Sid\n\u201cEffect\n\n\u201cPrincipal\u201d: {\n\"AWS\": \u201carn:aws:iam: :[REDACTED_PHONE]: root\"\na\n\n\"Action\":\n\n\u201csts: AssumeRole\u201d",
+      "output_files": {
+        "cleansed_text": "web_output/tmpurlsza7a_cleansed.txt",
+        "analysis_report": "web_output/tmpurlsza7a_analysis.json",
+        "masked_image": "web_output/tmpurlsza7a_masked.jpg"
+      },
+      "gemini_quota_exceeded": true
+    },
+    "Files/File_014.pptx": {
+      "original_name": "Files/File_014.pptx",
+      "file_type": ".pptx",
+      "processing_timestamp": "2025-10-06T06:16:55.862052",
+      "content_extracted": {
+        "slide_0": "Network Topology Diagram\nInternal Team Reviews and Updates",
+        "slide_1": "",
+        "slide_2": "Revision History"
+      },
+      "pii_detected": {
+        "slide_0": {
+          "names": [
+            "Network Topology"
+          ]
+        },
+        "slide_2": {
+          "names": [
+            "Revision History"
+          ]
+        }
+      },
+      "logos_detected": {},
+      "security_elements": {},
+      "cleansed_content": "--- SLIDE_0 ---\n[REDACTED_NAME] Diagram\nInternal Team Reviews and Updates\n\n--- SLIDE_2 ---\n[REDACTED_NAME]",
+      "output_files": {
+        "cleansed_text": "web_output/tmpclo799ka_cleansed.txt",
+        "cleansed_pptx": "web_output/tmpclo799ka_cleansed.pptx",
+        "analysis_report": "web_output/tmpclo799ka_analysis.json"
+      },
+      "gemini_quota_exceeded": true
+    },
+    "Files/File_015.jpg": {
+      "original_name": "tmpsgvqz_xj.jpg",
+      "file_type": "image",
+      "processing_timestamp": "2025-10-06 06:16:56",
+      "content_extracted": {
+        "main": "EE @ & be *\n\nAll services >\n\n$666\n\nAzure Active Directory\n\n\u00bb \u00ab\n\nPolicies\n\u00ae Insights and reporting\n\n%_ Diagnose and solve problems\n\nManage\n\n\u00ab> Named locations\n\n[Custom controls (Preview)\n&% Terms of use\nVPN connectivity\n\nClassic policies\n\nTroubleshooting + Support\nVirtual assistant (Preview)\n\n& New support request\n\nConditional Access | Policies\n\n++ New policy Q Whatif () Refresh QD Got feedback?\n\nPolicy Name\n\nRequire MFA for admins\n\nBlock legacy authentication\n\nRequire MFA for Azure management\n\nRequire MFA for all users"
+      },
+      "pii_detected": {
+        "main": {
+          "names": [
+            "Azure Active",
+            "Conditional Access"
+          ]
+        }
+      },
+      "logos_detected": {},
+      "security_elements": {},
+      "cleansed_content": "--- MAIN ---\nEE @ & be *\n\nAll services >\n\n$666\n\n[REDACTED_NAME] Directory\n\n\u00bb \u00ab\n\nPolicies\n\u00ae Insights and reporting\n\n%_ Diagnose and solve problems\n\nManage\n\n\u00ab> Named locations\n\n[Custom controls (Preview)\n&% Terms of use\nVPN connectivity\n\nClassic policies\n\nTroubleshooting + Support\nVirtual assistant (Preview)\n\n& New support request\n\n[REDACTED_NAME] | Policies\n\n++ New policy Q Whatif () Refresh QD Got feedback?\n\nPolicy Name\n\nRequire MFA for admins\n\nBlock legacy authentication\n\nRequire MFA for Azure management\n\nRequire MFA for all users",
+      "output_files": {
+        "cleansed_text": "web_output/tmpsgvqz_xj_cleansed.txt",
+        "analysis_report": "web_output/tmpsgvqz_xj_analysis.json",
+        "masked_image": "web_output/tmpsgvqz_xj_masked.jpg"
+      },
+      "gemini_quota_exceeded": true
+    }
+  },
+  "security_analysis": {
+    "iam_policies": [],
+    "firewall_rules": [],
+    "ids_ips_logs": [],
+    "network_config": [],
+    "summary": {
+      "iam_policies_count": 0,
+      "firewall_rules_count": 0,
+      "ids_ips_logs_count": 0,
+      "network_config_count": 0
+    }
+  },
+  "cleansed_files": {},
+  "summary": {
+    "total_files": 15,
+    "files_by_type": {
+      "image": 12,
+      ".xlsx": 1,
+      ".pdf": 1,
+      ".pptx": 1
+    },
+    "total_pii_items": 181,
+    "total_logos": 4,
+    "security_elements_found": 0,
+    "processing_success_rate": 100.0
+  }
+}

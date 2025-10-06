@@ -1,0 +1,27 @@
+{
+  "content_extracted": {
+    "slide_0": "Network Topology Diagram\nInternal Team Reviews and Updates",
+    "slide_1": "",
+    "slide_2": "Revision History"
+  },
+  "pii_detected": {
+    "slide_0": {
+      "names": [
+        "Network Topology"
+      ]
+    },
+    "slide_2": {
+      "names": [
+        "Revision History"
+      ]
+    }
+  },
+  "logos_detected": {},
+  "security_elements": {},
+  "cleansed_content": "--- SLIDE_0 ---\n[REDACTED_NAME] Diagram\nInternal Team Reviews and Updates\n\n--- SLIDE_2 ---\n[REDACTED_NAME]",
+  "output_files": {
+    "cleansed_text": "web_output/tmpa_na84rc_cleansed.txt",
+    "cleansed_pptx": "web_output/tmpa_na84rc_cleansed.pptx",
+    "analysis_report": "web_output/tmpa_na84rc_analysis.json"
+  }
+}

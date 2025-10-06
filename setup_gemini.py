@@ -44,12 +44,13 @@ def setup_gemini_api():
         print(f"❌ Failed to configure Gemini API: {e}")
         return False
     
-    # Test different model names
+    # Test different model names (updated for current API)
     model_names = [
-        'gemini-1.5-flash',
-        'gemini-1.5-pro', 
-        'models/gemini-1.5-flash',
-        'models/gemini-1.5-pro'
+        'gemini-2.5-flash',
+        'gemini-2.5-pro',
+        'gemini-2.0-flash',
+        'gemini-flash-latest',
+        'gemini-pro-latest'
     ]
     
     working_model = None

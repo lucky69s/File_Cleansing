@@ -1,0 +1,26 @@
+{
+  "file_type": "image",
+  "original_name": "tmpcthbie3y.png",
+  "processing_timestamp": "2025-10-06 06:07:27",
+  "content_extracted": {
+    "main": "o\n\nCheck for a Duo Push\n\nVerify it's you by approving the notification...\n\nSent to \"Android!\" (+++-++- 1311)\n\nom &\nOther options\n\nNeed help?"
+  },
+  "pii_detected": {
+    "main": {
+      "phones": [
+        "+++-++- 1311"
+      ],
+      "client_names": [
+        "Duo"
+      ]
+    }
+  },
+  "logos_detected": {},
+  "security_elements": {},
+  "cleansed_content": "--- MAIN ---\no\n\nCheck for a [REDACTED_CLIENT] Push\n\nVerify it's you by approving the notification...\n\nSent to \"Android!\" ([REDACTED_PHONE])\n\nom &\nOther options\n\nNeed help?",
+  "output_files": {
+    "cleansed_text": "web_output/tmpcthbie3y_cleansed.txt",
+    "analysis_report": "web_output/tmpcthbie3y_analysis.json",
+    "masked_image": "web_output/tmpcthbie3y_masked.jpg"
+  }
+}

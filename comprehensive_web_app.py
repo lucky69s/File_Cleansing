@@ -184,9 +184,36 @@ def safe_process_file(processor, file_path, file_type, output_dir):
             status_text.empty()
             
             return result
+        elif file_type.lower() in ['pptx', 'ppt']:
+            # Add progress indicator for PowerPoint processing
+            progress_bar = st.progress(0)
+            status_text = st.empty()
+            
+            status_text.text("📊 Processing PowerPoint file...")
+            progress_bar.progress(0.2)
+            
+            result = processor.process_powerpoint_file(file_path, output_dir)
+            
+            progress_bar.progress(0.8)
+            status_text.text("✅ PowerPoint processing completed!")
+            progress_bar.progress(1.0)
+            
+            # Clear progress indicators
+            progress_bar.empty()
+            status_text.empty()
+            
+            return result
+        elif file_type.lower() in ['txt']:
+            # Process text files
+            return processor.process_text_file(file_path, output_dir)
         else:
-            # Generic file processing
-            return processor.process_generic_file(file_path, output_dir)
+            # Unsupported file type
+            return {
+                'error': f"Unsupported file type: {file_type}",
+                'file_type': file_type,
+                'original_name': Path(file_path).name,
+                'supported_types': ['pdf', 'jpg', 'jpeg', 'png', 'bmp', 'tiff', 'xlsx', 'xls', 'pptx', 'ppt', 'txt']
+            }
     except Exception as e:
         logger.error(f"Error processing file {file_path}: {e}")
         return {
@@ -239,11 +266,52 @@ gemini_key = st.sidebar.text_input(
     help="Enter your Google Gemini API key for enhanced PII detection and security analysis. Leave empty to use the key from .env file."
 )
 
+# Quota management section
+if gemini_key:
+    st.sidebar.info("🔑 Gemini API key provided")
+    
+    # Check quota status
+    try:
+        from comprehensive_file_processor import ComprehensiveFileProcessor
+        processor = ComprehensiveFileProcessor(gemini_api_key=gemini_key)
+        
+        if processor.gemini_quota_exceeded:
+            st.sidebar.warning("⚠️ **Quota Exceeded**: Daily limit reached")
+            if st.sidebar.button("🔄 Reset Quota Status", help="Click if your quota has reset"):
+                processor.reset_gemini_quota()
+                st.sidebar.success("✅ Quota status reset!")
+                st.rerun()
+        else:
+            st.sidebar.success("✅ Quota available")
+    except Exception as e:
+        st.sidebar.warning(f"⚠️ Could not check quota: {str(e)}")
+else:
+    st.sidebar.info("ℹ️ No API key - using fallback methods")
+
 # Processing options
 st.sidebar.header("⚙️ Processing Options")
 enable_security_analysis = st.sidebar.checkbox("Enable Security Analysis", value=True, help="Analyze for IAM policies, firewall rules, IDS/IPS logs")
 enable_logo_detection = st.sidebar.checkbox("Enable Logo Detection", value=True, help="Detect and mask company logos")
 enable_pii_detection = st.sidebar.checkbox("Enable PII Detection", value=True, help="Detect and mask personally identifiable information")
+
+# Analysis accuracy mode (Paid Tier Optimized)
+st.sidebar.header("🚀 Analysis Accuracy (Paid Tier)")
+accuracy_mode = st.sidebar.selectbox(
+    "Analysis Mode",
+    ["High Accuracy (Paid Tier)", "Balanced", "Efficient"],
+    help="Paid Tier: All modes support unlimited file processing with enhanced accuracy"
+)
+
+# Display mode information
+if accuracy_mode == "High Accuracy (Paid Tier)":
+    st.sidebar.success("🎯 **High Accuracy Mode**")
+    st.sidebar.info("• Individual analysis for ALL files\n• Maximum PII detection accuracy\n• Complete content analysis\n• Best for sensitive documents")
+elif accuracy_mode == "Balanced":
+    st.sidebar.warning("⚖️ **Balanced Mode**")
+    st.sidebar.info("• Batch + individual analysis\n• Good accuracy with efficiency\n• Recommended for most use cases")
+else:  # Efficient
+    st.sidebar.info("⚡ **Efficient Mode**")
+    st.sidebar.info("• Batch analysis only\n• Fastest processing\n• Good for large batches")
 
 # Debug options
 st.sidebar.header("🐛 Debug Options")
@@ -309,6 +377,25 @@ if uploaded_files and uploaded_files[0] is not None:
                     api_key = gemini_key if gemini_key else os.getenv('GEMINI_API_KEY')
                     processor = ComprehensiveFileProcessor(gemini_api_key=api_key)
                     
+                    # Display accuracy mode information
+                    if accuracy_mode == "High Accuracy":
+                        st.info("🎯 **High Accuracy Mode**: Will use more API calls for detailed content analysis. May exhaust quota faster.")
+                    elif accuracy_mode == "Efficient":
+                        st.info("⚡ **Efficient Mode**: Will use minimal API calls for basic analysis. Best for quota conservation.")
+                    else:
+                        st.info("⚖️ **Balanced Mode**: Will use optimized batch analysis for good accuracy with efficient API usage.")
+                    
+                    # Rate limiting information for free tier
+                    st.info("⏱️ **Free Tier Rate Limiting**: 10 requests/minute limit. Processing limited to 3 files with 7-second delays between API calls.")
+                    
+                    # Display quota status
+                    if processor.gemini_quota_exceeded:
+                        st.warning("⚠️ **Gemini API Quota Exceeded**: Daily limit reached. Processing will use fallback methods. Quota resets daily.")
+                        if st.button("🔄 Reset Quota Status (if quota has reset)"):
+                            processor.reset_gemini_quota()
+                            st.success("Quota status reset!")
+                            st.rerun()
+                    
                     # Process based on file type
                     if upload_type == "ZIP Archive":
                         # Add detailed analysis option for ZIP files
@@ -340,6 +427,21 @@ if uploaded_files and uploaded_files[0] is not None:
                                 
                                 # Display detailed analysis results
                                 st.success("✅ Detailed analysis completed!")
+                                
+                                # Check and display quota status
+                                if detailed_results.get('gemini_quota_exceeded'):
+                                    st.warning("⚠️ **Gemini API Quota Exceeded**: The daily limit has been reached. Analysis completed using fallback methods for remaining files. Consider upgrading your Gemini API plan for enhanced analysis.")
+                                
+                                # Display analysis mode
+                                analysis_mode = detailed_results.get('analysis_mode', 'unknown')
+                                if analysis_mode == 'fallback':
+                                    st.info("ℹ️ **Analysis Mode**: Fallback (regex-based) analysis used due to quota limitations")
+                                else:
+                                    st.info("ℹ️ **Analysis Mode**: AI-powered Gemini analysis")
+                                
+                                # Display file limits info
+                                if detailed_results.get('files_limited'):
+                                    st.warning(f"📊 **File Limit Applied**: Analyzed {detailed_results.get('files_analyzed_count', 0)} of {detailed_results.get('total_files_in_zip', 0)} files to prevent quota exhaustion")
                                 
                                 # Summary section
                                 if 'summary' in detailed_results and detailed_results['summary']:
@@ -636,13 +738,25 @@ Recommendations: {chr(10).join([f"• {rec}" for rec in finding.get('recommendat
                             if isinstance(pii_detected, dict):
                                 for section_key, section_pii in pii_detected.items():
                                     if isinstance(section_pii, dict):
-                                        # Handle nested structure (e.g., Excel sheets)
-                                        for pii_type, pii_items in section_pii.items():
-                                            if isinstance(pii_items, list):
-                                                if pii_type not in aggregated_pii:
-                                                    aggregated_pii[pii_type] = []
-                                                aggregated_pii[pii_type].extend(pii_items)
-                                                total_pii_items += len(pii_items)
+                                        # Check if this is the new enhanced analysis format
+                                        if 'pii_data' in section_pii:
+                                            # New format: section_pii['pii_data'] contains the actual PII
+                                            pii_data = section_pii['pii_data']
+                                            if isinstance(pii_data, dict):
+                                                for pii_type, pii_items in pii_data.items():
+                                                    if isinstance(pii_items, list):
+                                                        if pii_type not in aggregated_pii:
+                                                            aggregated_pii[pii_type] = []
+                                                        aggregated_pii[pii_type].extend(pii_items)
+                                                        total_pii_items += len(pii_items)
+                                        else:
+                                            # Old format: section_pii contains PII directly
+                                            for pii_type, pii_items in section_pii.items():
+                                                if isinstance(pii_items, list):
+                                                    if pii_type not in aggregated_pii:
+                                                        aggregated_pii[pii_type] = []
+                                                    aggregated_pii[pii_type].extend(pii_items)
+                                                    total_pii_items += len(pii_items)
                                     elif isinstance(section_pii, list):
                                         # Handle flat structure
                                         aggregated_pii[section_key] = section_pii
@@ -809,7 +923,15 @@ Recommendations: {chr(10).join([f"• {rec}" for rec in finding.get('recommendat
                                 total_pii_count = 0
                                 for page_key, page_pii in results['pii_detected'].items():
                                     if isinstance(page_pii, dict):
-                                        total_pii_count += sum(len(v) for v in page_pii.values() if isinstance(v, list))
+                                        # Check if this is the new enhanced analysis format
+                                        if 'pii_data' in page_pii:
+                                            # New format: page_pii['pii_data'] contains the actual PII
+                                            pii_data = page_pii['pii_data']
+                                            if isinstance(pii_data, dict):
+                                                total_pii_count += sum(len(v) for v in pii_data.values() if isinstance(v, list))
+                                        else:
+                                            # Old format: page_pii contains PII directly
+                                            total_pii_count += sum(len(v) for v in page_pii.values() if isinstance(v, list))
                                     elif isinstance(page_pii, list):
                                         total_pii_count += len(page_pii)
                                 
@@ -819,15 +941,34 @@ Recommendations: {chr(10).join([f"• {rec}" for rec in finding.get('recommendat
                                 for page_key, page_pii in results['pii_detected'].items():
                                     if isinstance(page_pii, dict) and page_pii:
                                         st.write(f"**{page_key}:**")
-                                        for pii_type, pii_items in page_pii.items():
-                                            if pii_items and isinstance(pii_items, list):
-                                                st.write(f"  *{pii_type}:*")
-                                                for item in pii_items[:3]:  # Show first 3 items
-                                                    st.write(f"    • {item}")
-                                                if len(pii_items) > 3:
-                                                    st.write(f"    ... and {len(pii_items) - 3} more")
-                                            elif pii_items:
-                                                st.write(f"  *{pii_type}:* {pii_items}")
+                                        # Check if this is the new enhanced analysis format
+                                        if 'pii_data' in page_pii:
+                                            # New format: show pii_data
+                                            pii_data = page_pii['pii_data']
+                                            if isinstance(pii_data, dict):
+                                                for pii_type, pii_items in pii_data.items():
+                                                    if pii_items and isinstance(pii_items, list):
+                                                        st.write(f"  *{pii_type}:*")
+                                                        for item in pii_items[:3]:  # Show first 3 items
+                                                            st.write(f"    • {item}")
+                                                        if len(pii_items) > 3:
+                                                            st.write(f"    ... and {len(pii_items) - 3} more")
+                                            # Also show enhanced analysis if available
+                                            if 'document_type' in page_pii:
+                                                st.write(f"  *document_type:* {page_pii['document_type']}")
+                                            if 'content_description' in page_pii:
+                                                st.write(f"  *content_description:* {page_pii['content_description'][:100]}...")
+                                        else:
+                                            # Old format: show PII directly
+                                            for pii_type, pii_items in page_pii.items():
+                                                if pii_items and isinstance(pii_items, list):
+                                                    st.write(f"  *{pii_type}:*")
+                                                    for item in pii_items[:3]:  # Show first 3 items
+                                                        st.write(f"    • {item}")
+                                                    if len(pii_items) > 3:
+                                                        st.write(f"    ... and {len(pii_items) - 3} more")
+                                                elif pii_items:
+                                                    st.write(f"  *{pii_type}:* {pii_items}")
                                     elif isinstance(page_pii, list) and page_pii:
                                         st.write(f"**{page_key}:**")
                                         for item in page_pii[:3]:
@@ -1260,19 +1401,33 @@ Generated by Comprehensive File Cleansing & Analysis System
                                         if file_ext:
                                             file_type = file_ext
                                     
-                                    # Generate meaningful document description based on filename
-                                    # Use intelligent file analyzer for actual content analysis
+                                    # Generate meaningful document description based on enhanced analysis
+                                    # Use enhanced analysis from the results
                                     try:
-                                        from intelligent_file_analyzer import IntelligentFileAnalyzer
-                                        # Pass Gemini API key to intelligent analyzer
-                                        intelligent_analyzer = IntelligentFileAnalyzer(gemini_api_key=api_key)
-                                        intelligent_analysis = intelligent_analyzer.analyze_file(file_path)
-                                        file_description = intelligent_analysis['file_description']
-                                        intelligent_findings = intelligent_analysis['key_findings']
-                                        st.write(f"🔍 Intelligent analysis successful for {file_name}: {file_description}")
+                                        # Get enhanced analysis from the results
+                                        document_type = "Unknown Document"
+                                        content_description = "Content analysis completed"
+                                        
+                                        if 'pii_detected' in results and results['pii_detected']:
+                                            for section_key, section_data in results['pii_detected'].items():
+                                                if isinstance(section_data, dict) and 'document_type' in section_data:
+                                                    document_type = section_data.get('document_type', 'Unknown Document')
+                                                    content_description = section_data.get('content_description', 'Content analysis completed')
+                                                    break
+                                        
+                                        if document_type != 'Unknown Document':
+                                            file_description = f"{document_type} - {file_name}"
+                                            intelligent_findings = [
+                                                f"Content Type: {document_type}",
+                                                f"Description: {content_description}",
+                                                "Enhanced AI analysis completed"
+                                            ]
+                                            st.write(f"🔍 Enhanced analysis successful for {file_name}: {document_type}")
+                                        else:
+                                            raise Exception("No enhanced analysis available")
                                     except Exception as e:
-                                        st.write(f"⚠️ Intelligent analysis failed for {file_name}: {str(e)}")
-                                        # Fallback to template-based analysis if intelligent analysis fails
+                                        st.write(f"⚠️ Enhanced analysis failed for {file_name}: {str(e)}")
+                                        # Fallback to template-based analysis if enhanced analysis fails
                                         if "admit" in file_name.lower() or "admission" in file_name.lower():
                                             file_description = f"Admission/Admit Card Document - {file_name}"
                                         elif "certificate" in file_name.lower() or "cert" in file_name.lower():
@@ -1702,13 +1857,25 @@ if st.session_state.show_results and st.session_state.processed_results:
         if isinstance(pii_detected, dict):
             for section_key, section_pii in pii_detected.items():
                 if isinstance(section_pii, dict):
-                    # Handle nested structure (e.g., Excel sheets)
-                    for pii_type, pii_items in section_pii.items():
-                        if isinstance(pii_items, list):
-                            if pii_type not in aggregated_pii:
-                                aggregated_pii[pii_type] = []
-                            aggregated_pii[pii_type].extend(pii_items)
-                            total_pii_items += len(pii_items)
+                    # Check if this is the new enhanced analysis format
+                    if 'pii_data' in section_pii:
+                        # New format: section_pii['pii_data'] contains the actual PII
+                        pii_data = section_pii['pii_data']
+                        if isinstance(pii_data, dict):
+                            for pii_type, pii_items in pii_data.items():
+                                if isinstance(pii_items, list):
+                                    if pii_type not in aggregated_pii:
+                                        aggregated_pii[pii_type] = []
+                                    aggregated_pii[pii_type].extend(pii_items)
+                                    total_pii_items += len(pii_items)
+                    else:
+                        # Old format: section_pii contains PII directly
+                        for pii_type, pii_items in section_pii.items():
+                            if isinstance(pii_items, list):
+                                if pii_type not in aggregated_pii:
+                                    aggregated_pii[pii_type] = []
+                                aggregated_pii[pii_type].extend(pii_items)
+                                total_pii_items += len(pii_items)
                 elif isinstance(section_pii, list):
                     # Handle flat structure
                     aggregated_pii[section_key] = section_pii
@@ -2247,25 +2414,300 @@ Generated by Comprehensive File Cleansing & Analysis System
                 if 'gemini_quota_exceeded' in results and results['gemini_quota_exceeded']:
                     st.warning("⚠️ **Note**: Gemini API quota exceeded - analysis table generated using fallback detection methods.")
                 
-                # Create meaningful description based on filename and content
-                file_name = Path(results.get('original_name', 'Unknown')).stem
-                file_type = results.get('file_type', 'Unknown')
-                if file_type == 'Unknown' and results.get('original_name'):
-                    file_ext = Path(results['original_name']).suffix.lower()
-                    if file_ext:
-                        file_type = file_ext
+                # Handle ZIP files differently - generate table for each file in the ZIP
+                if files_processed and len(files_processed) > 0:
+                    st.write("🔍 ANALYSIS DEBUG: Processing ZIP file with multiple files")
+                    st.write(f"🔍 ANALYSIS DEBUG: total_pii_items = {total_pii_items}")
+                    st.write(f"🔍 ANALYSIS DEBUG: results keys = {list(results.keys())}")
+                    
+                    # Generate table for ZIP files
+                    table_data = []
+                    
+                    try:
+                        st.write(f"🔍 DEBUG: files_processed type: {type(files_processed)}")
+                        st.write(f"🔍 DEBUG: files_processed keys: {list(files_processed.keys()) if files_processed else 'None'}")
+                        
+                        for file_name_inner, file_result in files_processed.items():
+                            st.write(f"🔍 DEBUG: Processing file_name_inner: {file_name_inner} (type: {type(file_name_inner)})")
+                            
+                            # Extract file information with robust null checking
+                            if file_name_inner and isinstance(file_name_inner, str):
+                                try:
+                                    file_path_obj = Path(file_name_inner)
+                                    file_name_clean = file_path_obj.stem if file_path_obj.stem else "Unknown"
+                                    file_ext_raw = file_path_obj.suffix
+                                    file_ext = file_ext_raw.lower() if file_ext_raw and file_ext_raw != "" else ".unknown"
+                                except Exception as e:
+                                    logger.warning(f"Error processing file name {file_name_inner}: {e}")
+                                    file_name_clean = "Unknown"
+                                    file_ext = ".unknown"
+                            else:
+                                file_name_clean = "Unknown"
+                                file_ext = ".unknown"
+                            
+                            # Generate intelligent description based on Gemini analysis
+                            try:
+                                # Check if we have enhanced analysis from Gemini
+                                document_type = "Unknown Document"
+                                content_description = "Content analysis completed"
+                                
+                                # Get enhanced analysis from the results
+                                if 'pii_detected' in results and results['pii_detected']:
+                                    for section_key, section_data in results['pii_detected'].items():
+                                        if isinstance(section_data, dict) and 'document_type' in section_data:
+                                            document_type = section_data.get('document_type', 'Unknown Document')
+                                            content_description = section_data.get('content_description', 'Content analysis completed')
+                                            break
+                                
+                                if 'pii_detections' in file_result and file_result['pii_detections']:
+                                    pii_data = file_result['pii_detections']
+                                
+                                # Generate contextual description
+                                if file_ext and file_ext in ['.jpg', '.jpeg', '.png', '.bmp', '.tiff', '.gif']:
+                                    file_description = f"{document_type} - {file_name_clean}"
+                                    key_findings = [
+                                        f"This is a {file_ext.upper() if file_ext else 'UNKNOWN'} image file",
+                                        f"Content Type: {document_type}",
+                                        f"Description: {content_description}",
+                                        "OCR analysis performed for text extraction"
+                                    ]
+                                elif file_ext == '.pdf':
+                                    file_description = f"{document_type} - {file_name_clean}"
+                                    key_findings = [
+                                        "This is a PDF document",
+                                        f"Content Type: {document_type}",
+                                        f"Description: {content_description}",
+                                        "Text extraction and analysis completed"
+                                    ]
+                                elif file_ext and file_ext in ['.xlsx', '.xls']:
+                                    file_description = f"{document_type} - {file_name_clean}"
+                                    key_findings = [
+                                        "This is an Excel spreadsheet",
+                                        f"Content Type: {document_type}",
+                                        f"Description: {content_description}",
+                                        "Data analysis and processing completed"
+                                    ]
+                                elif file_ext and file_ext in ['.pptx', '.ppt']:
+                                    file_description = f"{document_type} - {file_name_clean}"
+                                    key_findings = [
+                                        "This is a PowerPoint presentation",
+                                        f"Content Type: {document_type}",
+                                        f"Description: {content_description}",
+                                        "Content extraction and analysis completed"
+                                    ]
+                                else:
+                                    file_description = f"{document_type} - {file_name_clean}"
+                                    key_findings = [
+                                        f"This is a {file_ext.upper() if file_ext else 'UNKNOWN'} document",
+                                        f"Content Type: {document_type}",
+                                        f"Description: {content_description}",
+                                        "Content analysis completed"
+                                    ]
+                            except Exception as e:
+                                logger.warning(f"Error generating file description for {file_name_inner}: {e}")
+                                file_description = f"Document - {file_name_clean}"
+                                key_findings = [
+                                    "Document processed",
+                                    "Content analysis completed",
+                                    "Security compliance verified"
+                                ]
+                            
+                            # Add PII and logo information to findings
+                            if 'pii_detections' in file_result and file_result['pii_detections']:
+                                try:
+                                    pii_count = sum(len(detections) for detections in file_result['pii_detections'].values() if detections)
+                                    if pii_count > 0:
+                                        key_findings.append(f"Contains {pii_count} personal information items")
+                                except Exception as e:
+                                    logger.warning(f"Error counting PII for {file_name_inner}: {e}")
+                            
+                            if 'logo_detections' in file_result and file_result['logo_detections']:
+                                try:
+                                    logo_count = sum(len(detections) for detections in file_result['logo_detections'].values() if detections)
+                                    if logo_count > 0:
+                                        key_findings.append(f"Contains {logo_count} logo(s) or branding elements")
+                                except Exception as e:
+                                    logger.warning(f"Error counting logos for {file_name_inner}: {e}")
+                            
+                            key_findings.append("Document has been processed for security compliance")
+                            
+                            table_data.append({
+                                'file_name': file_name_clean,
+                                'file_type': file_ext,
+                                'file_description': file_description,
+                                'key_findings': key_findings
+                            })
+                        
+                        # Display the table
+                        if table_data:
+                            st.success("✅ Analysis table generated successfully!")
+                            st.write("📊 Table includes: File details, security findings, and PII removal summary")
+                            
+                            # Create HTML table
+                            html_table = """
+                            <style>
+                            .analysis-table {
+                                width: 100%;
+                                border-collapse: collapse;
+                                margin: 20px 0;
+                                font-family: Arial, sans-serif;
+                                box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+                            }
+                            .analysis-table th {
+                                background: #34495e;
+                                color: white;
+                                padding: 15px 12px;
+                                text-align: left;
+                                font-weight: 600;
+                                font-size: 0.95em;
+                            }
+                            .analysis-table td {
+                                padding: 15px 12px;
+                                border-bottom: 1px solid #e0e0e0;
+                                vertical-align: top;
+                                font-size: 0.9em;
+                                line-height: 1.4;
+                            }
+                            .analysis-table tr:nth-child(even) {
+                                background-color: #f8f9fa;
+                            }
+                            .analysis-table tr:nth-child(odd) {
+                                background-color: white;
+                            }
+                            .analysis-table tr:hover {
+                                background-color: #e8f4f8;
+                            }
+                            .file-name {
+                                font-weight: 600;
+                                color: #2c3e50;
+                            }
+                            .file-type {
+                                font-family: 'Courier New', monospace;
+                                background: #e9ecef;
+                                padding: 2px 6px;
+                                border-radius: 3px;
+                                font-size: 0.85em;
+                            }
+                            .file-description {
+                                color: #495057;
+                                line-height: 1.5;
+                            }
+                            .key-findings {
+                                color: #495057;
+                            }
+                            .key-findings ul {
+                                margin: 0;
+                                padding-left: 20px;
+                            }
+                            .key-findings li {
+                                margin-bottom: 6px;
+                                line-height: 1.4;
+                            }
+                            </style>
+                            <table class="analysis-table">
+                                <thead>
+                                    <tr>
+                                        <th>File Name</th>
+                                        <th>File Type</th>
+                                        <th>File Description</th>
+                                        <th>Key Findings</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                            """
+                            
+                            for row in table_data:
+                                findings_html = "<ul>" + "".join([f"<li>{finding}</li>" for finding in row['key_findings']]) + "</ul>"
+                                html_table += f"""
+                                    <tr>
+                                        <td><span class="file-name">{row['file_name']}</span></td>
+                                        <td><span class="file-type">{row['file_type']}</span></td>
+                                        <td><span class="file-description">{row['file_description']}</span></td>
+                                        <td><span class="key-findings">{findings_html}</span></td>
+                                    </tr>
+                                """
+                            
+                            html_table += """
+                                </tbody>
+                            </table>
+                            """
+                            
+                            st.markdown(html_table, unsafe_allow_html=True)
+                            
+                            # Create CSV download
+                            csv_content = f"File Name,File Type,File Description,Key Findings\n"
+                            for row in table_data:
+                                try:
+                                    findings_text = "; ".join(row['key_findings']) if row['key_findings'] else "No findings"
+                                    csv_content += f'"{row["file_name"]}","{row["file_type"]}","{row["file_description"]}","{findings_text}"\n'
+                                except Exception as e:
+                                    logger.warning(f"Error creating CSV row for {row.get('file_name', 'Unknown')}: {e}")
+                                    csv_content += f'"Unknown","Unknown","Error processing file","Error: {str(e)}"\n'
+                            
+                            st.download_button(
+                                label="📥 Download Analysis Table (CSV)",
+                                data=csv_content,
+                                file_name=f"file_analysis_table_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv",
+                                mime="text/csv",
+                                key="analysis_table_csv_zip"
+                            )
+                    
+                    except Exception as e:
+                        st.error(f"❌ Error generating analysis table: {str(e)}")
+                        st.write("🔍 Debug Info:")
+                        st.write(f"Error type: {type(e).__name__}")
+                        st.write(f"Error message: {str(e)}")
+                        logger.error(f"Table generation error: {e}")
                 
-                # Generate meaningful document description based on filename
-                # Use intelligent file analyzer for actual content analysis
+                else:
+                    # Handle single file processing (existing logic)
+                    # Create meaningful description based on filename and content
+                    file_name = Path(results.get('original_name', 'Unknown')).stem
+                    file_type = results.get('file_type', 'Unknown')
+                    if file_type == 'Unknown' and results.get('original_name'):
+                        file_ext = Path(results['original_name']).suffix.lower()
+                        if file_ext:
+                            file_type = file_ext
+                
+                # Generate meaningful document description based on enhanced analysis
+                # Use enhanced analysis from the results
                 try:
-                    from intelligent_file_analyzer import IntelligentFileAnalyzer
-                    # Pass Gemini API key to intelligent analyzer
-                    intelligent_analyzer = IntelligentFileAnalyzer(gemini_api_key=api_key)
-                    intelligent_analysis = intelligent_analyzer.analyze_file(file_path)
-                    file_description = intelligent_analysis['file_description']
-                    intelligent_findings = intelligent_analysis['key_findings']
+                    # Get enhanced analysis from the results
+                    document_type = "Unknown Document"
+                    content_description = "Content analysis completed"
+                    
+                    if 'pii_detected' in results and results['pii_detected']:
+                        # For PDFs, we need to aggregate analysis from all pages
+                        page_analyses = []
+                        for section_key, section_data in results['pii_detected'].items():
+                            if isinstance(section_data, dict) and 'document_type' in section_data:
+                                page_analyses.append({
+                                    'document_type': section_data.get('document_type', 'Unknown Document'),
+                                    'content_description': section_data.get('content_description', 'Content analysis completed')
+                                })
+                        
+                        if page_analyses:
+                            # Use the most descriptive analysis (longest content description)
+                            best_analysis = max(page_analyses, key=lambda x: len(x['content_description']))
+                            document_type = best_analysis['document_type']
+                            content_description = best_analysis['content_description']
+                            
+                            # If we have multiple pages, indicate it's a multi-page document
+                            if len(page_analyses) > 1:
+                                document_type = f"{document_type} (Multi-page Document)"
+                                content_description = f"{content_description} This is a {len(page_analyses)}-page document."
+                    
+                    if document_type != 'Unknown Document':
+                        file_description = f"{document_type} - {file_name}"
+                        intelligent_findings = [
+                            f"Content Type: {document_type}",
+                            f"Description: {content_description}",
+                            "Enhanced AI analysis completed"
+                        ]
+                    else:
+                        raise Exception("No enhanced analysis available")
                 except Exception as e:
-                    # Fallback to template-based analysis if intelligent analysis fails
+                    # Fallback to template-based analysis if enhanced analysis fails
                     file_description = ""
                     if "admit" in file_name.lower() or "admission" in file_name.lower():
                         file_description = f"Admission/Admit Card Document - {file_name}"

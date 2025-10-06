@@ -21,6 +21,8 @@ import os
 import io
 import json
 import logging
+import time
+import random
 from typing import List, Dict, Any, Tuple, Union
 from pathlib import Path
 import fitz  # PyMuPDF
@@ -110,6 +112,11 @@ class ComprehensiveFileProcessor:
         self.gemini_api_key = gemini_api_key or os.getenv('GEMINI_API_KEY')
         self.gemini_available = GEMINI_AVAILABLE
         self.gemini_quota_exceeded = False  # Track if quota is exceeded
+        self.gemini_quota_reset_time = None  # Track when quota resets
+        self.last_api_call_time = 0  # Track last API call for rate limiting
+        self.api_call_count = 0  # Track API calls in current minute
+        self.current_document_type = None  # Store current document type from Gemini
+        self.current_content_description = None  # Store current content description from Gemini
         if self.gemini_available:
             self.setup_gemini()
         else:
@@ -162,8 +169,12 @@ class ComprehensiveFileProcessor:
         if self.gemini_api_key:
             genai.configure(api_key=self.gemini_api_key)
             try:
-                # Try different model names in order of preference (updated to current API)
-                model_names = ['gemini-2.0-flash-exp', 'gemini-1.5-flash', 'gemini-1.5-pro']
+                # Try different models in order of preference for paid tier
+                model_names = [
+                    'gemini-2.0-flash-exp',   # Latest experimental (most likely to work)
+                    'gemini-2.5-pro',          # More capable, good limits  
+                    'gemini-2.5-flash'        # Fastest, higher limits (if available)
+                ]
                 self.gemini_model = None
                 
                 for model_name in model_names:
@@ -184,6 +195,39 @@ class ComprehensiveFileProcessor:
         else:
             logger.warning("Gemini API key not provided. Using fallback analysis methods.")
             self.gemini_model = None
+    
+    def reset_gemini_quota(self):
+        """Reset Gemini quota status (call this when quota resets)"""
+        self.gemini_quota_exceeded = False
+        self.gemini_quota_reset_time = datetime.now()
+        self.api_call_count = 0
+        self.last_api_call_time = time.time()
+        logger.info("Gemini quota status reset - API calls counter reset")
+    
+    def _check_rate_limit(self):
+        """Smart rate limiting for 10 requests/minute limit"""
+        current_time = time.time()
+        
+        # Reset counter if more than a minute has passed
+        if current_time - self.last_api_call_time > 60:
+            self.api_call_count = 0
+            self.last_api_call_time = current_time
+        
+        # Check if we're at the rate limit (10 requests/minute)
+        if self.api_call_count >= 9:  # Use 9 instead of 8 for better utilization
+            wait_time = 60 - (current_time - self.last_api_call_time)
+            if wait_time > 0:
+                logger.warning(f"Rate limit approaching (9/10 requests). Waiting {wait_time:.1f} seconds...")
+                time.sleep(wait_time + 2)  # Wait a bit longer to be safe
+                self.api_call_count = 0
+                self.last_api_call_time = time.time()
+        
+        # Increment counter
+        self.api_call_count += 1
+        
+        # Optimized delay (5 seconds between calls = ~12 calls/minute, but we'll limit to 9)
+        time.sleep(5)
+        logger.info(f"API call #{self.api_call_count} - optimized rate limiting (9/minute)")
     
     def setup_yolo(self):
         """Setup YOLO model for logo detection"""
@@ -225,7 +269,9 @@ class ComprehensiveFileProcessor:
             'analysis_timestamp': datetime.now().isoformat(),
             'files_analyzed': [],
             'summary': {},
-            'detailed_findings': []
+            'detailed_findings': [],
+            'gemini_quota_exceeded': False,
+            'analysis_mode': 'gemini' if self.gemini_available and not self.gemini_quota_exceeded else 'fallback'
         }
         
         try:
@@ -236,43 +282,329 @@ class ComprehensiveFileProcessor:
                 # Filter out directories and hidden files
                 files_to_analyze = [f for f in file_list if not f.endswith('/') and not f.startswith('.')]
                 
+                # Process ALL files - paid tier supports unlimited processing
+                logger.info(f"Processing ALL {len(files_to_analyze)} files in ZIP (paid tier - unlimited processing)")
+                analysis_results['files_analyzed_count'] = len(files_to_analyze)
+                
+                # Extract basic file information first (no API calls)
+                file_analyses = []
                 for file_name in files_to_analyze:
                     try:
-                        logger.info(f"Analyzing file: {file_name}")
+                        logger.info(f"Extracting basic info for: {file_name}")
                         
                         # Extract file to temporary location
                         with tempfile.NamedTemporaryFile(delete=False, suffix=os.path.splitext(file_name)[1]) as temp_file:
                             temp_file.write(zip_ref.read(file_name))
                             temp_path = temp_file.name
                         
-                        # Identify file type and get content
-                        file_analysis = self._analyze_individual_file_for_detailed_analysis(temp_path, file_name)
-                        
-                        if file_analysis:
-                            analysis_results['files_analyzed'].append(file_analysis)
+                        # Get basic file analysis without API calls
+                        file_analysis = self._get_basic_file_analysis(temp_path, file_name)
+                        file_analyses.append(file_analysis)
                         
                         # Clean up temporary file
                         os.unlink(temp_path)
                         
                     except Exception as e:
                         logger.error(f"Error analyzing file {file_name}: {str(e)}")
-                        analysis_results['files_analyzed'].append({
+                        file_analyses.append({
                             'file_name': file_name,
                             'file_type': 'unknown',
                             'error': str(e)
                         })
                 
-                # Generate comprehensive analysis using Gemini
-                if self.gemini_available and self.gemini_model and analysis_results['files_analyzed']:
-                    comprehensive_analysis = self._generate_comprehensive_analysis_with_gemini(analysis_results['files_analyzed'])
-                    analysis_results['summary'] = comprehensive_analysis.get('summary', {})
-                    analysis_results['detailed_findings'] = comprehensive_analysis.get('detailed_findings', [])
+                # Now make ONE efficient API call for all files if quota available
+                if (self.gemini_available and self.gemini_model and 
+                    file_analyses and not self.gemini_quota_exceeded):
+                    try:
+                        logger.info("Making single efficient API call for all files")
+                        enhanced_analyses = self._batch_analyze_files_with_gemini(file_analyses)
+                        
+                        # Update file analyses with enhanced information
+                        for i, enhanced in enumerate(enhanced_analyses):
+                            if i < len(file_analyses):
+                                file_analyses[i].update(enhanced)
+                        
+                    except Exception as e:
+                        logger.error(f"Batch analysis failed: {str(e)}")
+                        if "quota" in str(e).lower() or "429" in str(e):
+                            self.gemini_quota_exceeded = True
+                            analysis_results['gemini_quota_exceeded'] = True
+                            analysis_results['analysis_mode'] = 'fallback'
+                
+                # Individual analysis for ALL files - maximum accuracy with paid Tier 1 plan
+                if (self.gemini_available and self.gemini_model and 
+                    not self.gemini_quota_exceeded):
+                    try:
+                        logger.info("Performing individual analysis for ALL files - maximum accuracy (paid Tier 1)")
+                        for i, file_analysis in enumerate(file_analyses):
+                            if self.gemini_quota_exceeded:
+                                break
+                            
+                            # Analyze ALL file types for maximum accuracy
+                            try:
+                                # Extract actual content for better analysis
+                                content = self._extract_content_for_analysis(
+                                    temp_path, file_analysis['file_type']
+                                ) if 'temp_path' in locals() else ""
+                                if content and len(content) > 50:
+                                    individual_prompt = self._create_individual_analysis_prompt(
+                                        content, file_analysis['file_type'], file_analysis['file_name']
+                                    )
+                                    response = self.gemini_model.generate_content(individual_prompt)
+                                    
+                                    if response and response.text:
+                                        individual_analysis = self._parse_gemini_analysis_response(response.text)
+                                        file_analysis['file_description'] = individual_analysis.get('description', file_analysis['file_description'])
+                                        file_analysis['key_findings'] = individual_analysis.get('findings', file_analysis['key_findings'])
+                                        logger.info(f"Enhanced individual analysis for {file_analysis['file_name']}")
+                            
+                            except Exception as e:
+                                logger.warning(f"Individual analysis failed for {file_analysis['file_name']}: {e}")
+                                if "quota" in str(e).lower() or "429" in str(e):
+                                    self.gemini_quota_exceeded = True
+                                    break
+                        
+                    except Exception as e:
+                        logger.warning(f"Individual analysis phase failed: {e}")
+                        if "quota" in str(e).lower() or "429" in str(e):
+                            self.gemini_quota_exceeded = True
+                
+                analysis_results['files_analyzed'] = file_analyses
+                analysis_results['gemini_quota_exceeded'] = self.gemini_quota_exceeded
                 
         except Exception as e:
             logger.error(f"Error processing ZIP file: {str(e)}")
             analysis_results['error'] = str(e)
         
         return analysis_results
+    
+    def _get_basic_file_analysis(self, file_path: str, original_name: str) -> Dict[str, Any]:
+        """
+        Get basic file analysis without API calls
+        
+        Args:
+            file_path: Path to the temporary file
+            original_name: Original filename in ZIP
+            
+        Returns:
+            Basic file analysis dictionary
+        """
+        file_analysis = {
+            'file_name': original_name,
+            'file_type': self._identify_file_type(file_path),
+            'file_description': '',
+            'key_findings': []
+        }
+        
+        try:
+            file_type = file_analysis['file_type']
+            
+            # Generate basic description without API
+            if file_type in ['.jpg', '.jpeg', '.png', '.bmp', '.tiff', '.gif']:
+                file_analysis['file_description'] = f"Image file - {Path(original_name).stem}"
+                file_analysis['key_findings'] = [
+                    f"This is a {file_type.upper()} image file",
+                    "Contains visual content that may include text",
+                    "OCR analysis may be performed for text extraction"
+                ]
+            elif file_type == '.pdf':
+                file_analysis['file_description'] = f"PDF Document - {Path(original_name).stem}"
+                file_analysis['key_findings'] = [
+                    "This is a PDF document",
+                    "Contains various types of information",
+                    "Text extraction and analysis may be performed"
+                ]
+            elif file_type in ['.xlsx', '.xls']:
+                file_analysis['file_description'] = f"Excel Spreadsheet - {Path(original_name).stem}"
+                file_analysis['key_findings'] = [
+                    "This is an Excel spreadsheet",
+                    "Contains tabular data and calculations",
+                    "Data analysis and processing may be performed"
+                ]
+            elif file_type in ['.pptx', '.ppt']:
+                file_analysis['file_description'] = f"PowerPoint Presentation - {Path(original_name).stem}"
+                file_analysis['key_findings'] = [
+                    "This is a PowerPoint presentation",
+                    "Contains slides with text and visual content",
+                    "Content extraction and analysis may be performed"
+                ]
+            else:
+                file_analysis['file_description'] = f"Document - {Path(original_name).stem}"
+                file_analysis['key_findings'] = [
+                    f"This is a {file_type.upper()} document",
+                    "Contains various types of information",
+                    "Content analysis may be performed"
+                ]
+            
+        except Exception as e:
+            logger.error(f"Error in basic analysis for {original_name}: {str(e)}")
+            file_analysis['error'] = str(e)
+        
+        return file_analysis
+    
+    def _batch_analyze_files_with_gemini(self, file_analyses: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        """
+        Efficiently analyze multiple files with a single Gemini API call
+        
+        Args:
+            file_analyses: List of basic file analyses
+            
+        Returns:
+            List of enhanced file analyses
+        """
+        try:
+            # Create a single efficient prompt for all files
+            prompt = self._create_batch_analysis_prompt(file_analyses)
+            
+            # Make ONE API call for all files
+            response = self.gemini_model.generate_content(prompt)
+            
+            if response and response.text:
+                # Parse the batch response
+                batch_analysis = self._parse_batch_analysis_response(response.text, file_analyses)
+                return batch_analysis
+            
+        except Exception as e:
+            logger.error(f"Batch analysis failed: {str(e)}")
+            if "quota" in str(e).lower() or "429" in str(e):
+                self.gemini_quota_exceeded = True
+                logger.warning("Gemini API quota exceeded during batch analysis")
+        
+        # Return original analyses if batch analysis fails
+        return file_analyses
+    
+    def _create_batch_analysis_prompt(self, file_analyses: List[Dict[str, Any]]) -> str:
+        """
+        Create an efficient batch analysis prompt
+        
+        Args:
+            file_analyses: List of file analyses to analyze together
+            
+        Returns:
+            Optimized prompt for batch analysis
+        """
+        # Prepare file summaries for the prompt
+        file_summaries = []
+        for i, file_analysis in enumerate(file_analyses):
+            file_summaries.append(f"""
+File {i+1}: {file_analysis['file_name']}
+Type: {file_analysis['file_type']}
+Current Description: {file_analysis['file_description']}
+""")
+        
+        prompt = f"""
+Analyze the following {len(file_analyses)} files and provide enhanced descriptions and key findings for each.
+
+Files to analyze:
+{chr(10).join(file_summaries)}
+
+For each file, provide:
+1. Enhanced description (2-3 sentences about content/purpose)
+2. 3-4 key findings about the file
+
+Return ONLY valid JSON in this exact format:
+{{
+  "files": [
+    {{
+      "file_index": 0,
+      "enhanced_description": "Enhanced description for file 1",
+      "key_findings": ["Finding 1", "Finding 2", "Finding 3"]
+    }},
+    {{
+      "file_index": 1,
+      "enhanced_description": "Enhanced description for file 2", 
+      "key_findings": ["Finding 1", "Finding 2", "Finding 3"]
+    }}
+  ]
+}}
+
+IMPORTANT:
+- Do NOT include any PII in descriptions or findings
+- Focus on file purpose, content type, and technical characteristics
+- Keep descriptions concise but informative
+- Return ONLY the JSON, no additional text
+"""
+        
+        return prompt
+    
+    def _create_individual_analysis_prompt(self, content: str, file_type: str, file_name: str) -> str:
+        """
+        Create a focused individual analysis prompt for better accuracy
+        
+        Args:
+            content: Extracted content from file
+            file_type: Type of the file
+            file_name: Name of the file
+            
+        Returns:
+            Focused prompt for individual analysis
+        """
+        prompt = f"""
+Analyze this {file_type} file and provide a detailed, accurate description based on its actual content.
+
+File: {file_name}
+Content Preview: {content[:800]}...
+
+Provide analysis in JSON format:
+{{
+    "description": "Detailed description based on actual content (2-3 sentences)",
+    "findings": [
+        "Specific finding about the content",
+        "Another specific finding",
+        "Third specific finding"
+    ]
+}}
+
+Focus on:
+- Actual content and purpose of the file
+- Specific details found in the content
+- Technical characteristics
+- Document type and use case
+
+Do NOT include any PII. Return ONLY the JSON.
+"""
+        return prompt
+    
+    def _parse_batch_analysis_response(self, response_text: str, original_analyses: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        """
+        Parse batch analysis response and update file analyses
+        
+        Args:
+            response_text: Response from Gemini
+            original_analyses: Original file analyses
+            
+        Returns:
+            Enhanced file analyses
+        """
+        try:
+            # Clean and parse JSON response
+            cleaned_text = response_text.strip()
+            if cleaned_text.startswith('```json'):
+                cleaned_text = cleaned_text[7:]
+            if cleaned_text.endswith('```'):
+                cleaned_text = cleaned_text[:-3]
+            
+            batch_result = json.loads(cleaned_text)
+            
+            # Update original analyses with enhanced information
+            enhanced_analyses = []
+            for i, original in enumerate(original_analyses):
+                enhanced = original.copy()
+                
+                # Find matching enhanced data
+                for file_data in batch_result.get('files', []):
+                    if file_data.get('file_index') == i:
+                        enhanced['file_description'] = file_data.get('enhanced_description', enhanced['file_description'])
+                        enhanced['key_findings'] = file_data.get('key_findings', enhanced['key_findings'])
+                        break
+                
+                enhanced_analyses.append(enhanced)
+            
+            return enhanced_analyses
+            
+        except Exception as e:
+            logger.error(f"Error parsing batch analysis response: {str(e)}")
+            return original_analyses
     
     def _analyze_individual_file_for_detailed_analysis(self, file_path: str, original_name: str) -> Dict[str, Any]:
         """
@@ -300,7 +632,7 @@ class ComprehensiveFileProcessor:
             
             if content:
                 # Generate description and findings using Gemini
-                if self.gemini_available and self.gemini_model:
+                if self.gemini_available and self.gemini_model and not self.gemini_quota_exceeded:
                     analysis_prompt = self._create_detailed_analysis_prompt(content, file_type, original_name)
                     
                     try:
@@ -312,8 +644,16 @@ class ComprehensiveFileProcessor:
                             file_analysis['key_findings'] = gemini_analysis.get('findings', [])
                     except Exception as e:
                         logger.warning(f"Gemini analysis failed for {original_name}: {str(e)}")
+                        # Check if it's a quota exceeded error
+                        if "quota" in str(e).lower() or "429" in str(e):
+                            self.gemini_quota_exceeded = True
+                            logger.warning("Gemini API quota exceeded - switching to fallback analysis")
                         file_analysis['file_description'] = f"Analysis of {file_type} file"
                         file_analysis['key_findings'] = [f"File type: {file_type}"]
+                else:
+                    # Fallback analysis when Gemini is not available or quota exceeded
+                    file_analysis['file_description'] = f"Analysis of {file_type} file (fallback mode)"
+                    file_analysis['key_findings'] = [f"File type: {file_type}", "Analysis completed using fallback methods"]
             
         except Exception as e:
             logger.error(f"Error analyzing file {original_name}: {str(e)}")
@@ -884,9 +1224,25 @@ class ComprehensiveFileProcessor:
                 
                 # PII detection
                 if text.strip():
-                    pii_detected = self.detect_pii_with_gemini(text)
-                    if pii_detected:
-                        results['pii_detected'][f'page_{page_num}'] = pii_detected
+                    gemini_result = self.detect_pii_with_gemini(text)
+                    if isinstance(gemini_result, dict) and 'pii_data' in gemini_result:
+                        pii_detected = gemini_result['pii_data']
+                        # Store enhanced analysis for later use
+                        if 'document_type' in gemini_result:
+                            self.current_document_type = gemini_result['document_type']
+                        if 'content_description' in gemini_result:
+                            self.current_content_description = gemini_result['content_description']
+                        
+                        # Store the complete enhanced analysis in results for web app access
+                        results['pii_detected'][f'page_{page_num}'] = {
+                            'pii_data': pii_detected,
+                            'document_type': gemini_result.get('document_type', 'Unknown Document'),
+                            'content_description': gemini_result.get('content_description', 'Content analysis completed')
+                        }
+                    else:
+                        pii_detected = gemini_result
+                        if pii_detected:
+                            results['pii_detected'][f'page_{page_num}'] = pii_detected
                 
                 # Logo detection
                 nparr = np.frombuffer(img_data, np.uint8)
@@ -957,12 +1313,22 @@ class ComprehensiveFileProcessor:
             # OCR text extraction
             text = pytesseract.image_to_string(pil_img, lang='eng')
             results['content_extracted']['main'] = text.strip()
+            logger.info(f"OCR extracted text length: {len(text.strip())} characters")
             
-            # PII detection
+            # PII detection and intelligent analysis
+            # Always use Gemini for images, even if no text is extracted
             if text.strip():
+                logger.info(f"Calling Gemini analysis for image with {len(text.strip())} characters")
                 pii_detected = self.detect_pii_with_gemini(text)
-                if pii_detected:
-                    results['pii_detected']['main'] = pii_detected
+            else:
+                logger.info(f"No text extracted from OCR, but calling Gemini for visual analysis")
+                pii_detected = self.analyze_image_with_gemini(image_path)
+            
+            if pii_detected:
+                results['pii_detected']['main'] = pii_detected
+                logger.info(f"Gemini analysis completed successfully")
+            else:
+                logger.warning(f"Gemini analysis returned no results")
             
             # Logo detection
             logos = self.detect_logos_in_image(img)
@@ -1105,42 +1471,30 @@ class ComprehensiveFileProcessor:
                     
                     results['content_extracted'][sheet_name] = excel_text
                     
-                    # Enhanced PII detection with timeout
+                    # Enhanced PII detection (no timeout in Streamlit environment)
                     try:
-                        import signal
-                        
-                        def timeout_handler(signum, frame):
-                            raise TimeoutError("PII detection timeout")
-                        
-                        # Set 30 second timeout for PII detection
-                        signal.signal(signal.SIGALRM, timeout_handler)
-                        signal.alarm(30)
-                        
+                        logger.info(f"Calling Gemini analysis for Excel sheet: {sheet_name}")
                         pii_detected = self.detect_pii_with_gemini(excel_text)
-                        signal.alarm(0)  # Cancel timeout
                         
                         if pii_detected:
                             results['pii_detected'][sheet_name] = pii_detected
-                    except (TimeoutError, Exception) as e:
-                        logger.warning(f"PII detection timeout/error for sheet {sheet_name}: {e}, using regex fallback")
+                            logger.info(f"Gemini analysis completed successfully for sheet: {sheet_name}")
+                        else:
+                            logger.warning(f"Gemini analysis returned no results for sheet: {sheet_name}")
+                    except Exception as e:
+                        logger.warning(f"PII detection error for sheet {sheet_name}: {e}, using regex fallback")
                         # Use regex fallback for PII detection
                         pii_detected = self._fallback_pii_detection(excel_text)
                         if pii_detected:
                             results['pii_detected'][sheet_name] = pii_detected
                     
-                    # Security analysis with timeout
+                    # Security analysis (no timeout in Streamlit environment)
                     try:
-                        signal.signal(signal.SIGALRM, timeout_handler)
-                        signal.alarm(20)  # 20 second timeout for security analysis
-                        
                         security_elements = self.analyze_security_content(excel_text)
-                        signal.alarm(0)  # Cancel timeout
-                        
                         if security_elements:
                             results['security_elements'][sheet_name] = security_elements
-                    except (TimeoutError, Exception) as e:
-                        logger.warning(f"Security analysis timeout/error for sheet {sheet_name}: {e}")
-                        signal.alarm(0)  # Cancel timeout
+                    except Exception as e:
+                        logger.warning(f"Security analysis error for sheet {sheet_name}: {e}")
                     
                     # Store sheet info
                     results['sheets_processed'].append({
@@ -1186,22 +1540,14 @@ class ComprehensiveFileProcessor:
             except Exception as e:
                 logger.error(f"Failed to save cleansed text: {e}")
             
-            # Create cleansed Excel with cell-by-cell masking (with timeout)
+            # Create cleansed Excel with cell-by-cell masking (no timeout in Streamlit)
             try:
-                import signal
-                
-                def excel_timeout_handler(signum, frame):
-                    raise TimeoutError("Excel processing timeout")
-                
-                signal.signal(signal.SIGALRM, excel_timeout_handler)
-                signal.alarm(60)  # 60 second timeout for Excel processing
-                
+                logger.info("Creating cleansed Excel file")
                 self.create_cleansed_excel(excel_path, results, results['output_files']['cleansed_excel'])
-                signal.alarm(0)  # Cancel timeout
+                logger.info("Excel cleansing completed successfully")
                 
-            except (TimeoutError, Exception) as e:
+            except Exception as e:
                 logger.error(f"Excel cleansing failed: {e}")
-                signal.alarm(0)  # Cancel timeout
                 # Create a simple copy as fallback
                 try:
                     import shutil
@@ -1284,12 +1630,34 @@ class ComprehensiveFileProcessor:
             logger.warning("Gemini model not available, using regex fallback")
             return self._fallback_pii_detection(text)
         
+        # Auto-reset quota if it's been more than 2 minutes since last reset
+        if self.gemini_quota_exceeded:
+            time_since_reset = (datetime.now() - self.gemini_quota_reset_time).total_seconds()
+            if time_since_reset > 120:  # 2 minutes
+                logger.info("Auto-resetting quota status after 2 minutes")
+                self.reset_gemini_quota()
+        
         try:
-            logger.info("Using Gemini as primary PII detection method")
+            logger.info("Using Gemini as primary PII detection method (rate limited to 10/minute)")
             prompt = f"""
             Analyze the following text and identify all Personally Identifiable Information (PII) and client-specific information.
+            
+            IMPORTANT: Also analyze the CONTEXT and TYPE of document/content. Is this:
+            - A certificate, diploma, or official document?
+            - A machine, equipment, or technical diagram?
+            - A financial document (invoice, statement, receipt)?
+            - A legal document (contract, agreement, policy)?
+            - A medical record or health document?
+            - A government ID or official form?
+            - A business document (report, presentation, memo)?
+            - A personal document (resume, application, letter)?
+            - An image of a person, place, or object?
+            - Other specific type of content?
+            
             Return ONLY a JSON object with the following structure:
             {{
+                "document_type": "specific type of document/content (e.g., 'Certificate of Completion', 'Machine Manual', 'Financial Invoice', 'Legal Contract', 'Medical Record', 'Government ID', 'Business Report', 'Personal Resume', 'Portrait Photo', 'Equipment Diagram', etc.)",
+                "content_description": "detailed description of what this document/image contains and its purpose",
                 "names": ["list of person names"],
                 "emails": ["list of email addresses"],
                 "phones": ["list of phone numbers"],
@@ -1319,10 +1687,22 @@ class ComprehensiveFileProcessor:
             
             result = json.loads(response_text)
             
-            # Filter out empty categories
-            filtered_result = {k: v for k, v in result.items() if v}
+            # Extract enhanced analysis
+            document_type = result.get('document_type', 'Unknown Document')
+            content_description = result.get('content_description', 'Content analysis completed')
+            
+            # Filter out empty categories and enhanced analysis fields
+            filtered_result = {k: v for k, v in result.items() if v and k not in ['document_type', 'content_description']}
             logger.info(f"Gemini detected PII in {len(filtered_result)} categories")
-            return filtered_result
+            logger.info(f"Document type: {document_type}")
+            logger.info(f"Content description: {content_description[:100]}...")
+            
+            # Return both PII data and enhanced analysis
+            return {
+                'pii_data': filtered_result,
+                'document_type': document_type,
+                'content_description': content_description
+            }
             
         except Exception as e:
             logger.error(f"Gemini PII detection failed: {e}, using regex fallback")
@@ -1459,20 +1839,49 @@ class ComprehensiveFileProcessor:
                 # Replace PII with placeholders
                 if section in results['pii_detected']:
                     pii_data = results['pii_detected'][section]
-                    for pii_type, items in pii_data.items():
-                        for item in items:
-                            if pii_type == 'names':
-                                cleansed_text = cleansed_text.replace(item, '[REDACTED_NAME]')
-                            elif pii_type == 'emails':
-                                cleansed_text = cleansed_text.replace(item, '[REDACTED_EMAIL]')
-                            elif pii_type == 'phones':
-                                cleansed_text = cleansed_text.replace(item, '[REDACTED_PHONE]')
-                            elif pii_type == 'addresses':
-                                cleansed_text = cleansed_text.replace(item, '[REDACTED_ADDRESS]')
-                            elif pii_type == 'client_names':
-                                cleansed_text = cleansed_text.replace(item, '[REDACTED_CLIENT]')
-                            else:
-                                cleansed_text = cleansed_text.replace(item, '[REDACTED]')
+                    # Check if this is the new enhanced analysis format
+                    if 'pii_data' in pii_data:
+                        # New format: pii_data['pii_data'] contains the actual PII
+                        actual_pii_data = pii_data['pii_data']
+                        for pii_type, items in actual_pii_data.items():
+                            if isinstance(items, list):
+                                for item in items:
+                                    # Add debugging to see what's being redacted
+                                    logger.info(f"Redacting {pii_type}: '{item}'")
+                                    
+                                    # Only redact if the item is not too generic
+                                    if self._should_redact_item(item, pii_type):
+                                        if pii_type == 'names':
+                                            cleansed_text = cleansed_text.replace(item, '[REDACTED_NAME]')
+                                        elif pii_type == 'emails':
+                                            cleansed_text = cleansed_text.replace(item, '[REDACTED_EMAIL]')
+                                        elif pii_type == 'phones':
+                                            cleansed_text = cleansed_text.replace(item, '[REDACTED_PHONE]')
+                                        elif pii_type == 'addresses':
+                                            cleansed_text = cleansed_text.replace(item, '[REDACTED_ADDRESS]')
+                                        elif pii_type == 'client_names':
+                                            cleansed_text = cleansed_text.replace(item, '[REDACTED_CLIENT]')
+                                        else:
+                                            cleansed_text = cleansed_text.replace(item, '[REDACTED]')
+                                    else:
+                                        logger.info(f"Skipping generic item: '{item}'")
+                    else:
+                        # Old format: pii_data contains PII directly
+                        for pii_type, items in pii_data.items():
+                            if isinstance(items, list):
+                                for item in items:
+                                    if pii_type == 'names':
+                                        cleansed_text = cleansed_text.replace(item, '[REDACTED_NAME]')
+                                    elif pii_type == 'emails':
+                                        cleansed_text = cleansed_text.replace(item, '[REDACTED_EMAIL]')
+                                    elif pii_type == 'phones':
+                                        cleansed_text = cleansed_text.replace(item, '[REDACTED_PHONE]')
+                                    elif pii_type == 'addresses':
+                                        cleansed_text = cleansed_text.replace(item, '[REDACTED_ADDRESS]')
+                                    elif pii_type == 'client_names':
+                                        cleansed_text = cleansed_text.replace(item, '[REDACTED_CLIENT]')
+                                    else:
+                                        cleansed_text = cleansed_text.replace(item, '[REDACTED]')
                 
                 cleansed_content += f"\n--- {section.upper()} ---\n{cleansed_text}\n"
         
@@ -1520,7 +1929,12 @@ class ComprehensiveFileProcessor:
                 
                 # Mask PII if detected
                 if f'page_{page_num}' in results.get('pii_detected', {}):
-                    self._mask_pii_text_on_page(page, results['pii_detected'][f'page_{page_num}'])
+                    page_pii = results['pii_detected'][f'page_{page_num}']
+                    # Handle both old format (direct PII) and new format (enhanced analysis)
+                    if isinstance(page_pii, dict) and 'pii_data' in page_pii:
+                        self._mask_pii_text_on_page(page, page_pii['pii_data'])
+                    else:
+                        self._mask_pii_text_on_page(page, page_pii)
                 
                 page.apply_redactions()
             
@@ -1598,32 +2012,67 @@ class ComprehensiveFileProcessor:
             Image with applied masking
         """
         try:
-            # Ensure coordinates are within image bounds
+            # Ensure coordinates are within image bounds and valid
             h, w = img.shape[:2]
             x1, y1 = max(0, x1), max(0, y1)
             x2, y2 = min(w, x2), min(h, y2)
             
+            # Validate that we have a reasonable region to mask
+            if x2 <= x1 or y2 <= y1:
+                logger.warning(f"Invalid coordinates: ({x1}, {y1}, {x2}, {y2}) - skipping masking")
+                return img
+            
+            # Check if the region is too large (likely an error)
+            region_width = x2 - x1
+            region_height = y2 - y1
+            max_reasonable_width = w * 0.8  # Max 80% of image width
+            max_reasonable_height = h * 0.8  # Max 80% of image height
+            
+            if region_width > max_reasonable_width or region_height > max_reasonable_height:
+                logger.warning(f"Region too large ({region_width}x{region_height}) - skipping masking to avoid black areas")
+                return img
+            
+            # Check if the region is too small (likely noise)
+            min_size = 5
+            if region_width < min_size or region_height < min_size:
+                logger.debug(f"Region too small ({region_width}x{region_height}) - skipping masking")
+                return img
+            
             if method == 'blur':
-                # Apply Gaussian blur
+                # Apply Gaussian blur with adaptive kernel size
+                kernel_size = min(15, max(3, min(region_width, region_height) // 4))
+                if kernel_size % 2 == 0:
+                    kernel_size += 1  # Ensure odd kernel size
                 region = img[y1:y2, x1:x2]
-                blurred = cv2.GaussianBlur(region, (15, 15), 0)
+                blurred = cv2.GaussianBlur(region, (kernel_size, kernel_size), 0)
                 img[y1:y2, x1:x2] = blurred
                 
             elif method == 'pixelate':
-                # Pixelate the region
+                # Pixelate the region with adaptive block size
                 region = img[y1:y2, x1:x2]
+                block_size = max(4, min(region_width, region_height) // 8)
                 # Resize down and up to create pixelation effect
-                small = cv2.resize(region, (8, 8), interpolation=cv2.INTER_LINEAR)
-                pixelated = cv2.resize(small, (x2-x1, y2-y1), interpolation=cv2.INTER_NEAREST)
+                small = cv2.resize(region, (block_size, block_size), interpolation=cv2.INTER_LINEAR)
+                pixelated = cv2.resize(small, (region_width, region_height), interpolation=cv2.INTER_NEAREST)
                 img[y1:y2, x1:x2] = pixelated
                 
             elif method == 'black_rectangle':
-                # Draw black rectangle
-                cv2.rectangle(img, (x1, y1), (x2, y2), (0, 0, 0), -1)
+                # Draw black rectangle with slight padding for better coverage
+                padding = 2
+                x1_pad = max(0, x1 - padding)
+                y1_pad = max(0, y1 - padding)
+                x2_pad = min(w, x2 + padding)
+                y2_pad = min(h, y2 + padding)
+                cv2.rectangle(img, (x1_pad, y1_pad), (x2_pad, y2_pad), (0, 0, 0), -1)
                 
             elif method == 'white_rectangle':
-                # Draw white rectangle
-                cv2.rectangle(img, (x1, y1), (x2, y2), (255, 255, 255), -1)
+                # Draw white rectangle with slight padding
+                padding = 2
+                x1_pad = max(0, x1 - padding)
+                y1_pad = max(0, y1 - padding)
+                x2_pad = min(w, x2 + padding)
+                y2_pad = min(h, y2 + padding)
+                cv2.rectangle(img, (x1_pad, y1_pad), (x2_pad, y2_pad), (255, 255, 255), -1)
                 
             elif method == 'noise':
                 # Add noise to the region
@@ -1633,10 +2082,14 @@ class ComprehensiveFileProcessor:
                 
             else:
                 # Default to blur if method not recognized
+                kernel_size = min(15, max(3, min(region_width, region_height) // 4))
+                if kernel_size % 2 == 0:
+                    kernel_size += 1
                 region = img[y1:y2, x1:x2]
-                blurred = cv2.GaussianBlur(region, (15, 15), 0)
+                blurred = cv2.GaussianBlur(region, (kernel_size, kernel_size), 0)
                 img[y1:y2, x1:x2] = blurred
                 
+            logger.debug(f"Applied {method} masking to region ({x1}, {y1}, {x2}, {y2})")
             return img
             
         except Exception as e:
@@ -1645,7 +2098,7 @@ class ComprehensiveFileProcessor:
     
     def _mask_pii_in_image(self, img: np.ndarray, pii_data: Dict[str, List[str]], masking_method: str = 'blur') -> np.ndarray:
         """
-        Mask PII text in an image using OCR coordinates
+        Mask PII text in an image using OCR coordinates with improved precision
         
         Args:
             img: Input image array
@@ -1658,28 +2111,61 @@ class ComprehensiveFileProcessor:
             # Convert to PIL for OCR
             pil_img = Image.fromarray(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
             
-            # Get OCR data with coordinates
+            # Get OCR data with coordinates and confidence scores
             ocr_data = pytesseract.image_to_data(pil_img, output_type=pytesseract.Output.DICT)
             
             masked_img = img.copy()
+            masked_count = 0
             
             for pii_type, pii_values in pii_data.items():
                 for pii_value in pii_values:
+                    # Clean the PII value for better matching
+                    clean_pii = pii_value.strip()
+                    if not clean_pii:
+                        continue
+                    
                     # Find OCR text instances that match this PII value
                     n_boxes = len(ocr_data['text'])
                     for i in range(n_boxes):
                         text = ocr_data['text'][i].strip()
-                        if text and pii_value.lower() in text.lower():
+                        confidence = int(ocr_data['conf'][i])
+                        
+                        # Skip low confidence detections and empty text
+                        if not text or confidence < 30:
+                            continue
+                        
+                        # Check for exact match or partial match
+                        text_lower = text.lower()
+                        pii_lower = clean_pii.lower()
+                        
+                        # Try different matching strategies
+                        should_mask = False
+                        
+                        # Exact match
+                        if pii_lower == text_lower:
+                            should_mask = True
+                        # PII is contained in text (for longer text blocks)
+                        elif pii_lower in text_lower and len(pii_lower) >= 3:
+                            should_mask = True
+                        # Text is contained in PII (for partial matches)
+                        elif text_lower in pii_lower and len(text_lower) >= 3:
+                            should_mask = True
+                        
+                        if should_mask:
                             # Get bounding box coordinates
                             x = ocr_data['left'][i]
                             y = ocr_data['top'][i]
                             w = ocr_data['width'][i]
                             h = ocr_data['height'][i]
                             
-                            # Apply masking method to PII text
-                            masked_img = self._apply_masking_method(masked_img, x, y, x + w, y + h, masking_method)
-                            logger.debug(f"Masked PII {pii_type}: {pii_value} at ({x}, {y}, {w}, {h}) using {masking_method}")
+                            # Validate coordinates before masking
+                            if w > 0 and h > 0 and x >= 0 and y >= 0:
+                                # Apply masking method to PII text
+                                masked_img = self._apply_masking_method(masked_img, x, y, x + w, y + h, masking_method)
+                                masked_count += 1
+                                logger.debug(f"Masked PII {pii_type}: '{clean_pii}' found in '{text}' at ({x}, {y}, {w}, {h}) using {masking_method}")
             
+            logger.info(f"Successfully masked {masked_count} PII instances in image")
             return masked_img
             
         except Exception as e:
@@ -2025,6 +2511,303 @@ class ComprehensiveFileProcessor:
         
         return masked_value
     
+    def analyze_image_with_gemini(self, image_path: str) -> Dict[str, Any]:
+        """Analyze image content using Gemini AI for visual understanding"""
+        if not self.gemini_available or not self.gemini_model:
+            logger.warning("Gemini model not available for image analysis")
+            return None
+        
+        try:
+            # Check rate limit
+            self._check_rate_limit()
+            
+            # Load and prepare image
+            import base64
+            with open(image_path, "rb") as image_file:
+                image_data = base64.b64encode(image_file.read()).decode()
+            
+            # Create prompt for visual analysis
+            prompt = """
+            Analyze this image and identify what type of device, equipment, or content it shows.
+            
+            Please provide:
+            1. Document type: What kind of device/equipment/document this is
+            2. Content description: Detailed description of what you see
+            3. Any PII or sensitive information visible in the image
+            
+            Return ONLY a JSON object with the following structure:
+            {
+                "document_type": "specific type of device/equipment (e.g., 'Biometric Security Device', 'Network Equipment', 'Medical Device', 'Industrial Machine', 'Office Equipment', etc.)",
+                "content_description": "detailed description of what this image shows",
+                "names": ["list of person names if visible"],
+                "emails": ["list of email addresses if visible"],
+                "phones": ["list of phone numbers if visible"],
+                "addresses": ["list of addresses if visible"],
+                "ssn": ["list of social security numbers if visible"],
+                "credit_cards": ["list of credit card numbers if visible"],
+                "dates_of_birth": ["list of birth dates if visible"],
+                "client_names": ["list of company/client names if visible"],
+                "client_logos": ["list of logo references if visible"],
+                "other_pii": ["list of other sensitive information if visible"]
+            }
+            Return only the JSON object, no additional text.
+            """
+            
+            # Generate content using Gemini
+            response = self.gemini_model.generate_content([
+                prompt,
+                {
+                    "mime_type": "image/jpeg",
+                    "data": image_data
+                }
+            ])
+            
+            if response and response.text:
+                logger.info("Gemini visual analysis completed successfully")
+                
+                # Parse JSON response
+                try:
+                    import json
+                    import re
+                    
+                    # Clean the response text - remove markdown code blocks if present
+                    response_text = response.text.strip()
+                    if response_text.startswith('```json'):
+                        response_text = response_text[7:]  # Remove ```json
+                    if response_text.endswith('```'):
+                        response_text = response_text[:-3]  # Remove ```
+                    response_text = response_text.strip()
+                    
+                    result = json.loads(response_text)
+                    
+                    # Store enhanced analysis
+                    document_type = result.get('document_type', 'Unknown Device')
+                    content_description = result.get('content_description', 'Visual analysis completed')
+                    
+                    logger.info(f"Document type: {document_type}")
+                    logger.info(f"Content description: {content_description[:100]}...")
+                    
+                    # Return in the same format as text analysis
+                    return {
+                        'pii_data': result,
+                        'document_type': document_type,
+                        'content_description': content_description
+                    }
+                    
+                except json.JSONDecodeError as e:
+                    logger.error(f"Failed to parse Gemini JSON response: {e}")
+                    logger.error(f"Raw response: {response.text}")
+                    return None
+            else:
+                logger.warning("Gemini returned empty response for image analysis")
+                return None
+                
+        except Exception as e:
+            logger.error(f"Gemini image analysis failed: {e}")
+            return None
+    
+    def _should_redact_item(self, item: str, pii_type: str) -> bool:
+        """Determine if an item should be redacted or if it's too generic"""
+        if not item or len(item.strip()) < 2:
+            return False
+        
+        item_lower = item.lower().strip()
+        
+        # Skip generic phrases that shouldn't be redacted
+        generic_phrases = [
+            'confidential client data',
+            'backup files', 
+            'encrypted records',
+            'data',
+            'information',
+            'document',
+            'file',
+            'record',
+            'gb',
+            'mb',
+            'kb',
+            'bytes',
+            'storage',
+            'database',
+            'server',
+            'system',
+            'network',
+            'security',
+            'compliance',
+            'policy',
+            'procedure',
+            'guideline',
+            'standard',
+            'requirement',
+            'regulation',
+            'law',
+            'act',
+            'rule',
+            'process',
+            'method',
+            'technique',
+            'approach',
+            'strategy',
+            'plan',
+            'program',
+            'project',
+            'initiative',
+            'effort',
+            'work',
+            'task',
+            'activity',
+            'operation',
+            'function',
+            'service',
+            'application',
+            'software',
+            'hardware',
+            'equipment',
+            'device',
+            'machine',
+            'computer',
+            'platform',
+            'hosting',
+            'domain',
+            'ssl',
+            'tls',
+            'https',
+            'http',
+            'ftp',
+            'sftp',
+            'ssh',
+            'vpn',
+            'proxy',
+            'firewall',
+            'router',
+            'switch',
+            'hub',
+            'gateway',
+            'load balancer',
+            'cdn',
+            'dns',
+            'dhcp',
+            'nat',
+            'vlan',
+            'wan',
+            'lan',
+            'wifi',
+            'bluetooth',
+            'ethernet',
+            'fiber',
+            'cable',
+            'dsl',
+            'isdn',
+            'modem',
+            'isp',
+            'carrier',
+            'provider',
+            'vendor',
+            'supplier',
+            'partner',
+            'client',
+            'customer',
+            'user',
+            'admin',
+            'administrator',
+            'manager',
+            'director',
+            'executive',
+            'officer',
+            'employee',
+            'staff',
+            'personnel',
+            'team',
+            'group',
+            'department',
+            'division',
+            'unit',
+            'section',
+            'branch',
+            'office',
+            'location',
+            'site',
+            'facility',
+            'building',
+            'room',
+            'floor',
+            'suite',
+            'apartment',
+            'house',
+            'home',
+            'residence',
+            'address',
+            'street',
+            'avenue',
+            'road',
+            'drive',
+            'lane',
+            'way',
+            'place',
+            'court',
+            'circle',
+            'square',
+            'plaza',
+            'mall',
+            'center',
+            'centre',
+            'complex',
+            'tower',
+            'structure',
+            'premises',
+            'property',
+            'real estate',
+            'land',
+            'lot',
+            'parcel',
+            'acre',
+            'hectare',
+            'square foot',
+            'square meter',
+            'cubic foot',
+            'cubic meter',
+            'gallon',
+            'liter',
+            'pound',
+            'kilogram',
+            'ounce',
+            'gram',
+            'ton',
+            'metric ton',
+            'mile',
+            'kilometer',
+            'meter',
+            'foot',
+            'inch',
+            'centimeter',
+            'millimeter',
+            'yard'
+        ]
+        
+        # Check if the item is a generic phrase
+        for phrase in generic_phrases:
+            if phrase in item_lower or item_lower in phrase:
+                return False
+        
+        # Always redact names, emails, phones, addresses, and specific PII
+        if pii_type in ['names', 'emails', 'phones', 'addresses', 'ssn', 'credit_cards', 'dates_of_birth']:
+            return True
+        
+        # For other_pii, be more selective - only redact if it looks like specific sensitive information
+        if pii_type == 'other_pii':
+            # Only redact if it contains specific sensitive keywords
+            sensitive_keywords = [
+                'id', 'number', 'code', 'key', 'token', 'password', 'pin', 
+                'ssn', 'social', 'security', 'credit', 'card', 'account', 
+                'routing', 'bank', 'financial', 'medical', 'patient', 
+                'license', 'passport', 'visa', 'green card', 'citizenship', 
+                'immigration', 'tax', 'irs', 'ein', 'tin', 'driver', 
+                'vehicle', 'vin', 'plate', 'registration', 'insurance'
+            ]
+            return any(keyword in item_lower for keyword in sensitive_keywords)
+        
+        return False
+    
     def _is_likely_person_name(self, text: str) -> bool:
         """Determine if text is likely a person's name rather than a company name"""
         import re
@@ -2040,7 +2823,7 @@ class ComprehensiveFileProcessor:
                 return False
         
         # Skip if already redacted
-        if '[REDACTED' in text:
+        if '[REDACTED' in text or '[RE[' in text:
             return False
         
         words = text.split()

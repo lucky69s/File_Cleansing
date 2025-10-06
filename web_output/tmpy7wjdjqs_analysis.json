@@ -1,0 +1,24 @@
+{
+  "file_type": "image",
+  "original_name": "tmpy7wjdjqs.png",
+  "processing_timestamp": "2025-10-06 06:04:09",
+  "content_extracted": {
+    "main": "iam create-role \\\n\n--role-name Test-Role \\\n\n--assume-role-policy-document file://Test-Role-Trust-Policy.json \\\n--max-session-duration 7200\n\nOutput:\n\n\"Role\": {\n\n\u201cTest-Role\",\n\u201cAKIATOSFODNN7EXAMPLE\u2122,\n\n\u2018arn: aw:\n\n\u2018CreateDate\n\nam: :12345678012:role/Test-Role\",\n1823 -@5- 24723: 50: 25+00: 00\"\n\u2018AssumeRolePolicyDocument\": {\n\n\"Version\": \"2012-10-17\",\n\n\"Statement\": [\nt\n\"Sid\n\u201cEffect\n\n\u201cPrincipal\u201d: {\n\"AWS\": \u201carn:aws:iam: :12345678012: root\"\na\n\n\"Action\":\n\n\u201csts: AssumeRole\u201d"
+  },
+  "pii_detected": {
+    "main": {
+      "phones": [
+        "12345678012",
+        "12345678012"
+      ]
+    }
+  },
+  "logos_detected": {},
+  "security_elements": {},
+  "cleansed_content": "--- MAIN ---\niam create-role \\\n\n--role-name Test-Role \\\n\n--assume-role-policy-document file://Test-Role-Trust-Policy.json \\\n--max-session-duration 7200\n\nOutput:\n\n\"Role\": {\n\n\u201cTest-Role\",\n\u201cAKIATOSFODNN7EXAMPLE\u2122,\n\n\u2018arn: aw:\n\n\u2018CreateDate\n\nam: :[REDACTED_PHONE]:role/Test-Role\",\n1823 -@5- 24723: 50: 25+00: 00\"\n\u2018AssumeRolePolicyDocument\": {\n\n\"Version\": \"2012-10-17\",\n\n\"Statement\": [\nt\n\"Sid\n\u201cEffect\n\n\u201cPrincipal\u201d: {\n\"AWS\": \u201carn:aws:iam: :[REDACTED_PHONE]: root\"\na\n\n\"Action\":\n\n\u201csts: AssumeRole\u201d",
+  "output_files": {
+    "cleansed_text": "web_output/tmpy7wjdjqs_cleansed.txt",
+    "analysis_report": "web_output/tmpy7wjdjqs_analysis.json",
+    "masked_image": "web_output/tmpy7wjdjqs_masked.jpg"
+  }
+}

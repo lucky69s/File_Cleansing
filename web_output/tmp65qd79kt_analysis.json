@@ -1,0 +1,23 @@
+{
+  "file_type": "image",
+  "original_name": "tmp65qd79kt.png",
+  "processing_timestamp": "2025-10-06 06:16:31",
+  "content_extracted": {
+    "main": "CERTIFICATE OF\nData Destruction\n\nThis certifies that the following data and associated digital files have\nbeen permanently destroyed in compliance with data protection\nregulations and security standards:\n\nType of Data Destroyed:\nConfidential client data, backup files, and encrypted records\n\nQuantity Destroyed:\n1,000 GB of data\n\nDestruction Method:\nSecure data wiping and physical destruction of storage devices\n\nThe above data has been irreversibly destroyed to\nprevent unauthorized access and ensure compliance\nwith privacy laws.\n\nJavier Jacobs\n\nData Security Officer"
+  },
+  "pii_detected": {
+    "main": {
+      "names": [
+        "Javier Jacobs"
+      ]
+    }
+  },
+  "logos_detected": {},
+  "security_elements": {},
+  "cleansed_content": "--- MAIN ---\nCERTIFICATE OF\nData Destruction\n\nThis certifies that the following data and associated digital files have\nbeen permanently destroyed in compliance with data protection\nregulations and security standards:\n\nType of Data Destroyed:\nConfidential client data, backup files, and encrypted records\n\nQuantity Destroyed:\n1,000 GB of data\n\nDestruction Method:\nSecure data wiping and physical destruction of storage devices\n\nThe above data has been irreversibly destroyed to\nprevent unauthorized access and ensure compliance\nwith privacy laws.\n\n[REDACTED_NAME]\n\nData Security Officer",
+  "output_files": {
+    "cleansed_text": "web_output/tmp65qd79kt_cleansed.txt",
+    "analysis_report": "web_output/tmp65qd79kt_analysis.json",
+    "masked_image": "web_output/tmp65qd79kt_masked.jpg"
+  }
+}

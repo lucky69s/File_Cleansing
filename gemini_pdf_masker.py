@@ -209,7 +209,7 @@ class GeminiPDFMasker:
         return masked_count
     
     def _mask_specific_pii_item(self, page, text_instances: Dict, pii_item: str, pii_type: str) -> int:
-        """Mask a specific PII item found by Gemini"""
+        """Mask a specific PII item found by Gemini with improved precision"""
         masked_count = 0
         
         try:
@@ -217,11 +217,18 @@ class GeminiPDFMasker:
             text_instances_found = page.search_for(pii_item)
             for inst in text_instances_found:
                 rect = fitz.Rect(inst)
-                # Only mask if rectangle is reasonable size (not too large)
-                if rect.width < page.rect.width * 0.8 and rect.height < page.rect.height * 0.8:
+                # Only mask if rectangle is reasonable size (not too large or too small)
+                page_width = page.rect.width
+                page_height = page.rect.height
+                
+                # Check if rectangle is reasonable size
+                if (rect.width < page_width * 0.5 and rect.height < page_height * 0.5 and 
+                    rect.width > 5 and rect.height > 5):
                     page.add_redact_annot(rect, fill=(0, 0, 0))
                     logger.debug(f"Masked {pii_type}: {pii_item} at {inst}")
                     masked_count += 1
+                else:
+                    logger.warning(f"Skipping masking {pii_item} - rectangle too large/small: {rect.width}x{rect.height}")
             
             # Method 2: Coordinate-based masking using text instances
             if masked_count == 0:
@@ -237,27 +244,41 @@ class GeminiPDFMasker:
         return masked_count
     
     def _mask_using_text_instances(self, page, text_instances: Dict, pii_item: str, pii_type: str) -> int:
-        """Mask using text instances dictionary"""
+        """Mask using text instances dictionary with improved precision"""
         masked_count = 0
         
         try:
+            page_width = page.rect.width
+            page_height = page.rect.height
+            
             for block in text_instances.get("blocks", []):
                 if "lines" in block:
                     for line in block["lines"]:
                         for span in line["spans"]:
                             span_text = span["text"]
                             
+                            # Check for exact match or partial match
                             if pii_item.lower() in span_text.lower():
                                 # Get bounding box
                                 bbox = span["bbox"]  # [x0, y0, x1, y1]
                                 
-                                # Create redaction rectangle
-                                rect = fitz.Rect(bbox[0], bbox[1], bbox[2], bbox[3])
+                                # Calculate rectangle dimensions
+                                rect_width = bbox[2] - bbox[0]
+                                rect_height = bbox[3] - bbox[1]
                                 
-                                # Add redaction annotation
-                                page.add_redact_annot(rect, fill=(0, 0, 0))
-                                masked_count += 1
-                                logger.debug(f"Masked {pii_type}: {pii_item} using text instances")
+                                # Validate rectangle size
+                                if (rect_width < page_width * 0.5 and rect_height < page_height * 0.5 and 
+                                    rect_width > 5 and rect_height > 5):
+                                    
+                                    # Create redaction rectangle
+                                    rect = fitz.Rect(bbox[0], bbox[1], bbox[2], bbox[3])
+                                    
+                                    # Add redaction annotation
+                                    page.add_redact_annot(rect, fill=(0, 0, 0))
+                                    masked_count += 1
+                                    logger.debug(f"Masked {pii_type}: {pii_item} using text instances at {bbox}")
+                                else:
+                                    logger.warning(f"Skipping masking {pii_item} - span too large/small: {rect_width}x{rect_height}")
         
         except Exception as e:
             logger.error(f"Failed to mask using text instances: {e}")

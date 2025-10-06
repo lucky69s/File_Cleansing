@@ -183,7 +183,7 @@ Return JSON format with compliance_insights as primary focus.
 class GeminiInsightAnalyzer:
     """Main class for analyzing processed data with Gemini AI"""
     
-    def __init__(self, api_key: str = None, model_name: str = 'gemini-1.5-pro'):
+    def __init__(self, api_key: str = None, model_name: str = 'gemini-2.5-pro'):
         """
         Initialize the Gemini Insight Analyzer
         
@@ -208,11 +208,11 @@ class GeminiInsightAnalyzer:
             
             # Try different model names in order of preference
             model_names = [
-                'gemini-1.5-pro',
-                'gemini-1.5-flash', 
-                'models/gemini-1.5-pro',
-                'models/gemini-1.5-flash',
-                'gemini-2.0-flash'
+                'gemini-2.5-pro',
+                'gemini-2.5-flash', 
+                'gemini-2.0-flash',
+                'gemini-flash-latest',
+                'gemini-pro-latest'
             ]
             
             for model_name in model_names:
