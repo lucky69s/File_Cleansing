@@ -1631,7 +1631,7 @@ Do NOT include any PII. Return ONLY the JSON.
             return self._fallback_pii_detection(text)
         
         # Auto-reset quota if it's been more than 2 minutes since last reset
-        if self.gemini_quota_exceeded:
+        if self.gemini_quota_exceeded and self.gemini_quota_reset_time is not None:
             time_since_reset = (datetime.now() - self.gemini_quota_reset_time).total_seconds()
             if time_since_reset > 120:  # 2 minutes
                 logger.info("Auto-resetting quota status after 2 minutes")
@@ -2965,18 +2965,24 @@ Do NOT include any PII. Return ONLY the JSON.
                 # Count PII items
                 if 'pii_detected' in file_results:
                     for section_pii in file_results['pii_detected'].values():
-                        summary['total_pii_items'] += sum(len(items) for items in section_pii.values())
+                        if isinstance(section_pii, dict):
+                            summary['total_pii_items'] += sum(len(items) for items in section_pii.values() if isinstance(items, list))
+                        elif isinstance(section_pii, list):
+                            summary['total_pii_items'] += len(section_pii)
                 
                 # Count logos
                 if 'logos_detected' in file_results:
-                    summary['total_logos'] += sum(len(logos) for logos in file_results['logos_detected'].values())
+                    for logos in file_results['logos_detected'].values():
+                        if isinstance(logos, list):
+                            summary['total_logos'] += len(logos)
                 
                 # Count security elements
                 if 'security_elements' in file_results:
-                    summary['security_elements_found'] += sum(
-                        len(items) for section_elements in file_results['security_elements'].values()
-                        for items in section_elements.values()
-                    )
+                    for section_elements in file_results['security_elements'].values():
+                        if isinstance(section_elements, dict):
+                            for items in section_elements.values():
+                                if isinstance(items, list):
+                                    summary['security_elements_found'] += len(items)
         
         summary['processing_success_rate'] = (successful_files / summary['total_files']) * 100 if summary['total_files'] > 0 else 0
         

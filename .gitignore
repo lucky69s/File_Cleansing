@@ -126,3 +126,6 @@ coverage.xml
 .mypy_cache/
 .dmypy.json
 dmypy.json
+
+# Web output directory (temporary files)
+web_output/
